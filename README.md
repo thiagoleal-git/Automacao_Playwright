@@ -2,6 +2,11 @@
 
 A suíte web usa Playwright, Chromium e Gherkin. O projeto da raiz executa o GCONF. A pasta do Everloja está preparada para receber a primeira suíte.
 
+## Guias do time
+
+- [Padrões da automação e mapa das rotinas do GCONF](docs/padroes-automacao.md)
+- [Como começar a automação do Everloja](docs/everloja-primeiro-fluxo.md)
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
