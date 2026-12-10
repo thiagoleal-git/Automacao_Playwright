@@ -4,6 +4,8 @@ A suíte web usa Playwright, Chromium e Gherkin. O projeto da raiz executa o GCO
 
 ## Guias do time
 
+- [Primeira execução no Windows](docs/primeira-execucao.md)
+
 - [Padrões da automação e mapa das rotinas do GCONF](docs/padroes-automacao.md)
 - [Como começar a automação do Everloja](docs/everloja-primeiro-fluxo.md)
 
