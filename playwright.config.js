@@ -9,9 +9,14 @@ const testDir = defineBddConfig({
 module.exports = defineConfig({
     testDir,
     timeout: 40000,
+    reporter: [
+        ['list'],
+        ['html', { open: 'never' }],
+    ],
     use: {
         headless: true,
         locale: 'pt-BR',
+        screenshot: 'only-on-failure',
     },
     projects: [
         {

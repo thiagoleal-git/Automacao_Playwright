@@ -36,6 +36,17 @@ async function abrirExecutavel(page, descricao) {
 
 async function fecharSistema(page) {
     await page.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Adicionar executável', exact: true })).toBeHidden();
+}
+
+async function conferirExecutavel(formulario, { sigla, descricao, validarLicenca, dataCenter }) {
+    await expect(formulario.locator('#sigla'), 'Sigla salva do executável').toHaveValue(sigla);
+    await expect(formulario.locator('#descricao'), 'Descrição salva do executável').toHaveValue(descricao);
+    await expect(formulario.getByRole('checkbox', { name: 'Validar licença', exact: true }))
+        .toBeChecked({ checked: validarLicenca });
+    await expect(formulario.getByRole('checkbox', { name: 'Data Center', exact: true }))
+        .toBeChecked({ checked: dataCenter });
+    await expect(formulario.getByRole('checkbox', { name: 'Listar', exact: true })).toBeChecked();
 }
 
 Given('que estou logado no GCONF e abro o cadastro de sistemas', async ({ page }) => {
@@ -63,8 +74,8 @@ When('cadastro um sistema com dados dinâmicos', async ({ page }) => {
 
     const linha = linhaComTexto(page, sistema.nome);
     await expect(linha).toHaveCount(1);
-    await expect(linha).toContainText(sistema.numero);
-    await expect(linha).toContainText(sistema.versao);
+    await expect(linha.getByText(sistema.numero, { exact: true }), 'Número salvo do sistema').toBeVisible();
+    await expect(linha.getByText(sistema.versao, { exact: true }), 'Versão salva do sistema').toBeVisible();
     dadosPorPagina.set(page, { sistema, sufixo });
 });
 
@@ -89,11 +100,21 @@ When('adiciono um executável ao sistema cadastrado', async ({ page }) => {
     dados.executavel = { sigla, descricao, descricaoEditada: `AUTO EDITADO ${dados.sufixo}` };
 });
 
-When('edito a descrição e as opções do executável', async ({ page }) => {
+Then('o executável deve manter os dados do cadastro ao ser reaberto', async ({ page }) => {
     const { sistema, executavel } = dadosPorPagina.get(page);
     await abrirSistema(page, sistema.nome);
     await abrirExecutavel(page, executavel.descricao);
 
+    await conferirExecutavel(formularioExecutavel(page), {
+        sigla: executavel.sigla,
+        descricao: executavel.descricao,
+        validarLicenca: true,
+        dataCenter: true,
+    });
+});
+
+When('edito a descrição e as opções do executável', async ({ page }) => {
+    const { executavel } = dadosPorPagina.get(page);
     const formulario = formularioExecutavel(page);
     await formulario.locator('#descricao').fill(executavel.descricaoEditada);
     await formulario.getByRole('checkbox', { name: 'Validar licença', exact: true }).uncheck();
@@ -109,11 +130,10 @@ Then('o executável deve manter as alterações ao reabrir o sistema', async ({ 
     await abrirSistema(page, sistema.nome);
     await abrirExecutavel(page, executavel.descricaoEditada);
 
-    // Reabre o registro salvo para conferir os valores persistidos.
-    const formulario = formularioExecutavel(page);
-    await expect(formulario.locator('#sigla')).toHaveValue(executavel.sigla);
-    await expect(formulario.locator('#descricao')).toHaveValue(executavel.descricaoEditada);
-    await expect(formulario.getByRole('checkbox', { name: 'Validar licença', exact: true })).not.toBeChecked();
-    await expect(formulario.getByRole('checkbox', { name: 'Data Center', exact: true })).not.toBeChecked();
-    await expect(formulario.getByRole('checkbox', { name: 'Listar', exact: true })).toBeChecked();
+    await conferirExecutavel(formularioExecutavel(page), {
+        sigla: executavel.sigla,
+        descricao: executavel.descricaoEditada,
+        validarLicenca: false,
+        dataCenter: false,
+    });
 });

@@ -29,7 +29,7 @@ async function buscarAplicativoNaGrade(page, descricao) {
     const linha = linhaAplicativo(page, descricao);
     const grade = page.getByRole('grid');
     const area = grade.locator('.MuiDataGrid-virtualScroller');
-    await expect(area).toBeVisible();
+    await expect(area, 'A área de rolagem da grade de Aplicativos deve estar visível').toBeVisible();
 
     // A grade monta apenas as linhas próximas à área visível. Percorre a lista
     // com sobreposição para conferir também os registros fora da primeira tela.
@@ -144,30 +144,39 @@ async function definirOpcoes(page, marcadas) {
 
 async function conferirOpcoes(page, marcadas) {
     for (const nome of opcoes) {
-        await expect(page.getByRole('checkbox', { name: nome, exact: true })).toBeChecked({
-            checked: marcadas.includes(nome),
+        const marcada = marcadas.includes(nome);
+        await expect(page.getByRole('checkbox', { name: nome, exact: true }),
+            `A opção "${nome}" deve estar ${marcada ? 'marcada' : 'desmarcada'}`).toBeChecked({
+            checked: marcada,
         });
     }
 }
 
 async function encontrarAplicativoSalvo(page, descricao) {
-    await expect.poll(async () => (await buscarAplicativoNaGrade(page, descricao)).count(), {
-        message: `A grade deve mostrar uma linha para o aplicativo ${descricao}`,
-    }).toBe(1);
-    return linhaAplicativo(page, descricao);
+    return test.step(`Localizar "${descricao}" na grade de Aplicativos`, async () => {
+        await expect.poll(async () => (await buscarAplicativoNaGrade(page, descricao)).count(), {
+            message: `A busca na grade deve localizar uma linha com a descrição exata "${descricao}"`,
+        }).toBe(1);
+        return linhaAplicativo(page, descricao);
+    });
 }
 
 async function abrirAplicativo(page, descricao) {
     const linha = await encontrarAplicativoSalvo(page, descricao);
-    const menuEditar = linha.getByRole('menuitem', { name: 'Editar', exact: true });
-    const botaoEditar = linha.getByRole('button', { name: 'Editar', exact: true });
-    await menuEditar.or(botaoEditar).click({ timeout: 5000 });
-    await expect(page.locator('#descricao')).toHaveValue(descricao);
+    await test.step(`Reabrir o formulário de "${descricao}"`, async () => {
+        const menuEditar = linha.getByRole('menuitem', { name: 'Editar', exact: true });
+        const botaoEditar = linha.getByRole('button', { name: 'Editar', exact: true });
+        await menuEditar.or(botaoEditar).click({ timeout: 5000 });
+        await expect(page.locator('#descricao'),
+            'A descrição no formulário reaberto deve identificar o aplicativo procurado').toHaveValue(descricao);
+    });
 }
 
-async function salvar(page) {
-    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
-    await expect(page.locator('#descricao'), 'O formulário deve fechar após salvar').toBeHidden();
+async function salvar(page, descricao) {
+    await test.step(`Salvar "${descricao}"`, async () => {
+        await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+        await expect(page.locator('#descricao'), 'O formulário deve fechar após clicar em Salvar').toBeHidden();
+    });
 }
 
 function dataPublicacao(indice) {
@@ -181,8 +190,9 @@ async function conferirDataPublicacao(page, data) {
     for (const [segmento, valor] of Object.entries(data)) {
         const campo = page.getByRole('spinbutton', { name: segmento, exact: true });
         await expect.poll(() => campo.evaluate(elemento =>
-            Number(elemento.getAttribute('aria-valuenow') ?? elemento.textContent.trim())))
-            .toBe(Number(valor));
+            Number(elemento.getAttribute('aria-valuenow') ?? elemento.textContent.trim())), {
+            message: `A data de publicação deve manter o segmento "${segmento}"`,
+        }).toBe(Number(valor));
     }
 }
 
@@ -196,6 +206,17 @@ async function preencherApresentacao(page, { apresentacao, texto, publicacaoStor
     await conferirDataPublicacao(page, publicacaoStore);
     await page.locator('#ds_apresentacao').fill(texto);
     await dadosGerais(page).click();
+}
+
+async function conferirApresentacao(page, dados) {
+    await test.step(`Conferir a apresentação de "${dados.descricao}" na EVEREST Store`, async () => {
+        await page.getByRole('tab', { name: 'EVEREST Store', exact: true }).click();
+        await expect(page.locator('#nm_apresentacao'), 'O título da apresentação deve refletir o valor salvo')
+            .toHaveValue(dados.apresentacao);
+        await expect(page.locator('#ds_apresentacao'), 'O texto da apresentação deve refletir o valor salvo')
+            .toHaveText(dados.texto);
+        await conferirDataPublicacao(page, dados.publicacaoStore);
+    });
 }
 
 async function registrar(fase, dados) {
@@ -229,28 +250,32 @@ async function prepararCadastro(page, tipo, situacao, publicacao, perfil) {
         apresentacao: `Apresentação QA ${identificador}`,
         texto: `Descrição de homologação ${identificador}`,
     };
-    await expect(await buscarAplicativoNaGrade(page, dados.descricao)).toHaveCount(0);
-    await page.getByRole('button', { name: 'Novo aplicativo', exact: true }).click();
-    await page.locator('#descricao').fill(dados.descricao);
-    await page.locator('#sigla').fill(dados.sigla);
-    await selecionar(page, await localizarTipo(page), tipo);
-    const campoSistema = page.locator('#cd_sistema');
-    await selecionar(page, campoSistema, 'Everest Test');
-    await conferirSistema(page);
-    await selecionar(page, page.locator('#at_situacao'), situacao);
-    await selecionar(page, page.locator('#tp_publicacao'), publicacao);
-    dados.grupo = await selecionarDoCatalogo(page, '#cd_grupo_aplicativo', indice);
-    dados.categoria = await selecionarDoCatalogo(page, '#cd_categoria', indice);
-    await preencherPrecos(page, dados);
-    await definirOpcoes(page, dados.marcadas);
-    await preencherApresentacao(page, dados);
+    await test.step(`Preencher o cadastro de "${dados.descricao}" com o perfil "${perfil}"`, async () => {
+        await expect(await buscarAplicativoNaGrade(page, dados.descricao),
+            'A descrição gerada deve estar ausente da grade antes do cadastro').toHaveCount(0);
+        await page.getByRole('button', { name: 'Novo aplicativo', exact: true }).click();
+        await page.locator('#descricao').fill(dados.descricao);
+        await page.locator('#sigla').fill(dados.sigla);
+        await selecionar(page, await localizarTipo(page), tipo);
+        const campoSistema = page.locator('#cd_sistema');
+        await selecionar(page, campoSistema, 'Everest Test');
+        await conferirSistema(page);
+        await selecionar(page, page.locator('#at_situacao'), situacao);
+        await selecionar(page, page.locator('#tp_publicacao'), publicacao);
+        dados.grupo = await selecionarDoCatalogo(page, '#cd_grupo_aplicativo', indice);
+        dados.categoria = await selecionarDoCatalogo(page, '#cd_categoria', indice);
+        await preencherPrecos(page, dados);
+        await definirOpcoes(page, dados.marcadas);
+        await test.step('Preencher apresentação e data de publicação na EVEREST Store',
+            () => preencherApresentacao(page, dados));
+    });
     await registrar('Dados antes do cadastro', dados);
     return dados;
 }
 
 When('cadastro um aplicativo de tipo {string}, situação {string} e publicação {string} no perfil {string}', async ({ page }, tipo, situacao, publicacao, perfil) => {
     const dados = await prepararCadastro(page, tipo, situacao, publicacao, perfil);
-    await salvar(page);
+    await salvar(page, dados.descricao);
     await encontrarAplicativoSalvo(page, dados.descricao);
     aplicativos.set(page, dados);
 });
@@ -269,7 +294,7 @@ When('altero a descrição e os preços do aplicativo', async ({ page }) => {
     };
     await page.locator('#descricao').fill(depois.descricao);
     await preencherPrecos(page, depois);
-    await salvar(page);
+    await salvar(page, depois.descricao);
     aplicativos.set(page, depois);
 });
 
@@ -280,7 +305,7 @@ When('altero as opções do aplicativo mantendo apenas Listar marcada', async ({
     await registrar('Opções antes da edição', dados);
     const marcadas = ['Listar'];
     await definirOpcoes(page, marcadas);
-    await salvar(page);
+    await salvar(page, dados.descricao);
     aplicativos.set(page, { ...dados, marcadas });
 });
 
@@ -290,7 +315,7 @@ When('salvo os textos de apresentação na EVEREST Store', async ({ page }) => {
     const texto = `Descrição editada ${dados.identificador}`;
     await abrirAplicativo(page, dados.descricao);
     await preencherApresentacao(page, { ...dados, apresentacao, texto });
-    await salvar(page);
+    await salvar(page, dados.descricao);
     aplicativos.set(page, { ...dados, apresentacao, texto });
 });
 
@@ -302,37 +327,42 @@ When('altero a descrição e volto da confirmação de descarte', async ({ page 
     await page.getByRole('button', { name: 'Fechar', exact: true }).click();
     await page.getByRole('button', { name: 'Voltar', exact: true }).click();
     await expect(page.locator('#descricao')).toHaveValue(descricao);
-    await salvar(page);
+    await salvar(page, descricao);
     aplicativos.set(page, { ...dados, descricaoAnterior: dados.descricao, descricao });
 });
 
 Then('o aplicativo deve manter os dados gerais e os preços informados', async ({ page }) => {
     const dados = aplicativos.get(page);
     await abrirAplicativo(page, dados.descricao);
-    await expect(page.locator('#sigla')).toHaveValue(dados.sigla);
-    const campoTipo = await localizarTipo(page);
-    await expect.poll(() => campoTipo.evaluate(elemento => elemento.value ?? elemento.textContent.trim()))
-        .toBe(dados.tipo);
-    await expect(page.locator('#at_situacao')).toHaveValue(dados.situacao);
-    await expect(page.locator('#tp_publicacao')).toHaveValue(dados.publicacao);
-    await expect(page.locator('#vl_preco')).toHaveValue(dados.preco);
-    await expect(page.locator('#vl_adicional')).toHaveValue(dados.adicional);
-    await conferirOpcoes(page, dados.marcadas);
-    await conferirSistema(page);
-    if (dados.grupo !== null) {
-        await expect(page.locator('#cd_grupo_aplicativo')).toHaveValue(dados.grupo);
-    }
-    if (dados.categoria !== null) {
-        await expect(page.locator('#cd_categoria')).toHaveValue(dados.categoria);
-    }
-    await page.getByRole('tab', { name: 'EVEREST Store', exact: true }).click();
-    await expect(page.locator('#nm_apresentacao')).toHaveValue(dados.apresentacao);
-    await expect(page.locator('#ds_apresentacao')).toHaveText(dados.texto);
-    await conferirDataPublicacao(page, dados.publicacaoStore);
+    await test.step(`Conferir os dados gerais salvos de "${dados.descricao}"`, async () => {
+        await expect(page.locator('#sigla'), 'A sigla deve refletir o valor salvo').toHaveValue(dados.sigla);
+        const campoTipo = await localizarTipo(page);
+        await expect.poll(() => campoTipo.evaluate(elemento => elemento.value ?? elemento.textContent.trim()), {
+            message: 'O tipo deve refletir a opção salva',
+        }).toBe(dados.tipo);
+        await expect(page.locator('#at_situacao'), 'A situação deve refletir a opção salva').toHaveValue(dados.situacao);
+        await expect(page.locator('#tp_publicacao'), 'A publicação deve refletir a opção salva')
+            .toHaveValue(dados.publicacao);
+        await expect(page.locator('#vl_preco'), 'O preço deve refletir o valor salvo').toHaveValue(dados.preco);
+        await expect(page.locator('#vl_adicional'), 'O adicional deve refletir o valor salvo')
+            .toHaveValue(dados.adicional);
+        await conferirOpcoes(page, dados.marcadas);
+        await conferirSistema(page);
+        if (dados.grupo !== null) {
+            await expect(page.locator('#cd_grupo_aplicativo'), 'O grupo deve refletir a opção salva')
+                .toHaveValue(dados.grupo);
+        }
+        if (dados.categoria !== null) {
+            await expect(page.locator('#cd_categoria'), 'A categoria deve refletir a opção salva')
+                .toHaveValue(dados.categoria);
+        }
+    });
+    await conferirApresentacao(page, dados);
     await page.getByRole('button', { name: 'Fechar', exact: true }).click();
     if (dados.descricaoAnterior) {
         const linhaAntiga = await buscarAplicativoNaGrade(page, dados.descricaoAnterior);
-        await expect(linhaAntiga).toHaveCount(0);
+        await expect(linhaAntiga, `A descrição anterior "${dados.descricaoAnterior}" deve estar ausente da grade`)
+            .toHaveCount(0);
     }
     await registrar('Dados conferidos depois de salvar', dados);
 });
@@ -340,10 +370,7 @@ Then('o aplicativo deve manter os dados gerais e os preços informados', async (
 Then('os textos da EVEREST Store devem permanecer após reabrir o aplicativo', async ({ page }) => {
     const dados = aplicativos.get(page);
     await abrirAplicativo(page, dados.descricao);
-    await page.getByRole('tab', { name: 'EVEREST Store', exact: true }).click();
-    await expect(page.locator('#nm_apresentacao')).toHaveValue(dados.apresentacao);
-    await expect(page.locator('#ds_apresentacao')).toHaveText(dados.texto);
-    await conferirDataPublicacao(page, dados.publicacaoStore);
+    await conferirApresentacao(page, dados);
     await registrar('Apresentação conferida depois de salvar', dados);
 });
 
@@ -353,16 +380,18 @@ const camposObrigatorios = {
 };
 
 When('tento cadastrar um aplicativo sem preencher {string}', async ({ page }, campo) => {
-    await prepararCadastro(page, 'Aplicativo', 'Ativo', 'Público', 'obrigatórios');
-    await page.locator(camposObrigatorios[campo]).clear();
-    await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    const dados = await prepararCadastro(page, 'Aplicativo', 'Ativo', 'Público', 'obrigatórios');
+    await test.step(`Tentar salvar "${dados.descricao}" com o campo "${campo}" vazio`, async () => {
+        await page.locator(camposObrigatorios[campo]).clear();
+        await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    });
 });
 
 Then('o formulário deve indicar que {string} é obrigatória', async ({ page }, campo) => {
     const seletor = camposObrigatorios[campo];
     const entrada = page.locator(seletor);
     const invalido = entrada.and(page.locator(':invalid, [aria-invalid="true"]'));
-    await expect(invalido).toBeVisible();
-    await expect(entrada).toHaveValue('');
+    await expect(invalido, `O campo obrigatório "${campo}" vazio deve ser sinalizado como inválido`).toBeVisible();
+    await expect(entrada, `O campo "${campo}" deve permanecer vazio`).toHaveValue('');
     await expect(page.getByText(/Aplicativo cadastrado com sucesso/i)).toHaveCount(0);
 });

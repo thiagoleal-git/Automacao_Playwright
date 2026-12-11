@@ -6,6 +6,7 @@
   "scripts": {
     "test": "npm run test:gconf --",
     "test:gconf": "bddgen && playwright test --project=chromium",
+    "test:gconf:regressao": "npm run test:gconf -- --workers=1 --retries=0 --max-failures=0",
     "test:api": "playwright test --config Automacao/testes-api/playwright.config.js"
   },
   "keywords": [],
