@@ -3,6 +3,7 @@ const { expect } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login.js');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores.js');
+const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos.js');
 
 const { Given, When, Then } = createBdd();
 
@@ -31,7 +32,7 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
     const criados = [];
     for (let indice = 0; indice < 3; indice++) {
         const documento = gerarDocumento(nomesExistentes);
-        await cadastrarDocumento(page, documento);
+        await cadastrarDocumento(page, documento, indice + 1);
         const linha = localizarDocumento(page, documento.descricao);
         await expect(linha, `Cadastro: localização de ${documento.descricao}`).toHaveCount(1);
         await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true }),
@@ -55,13 +56,16 @@ function gerarDocumento(nomesExistentes) {
     return { descricao, preco };
 }
 
-async function cadastrarDocumento(page, { descricao, preco }) {
+async function cadastrarDocumento(page, { descricao, preco }, numeroDocumento) {
+    console.log(`[CT03] Documento ${numeroDocumento} para cadastro | ${descricao} | preço ${preco}`);
     await page.locator(pesquisa.botao_novo).click();
     const campoDescricao = page.locator(cadastro.campo_descricao);
     await expect(campoDescricao).toBeVisible();
-    await campoDescricao.fill(descricao);
-    await page.locator(cadastro.campo_sigla).fill('TESTE');
-    await page.locator(cadastro.campo_preco).fill(preco);
+    await preencherCamposEmOrdemVariada(`Documento ${numeroDocumento}`, {
+        Descrição: () => campoDescricao.fill(descricao),
+        Sigla: () => page.locator(cadastro.campo_sigla).fill('TESTE'),
+        Preço: () => page.locator(cadastro.campo_preco).fill(preco),
+    });
     await page.locator(cadastro.botao_salvar).click();
     await expect(campoDescricao).toBeHidden();
 }
@@ -135,4 +139,5 @@ Then('somente o terceiro documento criado deve permanecer na listagem', async ({
     const linhaMantida = localizarDocumento(page, mantido.descricao);
     await expect(linhaMantida.getByRole('gridcell', { name: mantido.preco, exact: true }),
         `Preço de ${mantido.descricao} na listagem final`).toBeVisible();
+    console.log(`[CT03] Excluídos: ${primeiro.descricao}, ${segundo.descricao} | Mantido: ${mantido.descricao}`);
 });

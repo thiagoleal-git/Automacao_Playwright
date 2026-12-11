@@ -3,6 +3,7 @@ const { expect, test } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores');
+const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
 
 const { Given, When, Then } = createBdd();
 const aplicativos = new WeakMap();
@@ -27,6 +28,10 @@ function linhaAplicativo(page, descricao) {
 
 async function buscarAplicativoNaGrade(page, descricao) {
     const linha = linhaAplicativo(page, descricao);
+    // Uma busca anterior pode já ter posicionado a grade no aplicativo.
+    if (await linha.count()) {
+        return linha;
+    }
     const grade = page.getByRole('grid');
     const area = grade.locator('.MuiDataGrid-virtualScroller');
     await expect(area, 'A área de rolagem da grade de Aplicativos deve estar visível').toBeVisible();
@@ -258,18 +263,28 @@ async function prepararCadastro(page, tipo, situacao, publicacao, perfil) {
         await expect(await buscarAplicativoNaGrade(page, dados.descricao),
             'A descrição gerada deve estar ausente da grade antes do cadastro').toHaveCount(0);
         await page.getByRole('button', { name: 'Novo aplicativo', exact: true }).click();
-        await page.locator('#descricao').fill(dados.descricao);
-        await page.locator('#sigla').fill(dados.sigla);
-        await selecionar(page, await localizarTipo(page), tipo);
-        const campoSistema = page.locator('#cd_sistema');
-        await selecionar(page, campoSistema, 'Everest Test');
-        await conferirSistema(page);
-        await selecionar(page, page.locator('#at_situacao'), situacao);
-        await selecionar(page, page.locator('#tp_publicacao'), publicacao);
-        dados.grupo = await selecionarDoCatalogo(page, '#cd_grupo_aplicativo', indice);
-        dados.categoria = await selecionarDoCatalogo(page, '#cd_categoria', indice);
-        await preencherPrecos(page, dados);
-        await definirOpcoes(page, dados.marcadas);
+        await preencherCamposEmOrdemVariada('Cadastro de aplicativo', {
+            Descrição: () => page.locator('#descricao').fill(dados.descricao),
+            Sigla: () => page.locator('#sigla').fill(dados.sigla),
+        });
+
+        // Conserva a sequência dos seletores e catálogos usados pelo formulário.
+        await test.step(`Selecionar tipo de aplicativo "${tipo}"`,
+            async () => selecionar(page, await localizarTipo(page), tipo));
+        await test.step('Associar o sistema de homologação', async () => {
+            await selecionar(page, page.locator('#cd_sistema'), 'Everest Test');
+            await conferirSistema(page);
+        });
+        await test.step(`Selecionar situação "${situacao}"`,
+            () => selecionar(page, page.locator('#at_situacao'), situacao));
+        await test.step(`Selecionar publicação "${publicacao}"`,
+            () => selecionar(page, page.locator('#tp_publicacao'), publicacao));
+        dados.grupo = await test.step('Selecionar grupo de aplicativo',
+            () => selecionarDoCatalogo(page, '#cd_grupo_aplicativo', indice));
+        dados.categoria = await test.step('Selecionar categoria de aplicativo',
+            () => selecionarDoCatalogo(page, '#cd_categoria', indice));
+        await test.step('Preencher preço e adicional', () => preencherPrecos(page, dados));
+        await test.step('Configurar as opções do aplicativo', () => definirOpcoes(page, dados.marcadas));
         await test.step('Preencher apresentação e data de publicação na EVEREST Store',
             () => preencherApresentacao(page, dados));
     });
@@ -296,8 +311,8 @@ When('altero a descrição e os preços do aplicativo', async ({ page }) => {
         preco: valorMonetario(16000, 20000),
         adicional: valorMonetario(6000, 9000),
     };
-    await page.locator('#descricao').fill(depois.descricao);
-    await preencherPrecos(page, depois);
+    await test.step('Alterar descrição do aplicativo', () => page.locator('#descricao').fill(depois.descricao));
+    await test.step('Alterar preço e adicional', () => preencherPrecos(page, depois));
     await salvar(page, depois.descricao);
     aplicativos.set(page, depois);
 });
