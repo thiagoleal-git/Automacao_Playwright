@@ -1,6 +1,6 @@
 const {Given,When,Then}=require('playwright-bdd').createBdd();
 const {expect,test}=require('@playwright/test');
-const {entrarNoMenu,valorAmbiente,registrarDados}=require('../Recursos/fluxos-cadastro');
+const {entrarNoMenu,valorAmbiente,registrarDados}=require('../../Recursos/fluxos-cadastro');
 const estado=new WeakMap();
 Given('que estou no Dashboard do GCONF',async ({page})=>{
  await entrarNoMenu(page,'Dashboard');
