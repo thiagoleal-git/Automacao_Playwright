@@ -4,6 +4,7 @@ const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login.js');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores.js');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos.js');
+const { registrarNoCenario } = require('../../../Recursos/identificar-cenario.js');
 
 const { Given, When, Then } = createBdd();
 
@@ -57,7 +58,7 @@ function gerarDocumento(nomesExistentes) {
 }
 
 async function cadastrarDocumento(page, { descricao, preco }, numeroDocumento) {
-    console.log(`[CT03] Documento ${numeroDocumento} para cadastro | ${descricao} | preço ${preco}`);
+    registrarNoCenario(`Documento ${numeroDocumento} para cadastro | ${descricao} | preço ${preco}`);
     await page.locator(pesquisa.botao_novo).click();
     const campoDescricao = page.locator(cadastro.campo_descricao);
     await expect(campoDescricao).toBeVisible();
@@ -139,5 +140,5 @@ Then('somente o terceiro documento criado deve permanecer na listagem', async ({
     const linhaMantida = localizarDocumento(page, mantido.descricao);
     await expect(linhaMantida.getByRole('gridcell', { name: mantido.preco, exact: true }),
         `Preço de ${mantido.descricao} na listagem final`).toBeVisible();
-    console.log(`[CT03] Excluídos: ${primeiro.descricao}, ${segundo.descricao} | Mantido: ${mantido.descricao}`);
+    registrarNoCenario(`Excluídos: ${primeiro.descricao}, ${segundo.descricao} | Mantido: ${mantido.descricao}`);
 });

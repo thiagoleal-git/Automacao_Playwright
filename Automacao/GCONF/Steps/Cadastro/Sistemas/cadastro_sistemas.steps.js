@@ -4,6 +4,7 @@ const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos.js');
+const { registrarNoCenario } = require('../../../Recursos/identificar-cenario.js');
 
 const { Given, When, Then } = createBdd();
 const dadosPorPagina = new WeakMap();
@@ -65,7 +66,7 @@ When('cadastro um sistema com dados dinâmicos', async ({ page }) => {
         versao: `1.${randomInt(0, 100)}`,
     };
 
-    console.log(`[CT04] Sistema para cadastro | ${sistema.nome}`);
+    registrarNoCenario(`Sistema para cadastro | ${sistema.nome}`);
     await page.getByRole('button', { name: 'Novo sistema', exact: true }).click();
     const campoNome = campoSistema(page, 'Ex.: EVEREST');
     await expect(campoNome, 'O campo de nome deve aparecer após clicar em Novo sistema').toBeVisible();
@@ -87,7 +88,7 @@ When('adiciono um executável ao sistema cadastrado', async ({ page }) => {
     const dados = dadosPorPagina.get(page);
     const sigla = Array.from({ length: 4 }, () => String.fromCharCode(randomInt(65, 91))).join('');
     const descricao = `AUTO TESTE ${dados.sufixo}`;
-    console.log(`[CT04] Executável para cadastro | ${descricao}`);
+    registrarNoCenario(`Executável para cadastro | ${descricao}`);
 
     await abrirSistema(page, dados.sistema.nome);
     await page.getByRole('button', { name: 'Adicionar executável', exact: true }).click();
@@ -122,7 +123,7 @@ Then('o executável deve manter os dados do cadastro ao ser reaberto', async ({ 
 
 When('edito a descrição e as opções do executável', async ({ page }) => {
     const { executavel } = dadosPorPagina.get(page);
-    console.log(`[CT04] Descrição do executável na edição | ${executavel.descricaoEditada}`);
+    registrarNoCenario(`Descrição do executável na edição | ${executavel.descricaoEditada}`);
     const formulario = formularioExecutavel(page);
     await formulario.locator('#descricao').fill(executavel.descricaoEditada);
     await formulario.getByRole('checkbox', { name: 'Validar licença', exact: true }).uncheck();

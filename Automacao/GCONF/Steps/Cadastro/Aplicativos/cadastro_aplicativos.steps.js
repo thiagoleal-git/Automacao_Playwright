@@ -4,6 +4,7 @@ const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
+const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
 
 const { Given, When, Then } = createBdd();
 const aplicativos = new WeakMap();
@@ -246,7 +247,7 @@ async function conferirApresentacao(page, dados) {
 }
 
 async function registrar(fase, dados) {
-    console.log(`[${fase}] ${dados.descricao} (${dados.sigla}) | preço ${dados.preco} | adicional ${dados.adicional} | flags ${dados.marcadas.join(", ")}`);
+    registrarNoCenario(`[${fase}] ${dados.descricao} (${dados.sigla}) | preço ${dados.preco} | adicional ${dados.adicional} | flags ${dados.marcadas.join(", ")}`);
     await test.info().attach(fase, { body: JSON.stringify(dados, null, 2), contentType: 'application/json' });
 }
 

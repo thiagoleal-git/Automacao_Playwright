@@ -1,7 +1,7 @@
 # language: pt
 Funcionalidade: Cadastro de Sistemas
 
-  Cenário: CT04 - Cadastrar um sistema e editar seu executável
+  Cenário: CADASTRO-CT02 - Cadastrar um sistema e editar seu executável
     Dado que estou logado no GCONF e abro o cadastro de sistemas
     Quando cadastro um sistema com dados dinâmicos
     E adiciono um executável ao sistema cadastrado

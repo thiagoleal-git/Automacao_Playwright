@@ -1,5 +1,6 @@
 const { mkdirSync, renameSync, writeFileSync } = require('node:fs');
 const { basename, dirname, extname, isAbsolute, join, relative, sep } = require('node:path');
+const { codigoDoCenario } = require('../Automacao/GCONF/Recursos/identificar-cenario');
 
 const situacoes = {
     passed: 'Aprovado',
@@ -19,10 +20,6 @@ const resultadosDaRodada = {
     timedout: 'Tempo esgotado',
     interrupted: 'Interrompida',
 };
-
-function codigoDoTeste(teste) {
-    return teste.title.match(/\bCT\d+\b/i)?.[0]?.toUpperCase();
-}
 
 function etapaComFalha(etapas) {
     for (const etapa of etapas) {
@@ -68,10 +65,12 @@ function situacaoFinal(teste, tentativas) {
     return ultima.status;
 }
 
-function caminhosDeEvidencia(resultado, pasta) {
+function caminhosDeEvidencia(resultado, pasta, codigo) {
     const caminhos = [];
     for (const anexo of resultado.attachments) {
-        if (!anexo.path || !/^(screenshot|error-context|err-CT\d+-)/.test(anexo.name)) {
+        const evidencia = anexo.name === 'screenshot' || anexo.name === 'error-context'
+            || anexo.name.startsWith(`err-${codigo}-`);
+        if (!anexo.path || !evidencia) {
             continue;
         }
 
@@ -102,8 +101,8 @@ class EvidenciasGconf {
 
     onTestEnd(teste, resultado) {
         this.houveResultado = true;
-        const ct = codigoDoTeste(teste);
-        if (!ct || resultado.status === 'skipped' || resultado.status === teste.expectedStatus) {
+        const codigo = codigoDoCenario(teste.title);
+        if (!codigo || resultado.status === 'skipped' || resultado.status === teste.expectedStatus) {
             return;
         }
 
@@ -123,7 +122,7 @@ class EvidenciasGconf {
             const numero = (contagemPorExtensao.get(extensao) ?? 0) + 1;
             contagemPorExtensao.set(extensao, numero);
             const sufixo = numero === 1 ? '' : `-${numero}`;
-            const nome = `err-${ct}-${etapa}${sufixo}${extensao}`;
+            const nome = `err-${codigo}-${etapa}${sufixo}${extensao}`;
             const destino = join(dirname(anexo.path), nome);
 
             try {
@@ -134,7 +133,7 @@ class EvidenciasGconf {
                 }
                 // O nome interno error-context mantém a visualização nativa do Playwright.
             } catch (erro) {
-                console.warn(`[${ct}] Falha ao nomear a evidência (${erro.code ?? erro.name}).`);
+                console.warn(`[${codigo}] Falha ao nomear a evidência (${erro.code ?? erro.name}).`);
             }
         }
     }
@@ -151,14 +150,16 @@ class EvidenciasGconf {
         let executados = 0;
 
         for (const teste of this.testes) {
-            const codigo = codigoDoTeste(teste) ?? 'Sem código CT';
+            const codigo = codigoDoCenario(teste.title);
+            const nome = codigo ? teste.title.slice(codigo.length).replace(/^\s*-\s*/, '') : teste.title;
+            const caso = codigo ?? 'Sem código CT';
             const tentativas = teste.results.filter(resultado => resultado.status !== 'skipped'
                 && resultado.workerIndex >= 0);
             const situacao = situacaoFinal(teste, tentativas);
             const tempo = tentativas.reduce((total, resultado) => total + resultado.duration, 0);
             contagens.set(situacao, (contagens.get(situacao) ?? 0) + 1);
             executados += Number(tentativas.length > 0);
-            casos.push(`| ${codigo} | ${situacoes[situacao]} | ${tentativas.length} | ${duracaoFormatada(tempo)} |`);
+            casos.push(`| ${caso} | ${nome.replaceAll('|', '\\|')} | ${situacoes[situacao]} | ${tentativas.length} | ${duracaoFormatada(tempo)} |`);
 
             for (const resultado of tentativas) {
                 if (resultado.status === teste.expectedStatus) {
@@ -166,11 +167,11 @@ class EvidenciasGconf {
                 }
 
                 const etapa = nomeDaEtapa(etapaComFalha(resultado.steps) ?? 'execução');
-                const evidencias = caminhosDeEvidencia(resultado, this.pasta);
+                const evidencias = caminhosDeEvidencia(resultado, this.pasta, codigo);
                 const arquivos = evidencias.length
                     ? evidencias.map(caminho => `\`${caminho}\``).join(', ')
                     : 'sem arquivo local';
-                falhas.push(`- **${codigo}**, tentativa ${resultado.retry + 1}, etapa \`${etapa}\`: ${arquivos}.`);
+                falhas.push(`- **${caso}**, tentativa ${resultado.retry + 1}, etapa \`${etapa}\`: ${arquivos}.`);
             }
         }
 
@@ -183,8 +184,8 @@ class EvidenciasGconf {
             `- Casos com tentativa executada: ${executados}`,
             ...Array.from(contagens, ([situacao, total]) => `- ${situacoes[situacao]}: ${total}`),
             '',
-            '| Caso | Resultado final | Tentativas executadas | Duração das tentativas |',
-            '| --- | --- | ---: | ---: |',
+            '| Caso | Cenário | Resultado final | Tentativas executadas | Duração das tentativas |',
+            '| --- | --- | --- | ---: | ---: |',
             ...casos,
         ];
 
