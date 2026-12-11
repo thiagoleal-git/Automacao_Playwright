@@ -1,3 +1,4 @@
+# language: pt
 @licencas @negativo @exploratorio @escrita
 Funcionalidade: Cadastro - Licencas - Rejeitar quantidade negativa de usuários
 

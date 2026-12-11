@@ -1,3 +1,4 @@
+# language: pt
 @licencas @positivo @leitura @escrita
 Funcionalidade: Cadastro - Licencas - Pesquisar empresa inexistente na nova licença
 

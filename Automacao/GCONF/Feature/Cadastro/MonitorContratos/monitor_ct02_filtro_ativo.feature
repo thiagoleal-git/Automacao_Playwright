@@ -1,3 +1,4 @@
+# language: pt
 @monitor @positivo @leitura
 Funcionalidade: Cadastro - MonitorContratos - Consultar contratos na situação Ativo
 

@@ -1,3 +1,4 @@
+# language: pt
 @monitor @positivo @leitura
 Funcionalidade: Cadastro - MonitorContratos - Consultar monitor por empresa de homologação
 

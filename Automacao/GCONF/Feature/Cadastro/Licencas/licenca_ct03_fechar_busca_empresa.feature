@@ -1,3 +1,4 @@
+# language: pt
 @licencas @positivo @escrita
 Funcionalidade: Cadastro - Licencas - Fechar busca de empresas sem inclusão
 

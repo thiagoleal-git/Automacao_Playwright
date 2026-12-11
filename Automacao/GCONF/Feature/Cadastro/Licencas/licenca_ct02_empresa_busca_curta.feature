@@ -1,3 +1,4 @@
+# language: pt
 @licencas @negativo @exploratorio
 Funcionalidade: Cadastro - Licencas - Pesquisar empresa com apenas um caractere
 
