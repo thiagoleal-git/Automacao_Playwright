@@ -1,3 +1,4 @@
+# language: pt
 @servicos @positivo @escrita
 Funcionalidade: Cadastro - Servicos - Editar SSL do serviço e conferir persistência
 

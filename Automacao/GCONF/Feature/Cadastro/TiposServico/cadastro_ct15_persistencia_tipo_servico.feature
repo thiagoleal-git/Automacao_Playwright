@@ -1,3 +1,4 @@
+# language: pt
 @tipos-servico @positivo @escrita
 Funcionalidade: Cadastro - TiposServico - Conferir dados persistidos do tipo de serviço
 

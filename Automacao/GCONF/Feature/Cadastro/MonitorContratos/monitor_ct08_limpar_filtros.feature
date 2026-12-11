@@ -1,3 +1,4 @@
+# language: pt
 @monitor @positivo @leitura
 Funcionalidade: Cadastro - MonitorContratos - Limpar filtros avançados do monitor
 

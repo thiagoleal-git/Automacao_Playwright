@@ -1,3 +1,4 @@
+# language: pt
 @servicos @negativo @exploratorio
 Funcionalidade: Cadastro - Servicos - Rejeitar intervalo de controle negativo
 

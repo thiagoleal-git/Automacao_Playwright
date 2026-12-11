@@ -1,3 +1,4 @@
+# language: pt
 @servicos @positivo @escrita
 Funcionalidade: Cadastro - Servicos - Reabrir serviço e conferir campos gerais
 

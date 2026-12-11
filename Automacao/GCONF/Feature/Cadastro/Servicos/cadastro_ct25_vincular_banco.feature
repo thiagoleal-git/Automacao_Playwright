@@ -1,3 +1,4 @@
+# language: pt
 @servicos @positivo @escrita
 Funcionalidade: Cadastro - Servicos - Cadastrar banco vinculado a serviço criado no teste
 

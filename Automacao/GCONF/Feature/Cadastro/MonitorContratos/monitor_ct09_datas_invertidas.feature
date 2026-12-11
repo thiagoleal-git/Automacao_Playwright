@@ -1,3 +1,4 @@
+# language: pt
 @monitor @negativo @exploratorio
 Funcionalidade: Cadastro - MonitorContratos - Validar intervalo de datas invertido
 

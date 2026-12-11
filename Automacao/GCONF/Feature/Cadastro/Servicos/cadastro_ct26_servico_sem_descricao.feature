@@ -1,3 +1,4 @@
+# language: pt
 @servicos @negativo @exploratorio
 Funcionalidade: Cadastro - Servicos - Validar obrigatoriedade da descrição de serviço
 

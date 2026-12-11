@@ -1,3 +1,4 @@
+# language: pt
 @servicos @positivo @escrita
 Funcionalidade: Cadastro - Servicos - Cadastrar serviço com dados dinâmicos e log
 
