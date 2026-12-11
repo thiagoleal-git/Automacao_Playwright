@@ -20,8 +20,6 @@ const elementos_cadastro_aplicacoes = {
     },
 
     pesquisa: {
-        campo_descricao: 'input[placeholder="Descrição"]',
-        botao_buscar: 'button[id = "bt_buscar"]',
         botao_novo: 'button[id = "bt_novo"]'
     },
     cadastro:{

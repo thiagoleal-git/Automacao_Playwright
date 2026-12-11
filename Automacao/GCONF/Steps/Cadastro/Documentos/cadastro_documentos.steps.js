@@ -23,7 +23,7 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
     const total = page.getByText(/^\d+ Registros?$/i);
     await expect(total).toBeVisible();
     const quantidade = Number.parseInt(await total.innerText(), 10);
-    const linhas = page.getByRole('grid').getByRole('row').filter({ has: page.getByRole('gridcell') });
+    const linhas = linhasDosDocumentos(page);
     await expect(linhas, 'A listagem precisa mostrar todos os registros para verificar se o nome já existe').toHaveCount(quantidade);
 
     const nomes = await linhas.getByRole('gridcell', { name: /^NOVO DOCUMENTO \d{1,6}$/ }).allTextContents();
@@ -32,9 +32,10 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
     for (let indice = 0; indice < 3; indice++) {
         const documento = gerarDocumento(nomesExistentes);
         await cadastrarDocumento(page, documento);
-        const linha = await buscarDocumento(page, documento.descricao);
-        await expect(linha).toHaveCount(1);
-        await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true })).toBeVisible();
+        const linha = localizarDocumento(page, documento.descricao);
+        await expect(linha, `Cadastro: localização de ${documento.descricao}`).toHaveCount(1);
+        await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true }),
+            `Preço de ${documento.descricao} na listagem`).toBeVisible();
         criados.push(documento);
     }
     documentos.set(page, criados);
@@ -65,21 +66,56 @@ async function cadastrarDocumento(page, { descricao, preco }) {
     await expect(campoDescricao).toBeHidden();
 }
 
-async function buscarDocumento(page, descricao) {
-    await page.locator(pesquisa.campo_descricao).fill(descricao);
-    await page.locator(pesquisa.botao_buscar).click();
+function linhasDosDocumentos(page) {
+    return page.getByRole('grid').getByRole('row').filter({ has: page.getByRole('gridcell') });
+}
 
-    return page.getByRole('grid').getByRole('row').filter({
+function localizarDocumento(page, descricao) {
+    return linhasDosDocumentos(page).filter({
         has: page.getByRole('gridcell', { name: descricao, exact: true }),
+    });
+}
+
+async function conferirExclusoes(page, excluidos, mantido) {
+    const total = page.getByText(/^\d+ Registros?$/i);
+    const linhaMantida = localizarDocumento(page, mantido.descricao);
+    const precoMantido = linhaMantida.getByRole('gridcell', { name: mantido.preco, exact: true });
+
+    const nomesExcluidos = excluidos.map(documento => documento.descricao).join(', ');
+    const mensagem = `A grade completa deve mostrar ${mantido.descricao} e omitir ${nomesExcluidos}`;
+
+    // A ausência só vale com a grade completa e o terceiro documento presente.
+    await expect.poll(async () => {
+        const [totais, linhas, registrosMantidos, precosMantidos, ...registrosExcluidos] = await Promise.all([
+            total.allTextContents(),
+            linhasDosDocumentos(page).count(),
+            linhaMantida.count(),
+            precoMantido.count(),
+            ...excluidos.map(documento => localizarDocumento(page, documento.descricao).count()),
+        ]);
+
+        return {
+            gradeCompleta: totais.length === 1 && Number.parseInt(totais[0], 10) === linhas,
+            registrosMantidos,
+            precosMantidos,
+            registrosExcluidos,
+        };
+    }, { message: mensagem }).toEqual({
+        gradeCompleta: true,
+        registrosMantidos: 1,
+        precosMantidos: 1,
+        registrosExcluidos: excluidos.map(() => 0),
     });
 }
 
 When('excluo os dois primeiros documentos criados nesta execução', async ({ page }) => {
     // Localiza pelo nome exato criado pelo cenário, sem depender da posição na grade.
-    for (const documento of documentos.get(page).slice(0, 2)) {
-        const linha = await buscarDocumento(page, documento.descricao);
-        await expect(linha).toHaveCount(1);
-        await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true })).toBeVisible();
+    const [primeiro, segundo, mantido] = documentos.get(page);
+    for (const documento of [primeiro, segundo]) {
+        const linha = localizarDocumento(page, documento.descricao);
+        await expect(linha, `Antes de excluir: localização de ${documento.descricao}`).toHaveCount(1);
+        await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true }),
+            `Preço de ${documento.descricao} na listagem`).toBeVisible();
 
         await linha.getByRole('menuitem', { name: 'Excluir', exact: true }).click();
         const dialogo = page.getByRole('dialog').filter({
@@ -89,19 +125,14 @@ When('excluo os dois primeiros documentos criados nesta execução', async ({ pa
         await dialogo.getByRole('button', { name: 'Excluir', exact: true }).click();
         await expect(dialogo).toBeHidden();
 
-        const linhaAposExcluir = await buscarDocumento(page, documento.descricao);
-        await expect(linhaAposExcluir).toHaveCount(0);
+        await conferirExclusoes(page, [documento], mantido);
     }
 });
 
 Then('somente o terceiro documento criado deve permanecer na listagem', async ({ page }) => {
-    for (const documento of documentos.get(page).slice(0, 2)) {
-        const linha = await buscarDocumento(page, documento.descricao);
-        await expect(linha).toHaveCount(0);
-    }
-
-    const { descricao, preco } = documentos.get(page)[2];
-    const linha = await buscarDocumento(page, descricao);
-    await expect(linha).toHaveCount(1);
-    await expect(linha.getByRole('gridcell', { name: preco, exact: true })).toBeVisible();
+    const [primeiro, segundo, mantido] = documentos.get(page);
+    await conferirExclusoes(page, [primeiro, segundo], mantido);
+    const linhaMantida = localizarDocumento(page, mantido.descricao);
+    await expect(linhaMantida.getByRole('gridcell', { name: mantido.preco, exact: true }),
+        `Preço de ${mantido.descricao} na listagem final`).toBeVisible();
 });
