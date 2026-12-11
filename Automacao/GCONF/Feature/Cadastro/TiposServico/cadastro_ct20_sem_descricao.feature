@@ -1,3 +1,4 @@
+# language: pt
 @tipos-servico @negativo @exploratorio
 Funcionalidade: Cadastro - TiposServico - Impedir cadastro de tipo sem descrição
 

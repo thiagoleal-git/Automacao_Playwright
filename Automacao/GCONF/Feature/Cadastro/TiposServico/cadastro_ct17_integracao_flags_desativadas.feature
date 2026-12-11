@@ -1,3 +1,4 @@
+# language: pt
 @tipos-servico @positivo @escrita
 Funcionalidade: Cadastro - TiposServico - Cadastrar tipo com integração desativada
 

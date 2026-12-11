@@ -1,3 +1,4 @@
+# language: pt
 @tipos-servico @positivo @escrita
 Funcionalidade: Cadastro - TiposServico - Configurar agendamento manual de tipo de serviço
 

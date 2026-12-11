@@ -1,3 +1,4 @@
+# language: pt
 @tipos-servico @negativo @exploratorio
 Funcionalidade: Cadastro - TiposServico - Rejeitar e-mail de notificação malformado
 

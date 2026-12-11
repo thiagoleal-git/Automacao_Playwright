@@ -1,3 +1,4 @@
+# language: pt
 @dashboard @negativo
 Funcionalidade: Dashboard - Pesquisar licença inexistente sem resultado falso
 
