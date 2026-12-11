@@ -87,6 +87,8 @@ Execute somente esse módulo com `npm run test:gconf -- --grep @aplicativos --wo
 
 Cada caso prepara seus próprios dados. Os perfis CT05 a CT09 ativam individualmente catálogo, ADS, Data Center, licença e listagem. Os demais usam combinações adequadas ao fluxo, e cada perfil usa faixas de preço e adicional diferentes. O teste varia grupo e categoria entre as opções habilitadas quando o ambiente disponibiliza esses catálogos. Os registros de teste usam um identificador `QA APP` com sufixo aleatório, preservado ao editar a descrição. O terminal imprime as descrições, siglas e preços, e os anexos do Playwright registram os dados gerados e verificados. Os cenários positivos mantêm os cadastros em homologação para conferência posterior. A suíte usa o sistema de teste `Everest Test`, que deve estar disponível nesse ambiente.
 
+Nos cadastros, os testes configuram as opções em Dados gerais depois de preencher a EVEREST Store e conferem o estado antes de salvar. No CT12, a edição muda o título e o texto, confere a data já cadastrada e salva pela própria aba da Store. Os testes conferem os valores de novo ao reabrir o aplicativo para identificar divergências de persistência.
+
 ## Adicionar cenários
 
 - Escreva o comportamento esperado em Gherkin. Mantenha os detalhes de navegação e seletores em `Steps` e `Recursos`.
