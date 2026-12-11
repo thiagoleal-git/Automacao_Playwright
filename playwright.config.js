@@ -10,6 +10,7 @@ module.exports = defineConfig({
     testDir,
     timeout: 40000,
     reporter: [
+        ['./reporters/evidencias-gconf.js'],
         ['list'],
         ['html', { open: 'never' }],
     ],

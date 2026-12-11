@@ -52,6 +52,8 @@ npx playwright show-report
 
 O terminal mostra o resultado de cada CT. Em `playwright-report/`, abra o cenário que falhou para ver a duração, a etapa, a mensagem com o resultado esperado e o observado quando houver uma asserção, e o print automático da falha. Os aplicativos também registram os dados de teste gerados, como o nome do cadastro. Se o teste falhou depois de **Salvar**, use esse nome para conferir se o registro já existe antes de repetir o teste.
 
+Os arquivos em `test-results/` incluem o CT e a etapa da falha no nome, como `err-CT05-reabrir-o-formulario-de.png` para o print e `err-CT05-reabrir-o-formulario-de.md` para o contexto. O terminal aponta os caminhos. Quando o teste falha fora de uma etapa identificável, o nome usa `execucao`.
+
 O relatório e as evidências ficam locais. Antes de compartilhar um print ou log, confira se ele contém apenas informações que podem ir para o card. Use homologação para rodar os cenários de cadastro, edição e exclusão.
 
 ## Regressão de aplicativos
