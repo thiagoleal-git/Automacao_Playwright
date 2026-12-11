@@ -11,7 +11,8 @@ Given('que estou logado no GCONF e abro o cadastro de documentos', async ({ page
     await expect(page).not.toHaveURL(/login/);
     await page.locator(elementos_cadastro_aplicacoes.menu.menu_cadastro).click();
     await page.locator(elementos_cadastro_aplicacoes.menu.submenu_cadastro_documentos).click();
-    await expect(page.locator(elementos_cadastro_aplicacoes.pesquisa.campo_codigo)).toBeVisible();
+    const botaoNovo = page.locator(elementos_cadastro_aplicacoes.pesquisa.botao_novo);
+    await expect(botaoNovo, 'O botão Novo documento deve estar visível no cadastro').toBeVisible();
 });
 
 const documentos = new WeakMap();

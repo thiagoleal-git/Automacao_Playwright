@@ -166,7 +166,11 @@ async function abrirAplicativo(page, descricao) {
     await test.step(`Reabrir o formulário de "${descricao}"`, async () => {
         const menuEditar = linha.getByRole('menuitem', { name: 'Editar', exact: true });
         const botaoEditar = linha.getByRole('button', { name: 'Editar', exact: true });
-        await menuEditar.or(botaoEditar).click({ timeout: 5000 });
+        const editar = menuEditar.or(botaoEditar);
+        await expect(editar, 'A ação Editar deve estar visível na linha do aplicativo localizado').toBeVisible();
+        await expect(editar, 'A ação Editar deve estar habilitada').toBeEnabled();
+        // A barra horizontal e o aviso de sucesso podem cobrir o ponto de clique.
+        await editar.press('Enter', { timeout: 5000 });
         await expect(page.locator('#descricao'),
             'A descrição no formulário reaberto deve identificar o aplicativo procurado').toHaveValue(descricao);
     });
