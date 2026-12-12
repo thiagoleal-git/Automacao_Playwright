@@ -27,6 +27,9 @@ module.exports = defineConfig({
         launchOptions: { slowMo },
         locale: 'pt-BR',
         screenshot: 'only-on-failure',
+        // Diagnósticos pesados são opt-in para reduzir armazenamento.
+        trace: process.env.GCONF_CAPTURAR_TRACE === 'SIM' ? 'retain-on-failure' : 'off',
+        video: process.env.GCONF_GRAVAR_VIDEO === 'SIM' ? 'retain-on-failure' : 'off',
     },
     projects: [
         {
