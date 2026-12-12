@@ -72,3 +72,7 @@ Resultados locais: test-results/resumo-gconf.md, diretórios de cada CT em test-
 ## Qualidade desta entrega
 
 Análise estática do código e simulação do reporter com e sem contexto nativo. Ausente execução funcional no GCONF, portanto nenhum dos novos casos ou reparos foi classificado como aprovado. O comando de regressão permanece: npm run test:gconf:regressao -- --headed.
+
+## Teste unitário do reporter
+
+Executar `npm run test:unit` antes da regressão. Os testes unitários simulam: falha com screenshot e contexto, falha com browser fechado e ausência de diagnóstico em CT ignorado. Eles não verificam a disponibilidade dos menus ou a persistência no GCONF.
