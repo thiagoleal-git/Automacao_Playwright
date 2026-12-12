@@ -151,3 +151,23 @@ Para coletar trace ou vídeo **apenas dos casos que falharem**, habilite opciona
 Esses recursos geram arquivos maiores. Por padrão ambos ficam desligados; screenshots e diagnósticos Markdown por CT continuam habilitados em falhas.
 
 **Qualidade:** a listagem e a revisão estática não confirmam aprovação funcional. Consulte a execução Playwright e a evidência por CT antes de integrar na main.
+
+## Diagnóstico do reteste de Documentos e Aplicativos
+
+A branch `qa/corrige-grade-paginada-e-isola-persistencia` trata os quatro CTs pendentes da rodada de 12/12/2026. Leia o [diagnóstico técnico e roteiro de reteste](docs/reteste-paginacao-e-persistencia-gconf-2026-12-12.md).
+
+- **CADASTRO-CT01:** percorre paginação e rolagem da grade MUI; não presume que 25 linhas renderizadas representam todos os registros. Após uma recarga de fallback, reabre Aplicações/Documentos antes de buscar novamente.
+- **CADASTRO-CT07 / CT09 / CT10:** mantêm as validações de flags e EVEREST Store. O anexo leve `http-salvar-aplicativo` registra somente métodos e status HTTP observados ao clicar Salvar, sem URLs, payloads ou credenciais. HTTP 2xx não comprova persistência.
+- **Qualidade:** `npm run test:unit` também cobre os eventos de escrita e garante que os ouvintes não permaneçam ativos em etapas seguintes.
+
+Execute no CMD de homologação:
+
+    cd /d "%USERPROFILE%\Automacao_Playwright"
+    git fetch origin
+    git switch qa/corrige-grade-paginada-e-isola-persistencia
+    git pull --ff-only origin qa/corrige-grade-paginada-e-isola-persistencia
+    npm run test:unit
+    npm run test:gconf -- --list
+    set "GCONF_SLOW_MO=800"
+    set "GCONF_CAPTURAR_TRACE=SIM"
+    npm run test:gconf:regressao -- --grep "CADASTRO-CT01|CADASTRO-CT07|CADASTRO-CT09|CADASTRO-CT10" --headed
