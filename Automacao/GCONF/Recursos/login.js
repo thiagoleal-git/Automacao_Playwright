@@ -36,4 +36,23 @@ async function loginInvalido(page, usuario, senha) {
     await preencherLogin(page, dadosGCONF().url, usuario, senha);
 }
 
-module.exports = { loginGCONF, loginInvalido };
+// Testa entradas inválidas sem reaproveitar um usuário real ou enviar credenciais válidas.
+// Campos vazios podem deixar o botão desabilitado: isso é um resultado válido de bloqueio.
+async function tentarLoginInvalido(page, usuario, senha, { porEnter = false } = {}) {
+    const { url } = dadosGCONF();
+    if (!url) throw new Error('Configure GCONF_URL ou a URL no arquivo local de homologação.');
+    const campos = elementos_Login.LOGIN;
+    await page.goto(url);
+    await page.locator(campos.campo_usuario).fill(usuario);
+    await page.locator(campos.campo_senha).fill(senha);
+    const botao = page.getByRole(campos.botao_acessar.role, {
+        name: campos.botao_acessar.name, exact: true,
+    });
+    if (porEnter) {
+        await page.locator(campos.campo_senha).press('Enter');
+    } else if (await botao.isEnabled()) {
+        await botao.click();
+    }
+}
+
+module.exports = { loginGCONF, loginInvalido, tentarLoginInvalido };
