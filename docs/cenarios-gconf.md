@@ -1,5 +1,7 @@
 # Catálogo de cenários do GCONF
 
+**Versão em desenvolvimento:** 60 CTs GCONF (53 anteriores + 7 novos). Código criado não significa aprovação no navegador.
+
 O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
 Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **Código anterior** permite localizar o mesmo cenário em evidências, cards e relatórios que usavam apenas `CTnn`.
@@ -14,6 +16,9 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [LOGIN-CT06](../Automacao/GCONF/Feature/Login/login_ct06_usuario_muito_longo.feature) | — | Usuário com comprimento anormal. |
 | [LOGIN-CT07](../Automacao/GCONF/Feature/Login/login_ct07_usuario_caracteres_especiais.feature) | — | Usuário com caracteres especiais. |
 | [LOGIN-CT08](../Automacao/GCONF/Feature/Login/login_ct08_enter_com_dados_invalidos.feature) | — | Credenciais inválidas enviadas com Enter. |
+| [LOGIN-CT09](../Automacao/GCONF/Feature/Login/login_ct09_acessar_por_enter.feature) | — | Autenticar por Enter e conferir menu. |
+| [LOGIN-CT11](../Automacao/GCONF/Feature/Login/login_ct11_rota_protegida_sem_sessao.feature) | — | Bloquear rota interna em contexto sem sessão. |
+| [LOGIN-CT17](../Automacao/GCONF/Feature/Login/login_ct17_recarregar_sessao.feature) | — | Preservar autenticação ao atualizar. |
 | [CADASTRO-CT01](../Automacao/GCONF/Feature/Cadastro/Documentos/ct01_cadastrar_e_excluir_documentos.feature) | CT03 | Cria três documentos, confere seus preços, exclui os dois primeiros da execução e confirma que apenas o terceiro permanece entre os três. |
 | [CADASTRO-CT02](../Automacao/GCONF/Feature/Cadastro/Sistemas/ct02_cadastrar_sistema_e_editar_executavel.feature) | CT04 | Cadastra sistema e executável, reabre o executável para conferir o cadastro, edita descrição e opções e reabre para conferir a alteração. |
 | [CADASTRO-CT03](../Automacao/GCONF/Feature/Cadastro/Aplicativos/ct03_cadastrar_aplicativo_ativo_publico.feature) | CT05 | Persiste dados gerais e preços de um Aplicativo ativo e público no perfil catálogo. |
@@ -41,9 +46,13 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [CADASTRO-CT25](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct25_vincular_banco.feature) | — | Banco vinculado ao serviço. |
 | [CADASTRO-CT26](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct26_servico_sem_descricao.feature) | — | Descrição obrigatória. |
 | [CADASTRO-CT27](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct27_minutos_negativos.feature) | — | Intervalo de controle negativo. |
+| [CADASTRO-CT131](../Automacao/GCONF/Feature/Cadastro/Aplicativos/cadastro_ct131_recuperar_descricao_obrigatoria.feature) | — | Corrigir descrição obrigatória e comprovar persistência. |
+| [CADASTRO-CT132](../Automacao/GCONF/Feature/Cadastro/Aplicativos/cadastro_ct132_recuperar_sigla_obrigatoria.feature) | — | Corrigir sigla obrigatória e comprovar persistência. |
+| [CADASTRO-CT133](../Automacao/GCONF/Feature/Cadastro/Aplicativos/cadastro_ct133_descartar_edicao.feature) | — | Descartar edição e preservar os dados salvos. |
 | [DASHBOARD-CT01](../Automacao/GCONF/Feature/Dashboard/dashboard_ct01_consultar_licenca.feature) | — | Pesquisa e detalhes da licença. |
 | [DASHBOARD-CT02](../Automacao/GCONF/Feature/Dashboard/dashboard_ct02_busca_inexistente.feature) | — | Pesquisa de licença inexistente. |
 | [DASHBOARD-CT03](../Automacao/GCONF/Feature/Dashboard/dashboard_ct03_limpar_pesquisa.feature) | — | Limpeza de pesquisa. |
+| [DASHBOARD-CT04](../Automacao/GCONF/Feature/Dashboard/dashboard_ct04_referencia_exata.feature) | — | Consultar licença de referência inequívoca. |
 | [MONITOR-CT01](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct01_consultar_padrao.feature) | — | Consulta com filtros padrão. |
 | [MONITOR-CT02](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct02_filtro_ativo.feature) | — | Consulta de contratos ativos. |
 | [MONITOR-CT03](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct03_filtro_bloqueado.feature) | — | Consulta de contratos bloqueados. |
