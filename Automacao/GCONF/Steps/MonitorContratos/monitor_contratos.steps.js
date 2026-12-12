@@ -1,6 +1,8 @@
 const {Given,When,Then}=require('playwright-bdd').createBdd();
 const {expect,test}=require('@playwright/test');
 const {entrarNoMenu,valorAmbiente,habilitarExploratorios}=require('../../Recursos/fluxos-cadastro');
+const { localizarColuna, confrontarColuna } = require('../../Recursos/oraculos-grade');
+const filtrosAtivos = new WeakMap();
 Given('que acesso o Monitor de Contratos no GCONF',async ({page})=>{
  await entrarNoMenu(page,'Monitor de Contratos');
  await expect(page.locator('#contract_monitor_table')).toBeVisible();
@@ -19,6 +21,7 @@ When('seleciono a situação {string} do contrato',async ({page},situacao)=>{
  const opcao=page.getByRole('option',{name:situacao,exact:true})
   .or(page.getByLabel(situacao,{exact:true}));
  await expect(opcao.first()).toBeVisible();await opcao.first().click();
+ filtrosAtivos.set(page, { tipo: 'situacao', valor: situacao });
 });
 When('pesquiso contratos com os filtros selecionados',async ({page})=>{
  await page.getByRole('button',{name:'Buscar',exact:true}).first().click();
@@ -30,11 +33,17 @@ When('filtro contratos por entidade de homologação',async ({page})=>{
  await expect(combo.first()).toBeVisible();await combo.first().click();
  await expect(page.getByRole('option',{name:nome,exact:true}).or(page.getByLabel(nome,{exact:true})).first()).toBeVisible();
  await page.getByRole('option',{name:nome,exact:true}).or(page.getByLabel(nome,{exact:true})).first().click();
+ filtrosAtivos.set(page, { tipo: 'empresa', valor: nome });
 });
 When('informo um número de licença sem resultados prováveis',async ({page})=>{
- const campo=page.getByRole('textbox',{name:'Todos',exact:true});
- await expect(campo.first()).toBeVisible();
- await campo.first().fill('999999999');
+ // Nunca afirmar inexistência de um número meramente improvável.
+ const numero = valorAmbiente('GCONF_MONITOR_NUMERO_INEXISTENTE');
+ test.skip(!numero,
+   'Informe GCONF_MONITOR_NUMERO_INEXISTENTE validado na homologação.');
+ const campo = page.getByRole('textbox', { name: 'Todos', exact: true });
+ await expect(campo, 'Campo de número de licença deve ser inequívoco').toHaveCount(1);
+ await campo.fill(numero);
+ filtrosAtivos.set(page, { tipo: 'inexistente', valor: numero });
 });
 When('abro os filtros da grade do monitor',async ({page})=>{
  const filtro=page.locator('#contract_monitor_table').getByRole('button',{name:/Filtro/i});
@@ -45,8 +54,61 @@ When('limpo os filtros da grade do monitor',async ({page})=>{
  const limpar=page.getByRole('button',{name:'Limpar Todos',exact:true});
  await expect(limpar).toBeVisible();await limpar.click();
 });
+async function valoresDaColunaVisivel(page, expressao) {
+ const tabela = page.locator('#contract_monitor_table');
+ await expect(tabela, 'Tabela do Monitor precisa estar disponível').toBeVisible();
+ const cabecalhos = await tabela.getByRole('columnheader').all();
+ const textos = await Promise.all(cabecalhos.map(cabecalho => cabecalho.innerText()));
+ const indice = localizarColuna(textos, expressao);
+ const cabecalho = cabecalhos[indice];
+ const atributo = await cabecalho.getAttribute('data-field');
+ const aria = await cabecalho.getAttribute('aria-colindex');
+ const linhas = await tabela.getByRole('row')
+   .filter({ has: tabela.getByRole('gridcell') }).all();
+ if (!linhas.length) {
+   const vazio = tabela.getByText(/Nenhuma linha|Nenhum registro/i);
+   await expect(vazio, 'A tabela vazia deve apresentar indicação explícita').toBeVisible();
+   test.skip(true, 'Sem registros para validar o conteúdo do filtro. Forneça uma fixture conhecida.');
+ }
+
+ const valores = [];
+ for (const linha of linhas) {
+   let celula;
+   if (atributo) {
+     celula = linha.locator('[role="gridcell"][data-field="' + atributo + '"]');
+   } else if (aria) {
+     celula = linha.locator('[role="gridcell"][aria-colindex="' + aria + '"]');
+   } else {
+     celula = linha.getByRole('gridcell').nth(indice);
+   }
+   await expect(celula, 'A célula da coluna filtrada deve existir em cada linha').toHaveCount(1);
+   valores.push((await celula.innerText()).trim());
+ }
+ return valores;
+}
+
 Then('a grade do monitor deve continuar disponível',async ({page})=>{
- await expect(page.locator('#contract_monitor_table')).toBeVisible();
+ const tabela = page.locator('#contract_monitor_table');
+ await expect(tabela).toBeVisible();
+ const filtro = filtrosAtivos.get(page);
+ if (!filtro) return; // MONITOR-CT08: validar limpeza exige baseline adicional.
+ if (filtro.tipo === 'inexistente') {
+   await expect(tabela.getByText(/Nenhuma linha|Nenhum registro/i),
+     'O número de licença de referência inexistente deve resultar em grade vazia')
+     .toBeVisible();
+   await expect(tabela.getByRole('row').filter({has: tabela.getByRole('gridcell')}))
+     .toHaveCount(0);
+   return;
+ }
+ if (filtro.tipo === 'situacao') {
+   const valores = await valoresDaColunaVisivel(page, /situa[cç][aã]o|status/i);
+   confrontarColuna(valores, filtro.valor, { parcial: false });
+   return;
+ }
+ if (filtro.tipo === 'empresa') {
+   const valores = await valoresDaColunaVisivel(page, /cliente|empresa|entidade|raz[aã]o social/i);
+   confrontarColuna(valores, filtro.valor, { parcial: true });
+ }
 });
 When('informo intervalo de datas invertido',async ({page})=>{
  habilitarExploratorios();
