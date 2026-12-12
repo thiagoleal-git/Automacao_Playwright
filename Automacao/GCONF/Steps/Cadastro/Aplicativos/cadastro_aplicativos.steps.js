@@ -453,3 +453,49 @@ Then('o formulário deve indicar que {string} é obrigatória', async ({ page },
     await expect(entrada, `O campo "${campo}" deve permanecer vazio`).toHaveValue('');
     await expect(page.getByText(/Aplicativo cadastrado com sucesso/i)).toHaveCount(0);
 });
+
+
+// Recuperação do formulário após uma validação: erro não pode apagar dados válidos.
+When('tento salvar um aplicativo com {string} vazia, corrijo e concluo a inclusão', async ({ page }, campo) => {
+    const seletor = camposObrigatorios[campo];
+    if (!seletor) throw new Error('Campo obrigatório não mapeado: ' + campo);
+
+    const dados = await prepararCadastro(page, 'Aplicativo', 'Ativo', 'Público', 'obrigatórios');
+    const formulario = page.getByRole('dialog').filter({ has: dadosGerais(page) });
+    const entrada = formulario.locator(seletor);
+
+    await test.step('Invalidar somente o campo ' + campo, async () => {
+        await entrada.clear();
+        await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
+        await expect(formulario, 'O cadastro deve permanecer aberto para correção').toBeVisible();
+        await expect(entrada.and(page.locator(':invalid, [aria-invalid="true"]')),
+            'O campo ' + campo + ' deve ser o responsável pelo erro').toBeVisible();
+        await expect(page.getByText(/Aplicativo cadastrado com sucesso/i)).toHaveCount(0);
+    });
+
+    await test.step('Corrigir o campo e salvar o mesmo formulário', async () => {
+        await entrada.fill(campo === 'descrição' ? dados.descricao : dados.sigla);
+        await salvar(page, dados.descricao);
+        await encontrarAplicativoSalvo(page, dados.descricao);
+        aplicativos.set(page, dados);
+    });
+});
+
+When('descarto uma edição de aplicativo sem alterar o registro salvo', async ({ page }) => {
+    const dados = await prepararCadastro(page, 'Aplicativo', 'Ativo', 'Público', 'retorno');
+    await salvar(page, dados.descricao);
+    await encontrarAplicativoSalvo(page, dados.descricao);
+    aplicativos.set(page, dados);
+
+    await abrirAplicativo(page, dados.descricao);
+    const descricaoDescartada = 'QA DESCARTAR ' + dados.identificador;
+    await page.locator('#descricao').fill(descricaoDescartada);
+    await page.getByRole('button', { name: 'Fechar', exact: true }).click();
+    const descartar = page.getByRole('button', { name: 'Descartar', exact: true });
+    await expect(descartar, 'A confirmação deve permitir descartar as alterações').toBeVisible();
+    await descartar.click();
+    await expect(page.locator('#descricao'), 'O formulário editado deve ser fechado').toBeHidden();
+    const antigo = await encontrarAplicativoSalvo(page, dados.descricao);
+    await expect(antigo).toHaveCount(1);
+    await expect(await buscarAplicativoNaGrade(page, descricaoDescartada)).toHaveCount(0);
+});

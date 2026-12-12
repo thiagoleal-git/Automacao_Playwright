@@ -55,4 +55,17 @@ async function tentarLoginInvalido(page, usuario, senha, { porEnter = false } = 
     }
 }
 
-module.exports = { loginGCONF, loginInvalido, tentarLoginInvalido };
+// Fluxo de teclado com credenciais válidas, sem registrar usuário/senha em evidências.
+async function loginGCONFPorEnter(page) {
+    const { url, usuario, senha } = dadosGCONF();
+    if (!url || !usuario || !senha) {
+        throw new Error('Configure GCONF_URL, GCONF_USUARIO e GCONF_SENHA em homologação.');
+    }
+    await page.goto(url);
+    await page.locator(elementos_Login.LOGIN.campo_usuario).fill(usuario);
+    const campoSenha = page.locator(elementos_Login.LOGIN.campo_senha);
+    await campoSenha.fill(senha);
+    await campoSenha.press('Enter');
+}
+
+module.exports = { loginGCONF, loginInvalido, tentarLoginInvalido, loginGCONFPorEnter };
