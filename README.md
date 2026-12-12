@@ -4,6 +4,7 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 
 - [Catálogo de cenários e equivalência com os códigos antigos](docs/cenarios-gconf.md)
 - [Padrões para criar e manter os testes web](docs/padroes-automacao.md)
+- [Auditoria de regressão, navegação e evidências por CT](docs/auditoria-regressao-gconf-2026-12-12.md)
 
 ## Estrutura
 
@@ -79,3 +80,23 @@ set "GCONF_SEMENTE_ORDEM="
 A semente reproduz a ordem usando a chave completa do cenário e o grupo de campos. Sementes obtidas antes da mudança para `LOGIN-` e `CADASTRO-` podem produzir outra ordem, pois os identificadores anteriores eram diferentes. Os dados livres, como nomes e preços, continuam sendo gerados a cada nova execução.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+
+## Inventário e protocolo de falhas
+
+A branch de robustez contém **53 CTs BDD GCONF** (47 existentes mais 6 variações negativas do Login), além de 6 consultas API independentes. A listagem com `--list` confirma descoberta, não aprovação funcional. A rodada anterior dos 47 CTs resultou em 17 aprovados, 11 falhas e 19 ignorados.
+
+O reporter gera, para cada falha inesperada, um arquivo Markdown identificado por produto, fluxo, CT, tentativa, horário, sufixo único e etapa. Exemplo:
+
+~~~text
+GCONF-MonitorContratos-MONITOR-CT09-T01-20261212005220426-a1b2c3-navegar-ate-monitor.md
+~~~
+
+O contexto nativo do Playwright é incorporado nesse Markdown. O screenshot, quando disponível, recebe o mesmo nome-base com extensão `.png`. Mesmo se a página fechar antes de produzir um print, o diagnóstico Markdown inclui CT, etapa, resultado e erro. Consultar `test-results/resumo-gconf.md` e `npx playwright show-report`. Segredos conhecidos em variáveis de ambiente são ocultados nos textos, mas revise imagens antes de compartilhá-las.
+
+Para executar sequencialmente, continuar após falhas e mostrar o navegador:
+
+~~~cmd
+npm run test:gconf:regressao -- --headed
+~~~
+
+Os novos cenários que gravam dados continuam exigindo autorização de homologação. Consulte a [matriz de cobertura e diagnóstico da rodada](docs/auditoria-regressao-gconf-2026-12-12.md) antes de executar todos.
