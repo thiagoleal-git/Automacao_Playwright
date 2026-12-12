@@ -5,6 +5,7 @@ const { loginGCONF } = require('../../../Recursos/login');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
 const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
+const { permiteGravacao } = require('../../../Recursos/fluxos-cadastro');
 
 const { Given, When, Then } = createBdd();
 const aplicativos = new WeakMap();
@@ -457,6 +458,7 @@ Then('o formulário deve indicar que {string} é obrigatória', async ({ page },
 
 // Recuperação do formulário após uma validação: erro não pode apagar dados válidos.
 When('tento salvar um aplicativo com {string} vazia, corrijo e concluo a inclusão', async ({ page }, campo) => {
+    permiteGravacao();
     const seletor = camposObrigatorios[campo];
     if (!seletor) throw new Error('Campo obrigatório não mapeado: ' + campo);
 
@@ -482,6 +484,7 @@ When('tento salvar um aplicativo com {string} vazia, corrijo e concluo a inclus�
 });
 
 When('descarto uma edição de aplicativo sem alterar o registro salvo', async ({ page }) => {
+    permiteGravacao();
     const dados = await prepararCadastro(page, 'Aplicativo', 'Ativo', 'Público', 'retorno');
     await salvar(page, dados.descricao);
     await encontrarAplicativoSalvo(page, dados.descricao);
