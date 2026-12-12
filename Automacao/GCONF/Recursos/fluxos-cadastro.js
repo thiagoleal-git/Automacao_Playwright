@@ -5,6 +5,7 @@ const { expect, test } = require('@playwright/test');
 const { loginGCONF } = require('./login');
 const { registrarNoCenario } = require('./identificar-cenario');
 const { preencherCamposEmOrdemVariada } = require('./preencher-campos');
+const { abrirDestino } = require('./navegacao');
 
 function valorAmbiente(chave) {
     return (process.env[chave] || '').trim();
@@ -42,14 +43,13 @@ function inteiroAleatorio(min, max) {
 async function entrarNoCadastro(page, titulo) {
     await loginGCONF(page);
     await expect(page).not.toHaveURL(/\/login\/?(?:[?#]|$)/);
-    await page.getByRole('button', { name: 'Cadastros', exact: true }).click();
-    await page.getByRole('button', { name: titulo, exact: true }).click();
+    await abrirDestino(page, titulo, { dentroDeCadastros: true });
 }
 
 async function entrarNoMenu(page, titulo) {
     await loginGCONF(page);
     await expect(page).not.toHaveURL(/\/login\/?(?:[?#]|$)/);
-    await page.getByRole('button', { name: titulo, exact: true }).click();
+    await abrirDestino(page, titulo, { dentroDeCadastros: false });
 }
 
 function formulario(page, seletorPrincipal) {
