@@ -333,3 +333,17 @@ Estas dimensões são **dados de entrada parametrizados** para os CTs priorizado
 ### Evidências de baseline necessárias antes de confirmar os testes
 
 Registrar, por campo e por ação: rótulo, obrigatório/opcional, tipo/máscara, máximo/mínimo, conjunto de valores, pré-requisitos, mensagem de validação, persistência, efeito em outra tela e eventual autorização de teste. O comportamento encontrado hoje precisa de aceite funcional antes de ser fixado como esperado na regressão. Nenhum caso deve ser aprovado somente porque a UI não travou.
+
+## Complemento obrigatório — alinhamento da reunião de Automação WEB
+
+A transcrição da reunião com Thiago Frighetto, Paulo Gomes Junior e Thiago Abe inclui **diretrizes transversais** e **novos fluxos críticos** que passam a orientar o planejamento, sem substituir os 164 candidatos já catalogados.
+
+- **Ordem de preenchimento aleatória com dependências:** não basta embaralhar os campos independentes. Tentar primeiro interagir com campos dependentes ainda bloqueados; depois habilitá-los preenchendo o pré-requisito; conferir filtragem, foco e persistência. Registrar `seed` e resultado esperado por estado.
+- **Teclado e máquina de estados:** testar Tab, Shift+Tab, Enter, campos mutuamente exclusivos e máscara de moeda, especialmente no comissionamento.
+- **Persistência versus rascunho:** um item ou linha aparecer em tela não significa gravação. Conferir antes de Salvar (nada no banco) e depois de Salvar (dados persistidos), conforme a regra demonstrada.
+- **Oráculo financeiro:** para contratos, licenças, reajustes e comissões, calcular valores esperados separadamente do navegador e confrontar com os valores cobrados, sem assumir regra de arredondamento desconhecida.
+- **Vínculos e histórico:** validar atribuições de plugin a CNPJs, funções por entidade, follow-up e reflexos entre contrato, Monitor e Dashboard.
+- **Evidência por falha, sem interromper:** registrar cada CT, etapa, ação, esperado, obtido, screenshot, duração e referência; futuramente correlacionar com Everlogs/pipeline sem exportar dados sensíveis.
+- **Equipe e manutenção:** arquitetura organizada por responsabilidade, código padronizado, documentação e PRs revisáveis. Não inferir o padrão específico mencionado no áudio onde a transcrição ficou imprecisa.
+
+A [matriz específica da reunião](alinhamento-reuniao-automacao-web.md) registra **63 novos candidatos adicionais**, distribuídos entre Monitor detalhado (7), Licenças/plugins (14), Reajuste (11), Comissão (19), Faturamento (6) e Configuração API (6). Assim, o backlog de planejamento passou a **164 + 63 = 227 propostas potenciais**, **além dos 53 CTs executáveis atuais**. O volume não equivale a testes criados ou validados; haverá conferência de sobreposição e regras antes de implementar. O arquivo dedicado contém marcações temporais e ressalvas sobre hipóteses, permissões e ações financeiras.
