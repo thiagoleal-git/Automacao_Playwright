@@ -51,7 +51,9 @@ function nomeDaEtapa(titulo) {
 function fluxoDoCenario(teste) {
     const arquivo = (teste.location?.file || '').replaceAll('\\', '/');
     const partes = (arquivo.split('/Feature/')[1] || '').split('/');
-    return partes[0] === 'Cadastro' ? partes[1] || 'Cadastro' : partes[0] || 'GCONF';
+    if (partes[0] === 'Cadastro') return partes[1] || 'Cadastro';
+    if (partes[0] === 'MonitorContratos' && partes[1] === 'Licencas') return 'Licencas';
+    return partes[0] || 'GCONF';
 }
 function rotuloSeguro(texto, limite = 45) {
     return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
