@@ -114,3 +114,15 @@ O comando cobre geração de Markdown e print com identificação de fluxo e CT,
 ### Verificar o mapa de menus
 
 O print da navegação do GCONF confirma que **Monitor de Contratos** fica diretamente no menu principal, fora do submenu **Cadastros**. Seus passos usam `entrarNoMenu()`. Para Licenças, a navegação começa no mesmo Monitor, com arquivos dentro de `MonitorContratos/Licencas`. O comando `npm run test:unit` também verifica essa hierarquia e evita regressão estrutural.
+
+### Executar em câmera lenta (CMD Windows)
+
+O Playwright lê a variável `GCONF_SLOW_MO` em milissegundos. Para acompanhar as interações no navegador sem perder a execução sequencial, o tratamento de falhas e as evidências:
+
+```cmd
+cd /d "%USERPROFILE%\Automacao_Playwright"
+set "GCONF_SLOW_MO=800"
+npm run test:gconf:regressao -- --headed
+```
+
+Sugestões: `400` = discretamente lento, `800` = confortável para acompanhar, `1500` = bastante lento. `0` volta à velocidade normal. Quando `GCONF_SLOW_MO` é maior que zero, o timeout por CT passa de 40 para 180 segundos para acomodar a execução visual. A variável afeta só o CMD aberto; encerre a sessão ou use `set "GCONF_SLOW_MO=0"` para retornar ao padrão. Para um fluxo isolado adicione `--grep "MONITOR-CT"` no final do comando.
