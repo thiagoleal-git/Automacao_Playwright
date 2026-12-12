@@ -101,3 +101,41 @@ test('diagnóstico preserva semente e últimas mensagens sem revelar senha do am
         else process.env.GCONF_SENHA = anterior;
     }
 });
+
+
+test('resumo lista CTs ignorados com motivo explícito e classifica autorização', () => {
+    const skipped = {
+        ...cenario('CADASTRO-CT22', 'Cadastro/Servicos'),
+        expectedStatus: 'skipped',
+        results: [{ status: 'skipped', workerIndex: 0, duration: 0 }],
+        annotations: [{ type: 'skip', description:
+            'Cadastros novos exigem GCONF_PERMITIR_GRAVACAO_NOVOS=SIM em homologação.' }],
+    };
+    const reporter = new EvidenciasGconf();
+    reporter.pasta = raiz;
+    reporter.testes = [skipped];
+    reporter.houveResultado = true;
+    reporter.onEnd({ status: 'passed', duration: 100 });
+    const resumo = readFileSync(join(raiz, 'resumo-gconf.md'), 'utf8');
+    assert.match(resumo, /CTs ignorados — motivo da execução/);
+    assert.match(resumo, /CADASTRO-CT22/);
+    assert.match(resumo, /GCONF_PERMITIR_GRAVACAO_NOVOS=SIM/);
+    assert.match(resumo, /Autorização de cadastros: 1/);
+});
+
+test('resumo não inventa motivos se o executor não os informa', () => {
+    const skipped = {
+        ...cenario('LICENCA-CT01', 'MonitorContratos/Licencas'),
+        expectedStatus: 'skipped',
+        results: [{ status: 'skipped', workerIndex: 0, duration: 0 }],
+        annotations: [],
+    };
+    const reporter = new EvidenciasGconf();
+    reporter.pasta = raiz;
+    reporter.testes = [skipped];
+    reporter.houveResultado = true;
+    reporter.onEnd({ status: 'passed', duration: 100 });
+    const resumo = readFileSync(join(raiz, 'resumo-gconf.md'), 'utf8');
+    assert.match(resumo, /Motivo não disponibilizado pelo executor/);
+    assert.match(resumo, /Motivo não classificado: 1/);
+});
