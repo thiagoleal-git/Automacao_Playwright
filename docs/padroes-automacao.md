@@ -40,3 +40,17 @@ Por exemplo, [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_co
 - Use conta de teste, credenciais por variável de ambiente ou configuração local ignorada pelo Git. Mantenha credenciais, dados reais, artefatos gerados e evidências fora dos commits. Para gravar com `npx playwright codegen --target=playwright-test`, desligue a gravação durante o login e revise o arquivo antes de compartilhar.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+
+## Navegação, prevenção de falsos positivos e identificação de erros
+
+- Para novos fluxos use os helpers `Recursos/navegacao.js` e `Recursos/fluxos-cadastro.js`. Não clique no primeiro ícone da linha nem descarte um formulário para liberar a tela.
+- Cada CT parte de contexto/página isolados. Trate dialogs conhecidos e informativos somente; modais desconhecidos devem causar falha rastreável, sem clicar em Salvar, Descartar ou Excluir.
+- Se o item do menu não aparecer, registre quais opções estavam visíveis e consulte a gravação. Não adivinhe rotas nem transforme um elemento ausente em sucesso.
+- Identifique registros criados pelo CT por nome exato. Em grids virtuais, percorra a lista antes de concluir ausência. Reabra formulários para validar persistência.
+- Novos casos negativos devem preencher os outros campos com dados válidos. Caso a regra de rejeição não esteja especificada, mantenha o teste como exploratório até obter evidência.
+
+## Evidência de falha: convenção única
+
+Para cada tentativa inesperadamente falha, o reporter renomeia screenshot e contexto para `GCONF-<Fluxo>-<CT>-T<tentativa>-<instante>-<sufixo>-<etapa>.png/.md`. O arquivo Markdown sempre será gerado, inclusive quando o browser fechar antes de permitir screenshot. O resumo da regressão lista os nomes dos artefatos.
+
+Não considere sucesso estrutural (`--list`) uma aprovação. Não altere asserções de persistência para esconder diferenças reais entre o valor informado e o reaberto. Consulte [auditoria da regressão](auditoria-regressao-gconf-2026-12-12.md).
