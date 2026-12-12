@@ -167,12 +167,25 @@ async function definirOpcoes(page, marcadas) {
 }
 
 async function conferirOpcoes(page, marcadas) {
+    const observadas = {};
     for (const nome of opcoes) {
-        const marcada = marcadas.includes(nome);
+        const caixa = page.getByRole('checkbox', { name: nome, exact: true });
+        await expect(caixa, 'Checkbox "' + nome + '" deve ser único').toHaveCount(1);
+        observadas[nome] = await caixa.isChecked();
+    }
+    // Evidência antes do assert: permite diferenciar clique incorreto de falha após persistir.
+    const esperado = Object.fromEntries(opcoes.map(nome => [nome, marcadas.includes(nome)]));
+    registrarNoCenario('Opções - esperado: ' + JSON.stringify(esperado)
+        + ' | observado: ' + JSON.stringify(observadas));
+    await test.info().attach('comparacao-flags-aplicativo', {
+        body: JSON.stringify({ esperado, observado: observadas }, null, 2),
+        contentType: 'application/json',
+    });
+    for (const nome of opcoes) {
+        const marcada = esperado[nome];
         await expect(page.getByRole('checkbox', { name: nome, exact: true }),
-            `A opção "${nome}" deve estar ${marcada ? 'marcada' : 'desmarcada'}`).toBeChecked({
-            checked: marcada,
-        });
+            'A opção "' + nome + '" deve estar ' + (marcada ? 'marcada' : 'desmarcada'))
+            .toBeChecked({ checked: marcada });
     }
 }
 
@@ -245,9 +258,22 @@ async function preencherApresentacao(page, dados, { preencherData = true } = {})
 }
 
 async function conferirCamposApresentacao(page, dados) {
-    await expect(page.locator('#nm_apresentacao'), 'O título da apresentação deve corresponder ao valor esperado')
+    const titulo = page.locator('#nm_apresentacao');
+    const corpo = page.locator('#ds_apresentacao');
+    const observado = {
+        titulo: await titulo.inputValue(),
+        texto: await corpo.innerText(),
+    };
+    const esperado = { titulo: dados.apresentacao, texto: dados.texto };
+    registrarNoCenario('EVEREST Store - esperado: ' + JSON.stringify(esperado)
+        + ' | observado: ' + JSON.stringify(observado));
+    await test.info().attach('comparacao-apresentacao-store', {
+        body: JSON.stringify({ esperado, observado }, null, 2),
+        contentType: 'application/json',
+    });
+    await expect(titulo, 'O título da apresentação deve corresponder ao valor esperado')
         .toHaveValue(dados.apresentacao);
-    await expect(page.locator('#ds_apresentacao'), 'O texto da apresentação deve corresponder ao valor esperado')
+    await expect(corpo, 'O texto da apresentação deve corresponder ao valor esperado')
         .toHaveText(dados.texto);
     await conferirDataPublicacao(page, dados.publicacaoStore);
 }
