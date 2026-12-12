@@ -16,7 +16,9 @@ Por exemplo, [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_co
 | Fluxo | Pasta | Numeração |
 | --- | --- | --- |
 | Login | `Automacao/GCONF/Feature/Login/` | Sequência de Login. Por exemplo, `LOGIN-CT01`. |
-| Cadastro | `Automacao/GCONF/Feature/Cadastro/Documentos/`, `Sistemas/` ou `Aplicativos/` | Uma única sequência de Cadastro entre as subpastas. Por exemplo, `CADASTRO-CT01`. |
+| Cadastros | `Feature/Cadastro/{Documentos,Sistemas,Aplicativos,TiposServico,Servicos}/` | Submenus de Cadastros. Sequência `CADASTRO-CTxx`. |
+| Monitor de Contratos | `Feature/MonitorContratos/` | Menu principal, separado de Cadastros. Sequência `MONITOR-CTxx`. |
+| Licenças | `Feature/MonitorContratos/Licencas/` | Funcionalidade acessada pelo Monitor de Contratos. Sequência `LICENCA-CTxx`. |
 
 1. Crie **um arquivo `.feature` por caso**. Use o número e o comportamento como nome de arquivo em minúsculas, sem acentos, separados por sublinhados. Um exemplo é `ct01_cadastrar_e_excluir_documentos.feature`.
 2. Comece o título do cenário com sua chave completa. Use o código do fluxo em maiúsculas, um hífen e o CT com pelo menos dois dígitos. O título correspondente seria `Cenário: CADASTRO-CT01 - Cadastrar três documentos e excluir os dois primeiros`.
@@ -54,3 +56,7 @@ Por exemplo, [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_co
 Para cada tentativa inesperadamente falha, o reporter renomeia screenshot e contexto para `GCONF-<Fluxo>-<CT>-T<tentativa>-<instante>-<sufixo>-<etapa>.png/.md`. O arquivo Markdown sempre será gerado, inclusive quando o browser fechar antes de permitir screenshot. O resumo da regressão lista os nomes dos artefatos.
 
 Não considere sucesso estrutural (`--list`) uma aprovação. Não altere asserções de persistência para esconder diferenças reais entre o valor informado e o reaberto. Consulte [auditoria da regressão](auditoria-regressao-gconf-2026-12-12.md).
+
+## Hierarquia validada pela interface
+
+A captura do GCONF confirmou **Dashboard** e **Monitor de Contratos** no nível principal. Sob **Cadastros** aparecem **Aplicações/Documentos**, **Sistemas**, **Aplicativos**, **Tipos de Serviço** e **Serviços**. As pastas `Cadastro/MonitorContratos` e `Cadastro/Licencas` não devem ser recriadas. Use `entrarNoMenu(page, 'Monitor de Contratos')` para Monitor e Licenças; `entrarNoCadastro` somente para submenus reais. Os testes unitários de estrutura executados por `npm run test:unit` verificam esse contrato.
