@@ -6,6 +6,7 @@ const dadosExecucao=new WeakMap();
 const c=(page,id)=>page.locator('#'+id);
 const env=(nome)=>valorAmbiente(nome);
 Given('que acesso o cadastro de serviços no GCONF',async ({page})=>{
+ permiteGravacao();
  await entrarNoCadastro(page,'Serviços');
  await expect(page.getByRole('button',{name:'Novo serviço',exact:true})).toBeVisible();
 });
