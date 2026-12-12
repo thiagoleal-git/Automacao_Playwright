@@ -1,5 +1,5 @@
 # language: pt
-@licencas @positivo @leitura @escrita
+@licencas @positivo @leitura @consulta
 Funcionalidade: Monitor de Contratos - Licenças - Pesquisar empresa inexistente na nova licença
 
   Cenário: LICENCA-CT01 - Pesquisar empresa inexistente na nova licença
