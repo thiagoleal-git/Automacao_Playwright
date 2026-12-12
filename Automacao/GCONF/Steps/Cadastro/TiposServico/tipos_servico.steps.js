@@ -11,6 +11,7 @@ const aba = (page,nome) => page.getByRole('tab',{name:nome,exact:true});
 const caixa = (page,nome) => page.getByRole('checkbox',{name:nome,exact:true});
 
 Given('que acesso o cadastro de tipos de serviço no GCONF', async ({page}) => {
+  permiteGravacao();
   await entrarNoCadastro(page,'Tipos de Serviço');
   await expect(page.getByRole('button',{name:'Novo tipo de serviço'})).toBeVisible();
 });
