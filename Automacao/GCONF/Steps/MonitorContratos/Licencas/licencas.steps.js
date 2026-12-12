@@ -9,13 +9,13 @@ async function escolher(page,id,nome){
  const op=page.getByRole('option',{name:nome,exact:true}).or(page.getByLabel(nome,{exact:true}));
  await expect(op.first()).toBeVisible();await op.first().click();
 }
+// A navegação não grava licenças: pesquisas podem ser executadas em modo leitura.
 Given('que acesso a gestão de licenças pelo Monitor de Contratos',async ({page})=>{
- permiteLicenca();
  await entrarNoMenu(page,'Monitor de Contratos');
  await expect(page.getByRole('button',{name:'Nova licença'})).toBeVisible();
 });
+// Apenas abre o formulário. A permissão de gravação é checada no ato de Salvar.
 When('inicio uma nova licença de homologação',async ({page})=>{
- permiteLicenca();
  await page.getByRole('button',{name:'Nova licença'}).click();
  await expect(c(page,'lic_at_tipo_licenca')).toBeVisible();
 });
@@ -46,6 +46,7 @@ When('seleciono o segmento {string} da licença',async ({page},segmento)=>{
 });
 When('tento salvar uma licença sem número de usuários',async ({page})=>{
  habilitarExploratorios();
+ permiteLicenca();
  await c(page,'lic_nr_usuarios').fill('');
  await page.getByRole('button',{name:'Salvar',exact:true}).click();
 });
@@ -55,6 +56,7 @@ Then('o número de usuários obrigatório deve ser sinalizado',async ({page})=>{
 });
 When('tento salvar uma licença sem número de contrato',async ({page})=>{
  habilitarExploratorios();
+ permiteLicenca();
  await c(page,'lic_nr_usuarios').fill(inteiroAleatorio(1,30));
  await c(page,'lic_nr_contrato').fill('');
  await page.getByRole('button',{name:'Salvar',exact:true}).click();
@@ -65,6 +67,7 @@ Then('o número de contrato obrigatório deve ser sinalizado',async ({page})=>{
 });
 When('tento salvar licença com quantidade negativa de usuários',async ({page})=>{
  habilitarExploratorios();
+ permiteLicenca();
  await c(page,'lic_nr_usuarios').fill('-1');
  await page.getByRole('button',{name:'Salvar',exact:true}).click();
 });
