@@ -6,6 +6,7 @@ const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizador
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
 const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
 const { permiteGravacao } = require('../../../Recursos/fluxos-cadastro');
+const { observarEscritas } = require('../../../Recursos/telemetria-salvamento');
 
 const { Given, When, Then } = createBdd();
 const aplicativos = new WeakMap();
@@ -216,8 +217,26 @@ async function abrirAplicativo(page, descricao) {
 async function salvar(page, descricao) {
     await test.step(`Salvar "${descricao}"`, async () => {
         const formulario = page.getByRole('dialog').filter({ has: dadosGerais(page) });
-        await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
-        await expect(formulario, 'O diálogo do aplicativo deve fechar após clicar em Salvar').toBeHidden();
+        const observador = observarEscritas(page);
+        try {
+            await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
+            await expect(formulario, 'O diálogo do aplicativo deve fechar após clicar em Salvar').toBeHidden();
+        } finally {
+            // HTTP 2xx, por si só, não comprova persistência.
+            // Registra somente método/status/tipo para investigar CT07/09/10.
+            const requisicoes = observador.encerrar();
+            const resumo = {
+                descricao_ct: descricao,
+                contexto: 'Requisições de escrita observadas durante o clique Salvar',
+                requisicoes,
+                observacao: 'Nenhuma URL, corpo ou credencial coletados; reabrir o cadastro continua obrigatório.',
+            };
+            registrarNoCenario('Salvar - requisições observadas: ' + JSON.stringify(requisicoes));
+            await test.info().attach('http-salvar-aplicativo', {
+                body: JSON.stringify(resumo, null, 2),
+                contentType: 'application/json',
+            });
+        }
     });
 }
 
