@@ -87,11 +87,11 @@ async function mudarPagina(page, botao) {
     if (textoAntes !== null) {
         await expect(indicador, 'Paginação deve mudar o intervalo exibido')
             .not.toHaveText(textoAntes, { timeout: 8000 });
-    } else {
-        await expect.poll(async () => JSON.stringify(await estadoGrade(page)),
-            { message: 'As linhas da grade devem atualizar ao mudar de página', timeout: 8000 })
-            .not.toBe(JSON.stringify(antes));
     }
+    // Confere também a atualização das LINHAS. O rodapé pode mudar antes dos dados.
+    await expect.poll(async () => JSON.stringify(await estadoGrade(page)),
+        { message: 'As linhas da grade devem atualizar ao mudar de página', timeout: 8000 })
+        .not.toBe(JSON.stringify(antes));
 }
 
 async function primeiraPagina(page) {
@@ -115,7 +115,11 @@ async function examinarPagina(page, descricao, vistos) {
     }
 
     if (await rolagem.count() === 1) {
-        await rolagem.evaluate(elemento => { elemento.scrollTop = 0; });
+        await rolagem.evaluate(async elemento => {
+            elemento.scrollTop = 0;
+            // Espera a grade virtualizada remontar as primeiras linhas.
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
     }
     for (let passagem = 0; passagem < 120; passagem++) {
         for (const chave of await estadoGrade(page)) vistos.add(chave);
