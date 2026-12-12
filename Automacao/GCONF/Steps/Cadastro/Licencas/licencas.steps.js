@@ -10,6 +10,7 @@ async function escolher(page,id,nome){
  await expect(op.first()).toBeVisible();await op.first().click();
 }
 Given('que acesso o cadastro de licenças pelo Monitor de Contratos',async ({page})=>{
+ permiteLicenca();
  await entrarNoCadastro(page,'Monitor de Contratos');
  await expect(page.getByRole('button',{name:'Nova licença'})).toBeVisible();
 });
