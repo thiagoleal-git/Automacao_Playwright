@@ -66,3 +66,7 @@ A gravação visitou impressão, colunas, filtros avançados, contratos, agendam
 ## Evidência esperada
 
 Para cada CT: execução do cenário, dados aleatórios não sensíveis, screenshot em falhas e relatório `test-results/resumo-gconf.md`. **Código implementado não equivale a teste aprovado.**
+
+## Correção da hierarquia do menu (evidência de 12/12/2026)
+
+**Monitor de Contratos** está no primeiro nível do menu lateral do GCONF e **não** é um submenu de **Cadastros**. Os 9 cenários `MONITOR-CTxx` e os 6 `LICENCA-CTxx` foram movidos para `Feature/MonitorContratos/` (com `Licencas/` aninhada) e os passos correspondentes para `Steps/MonitorContratos/`. Para os dois fluxos o acesso deve usar `entrarNoMenu(page, 'Monitor de Contratos')`. Consulte `docs/cenarios-gconf.md` e a auditoria de regressão para a rastreabilidade atual.
