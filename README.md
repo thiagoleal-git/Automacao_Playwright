@@ -100,3 +100,11 @@ npm run test:gconf:regressao -- --headed
 ~~~
 
 Os novos cenários que gravam dados continuam exigindo autorização de homologação. Consulte a [matriz de cobertura e diagnóstico da rodada](docs/auditoria-regressao-gconf-2026-12-12.md) antes de executar todos.
+
+### Testar o protocolo de evidências sem abrir o navegador
+
+```cmd
+npm run test:unit
+```
+
+O comando cobre geração de Markdown e print com identificação de fluxo e CT, além do caso em que o browser fecha antes da captura. Ele não substitui a execução do GCONF.
