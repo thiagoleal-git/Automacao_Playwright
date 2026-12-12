@@ -59,14 +59,15 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
 // Uma grade de 27 registros pode renderizar somente 25; ausência na primeira
 // página nunca é evidência suficiente de falha de gravação.
 function botaoPaginacao(page, sentido) {
-    const grade = page.getByRole('grid');
+    // Os botões do rodapé MUI podem ficar FORA de [role="grid"].
+    // A página deve possuir um único controle visível por sentido.
     const nome = sentido === 'anterior'
         ? /go to previous page|previous page|p[aá]gina anterior|anterior/i
         : /go to next page|next page|pr[oó]xima p[aá]gina|pr[oó]ximo/i;
     const html = sentido === 'anterior'
         ? 'button[aria-label*="previous page" i], button[aria-label*="anterior" i], button[title*="previous page" i]'
         : 'button[aria-label*="next page" i], button[aria-label*="próxima" i], button[title*="next page" i]';
-    return grade.getByRole('button', { name: nome }).or(grade.locator(html)).filter({ visible: true });
+    return page.getByRole('button', { name: nome }).or(page.locator(html)).filter({ visible: true });
 }
 
 async function estadoGrade(page) {
@@ -140,10 +141,46 @@ async function examinarPagina(page, descricao, vistos) {
     throw new Error('Rolagem de Documentos excedeu 120 movimentos sem atingir o final.');
 }
 
+async function esperarGradeComRegistros(page) {
+    const grade = page.getByRole('grid');
+    await expect(grade, 'Grade de Documentos deve permanecer visível').toBeVisible();
+    const total = page.getByText(/^\d+ Registros?$/i);
+    await expect(total).toHaveCount(1);
+    const anunciados = Number.parseInt(await total.innerText(), 10);
+    if (anunciados === 0) {
+        // Uma grade realmente vazia só é aceitável quando o contador também é zero.
+        await expect(linhasDosDocumentos(page)).toHaveCount(0);
+        return;
+    }
+    try {
+        await expect.poll(() => linhasDosDocumentos(page).count(), {
+            message: 'Aguardar linhas da grade após salvar/excluir: contador = ' + anunciados,
+            timeout: 12000,
+        }).toBeGreaterThan(0);
+    } catch (erro) {
+        throw new Error('A grade anunciou ' + anunciados
+            + ' registros, mas manteve zero linhas renderizadas por 12s. '
+            + 'Não é seguro concluir ausência nem continuar excluindo. '
+            + 'Investigue estado de carregamento, paginação e possível falha da UI.',
+            { cause: erro });
+    }
+}
+
+async function totalDocumentos(page) {
+    const contador = page.getByText(/^\d+ Registros?$/i);
+    await expect(contador).toHaveCount(1);
+    const quantidade = Number.parseInt(await contador.innerText(), 10);
+    if (!Number.isFinite(quantidade)) {
+        throw new Error('Contador de Documentos não numérico.');
+    }
+    return quantidade;
+}
+
 async function buscarDocumentoTodasPaginas(page, descricao) {
     const grade = page.getByRole('grid');
     await expect(grade).toBeVisible();
     await primeiraPagina(page);
+    await esperarGradeComRegistros(page);
     const vistos = new Set();
     let paginas = 0;
 
@@ -259,9 +296,14 @@ When('excluo os dois primeiros documentos criados nesta execução', async ({ pa
             hasText: 'Excluir documento?',
         });
         await expect(dialogo.getByText(`TESTE · ${documento.descricao}`, { exact: true })).toBeVisible();
+        const quantidadeAntes = await totalDocumentos(page);
         await dialogo.getByRole('button', { name: 'Excluir', exact: true }).click();
         await expect(dialogo).toBeHidden();
-
+        await expect.poll(() => totalDocumentos(page), {
+            message: 'Após excluir um documento, o contador deve diminuir exatamente um registro',
+            timeout: 12000,
+        }).toBe(quantidadeAntes - 1);
+        await esperarGradeComRegistros(page);
         await conferirExclusoes(page, [documento], mantido);
     }
 });
