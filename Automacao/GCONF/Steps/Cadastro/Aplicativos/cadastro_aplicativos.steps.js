@@ -221,13 +221,16 @@ async function salvar(page, descricao) {
         try {
             await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
             await expect(formulario, 'O diálogo do aplicativo deve fechar após clicar em Salvar').toBeHidden();
+            // O fechamento visual pode ocorrer antes da segunda gravação POST terminar.
+            // Esperar requestfinished e um breve período sem novas escritas evita reabrir dados antigos.
+            await observador.aguardarConclusao({ timeoutMs: 20000, silencioMs: 700 });
         } finally {
             // HTTP 2xx, por si só, não comprova persistência.
             // Registra somente método/status/tipo para investigar CT07/09/10.
             const requisicoes = observador.encerrar();
             const resumo = {
                 descricao_ct: descricao,
-                contexto: 'Requisições de escrita observadas durante o clique Salvar',
+                contexto: 'Operações iniciadas e finalizadas durante o salvamento (até a conclusão da rede)',
                 requisicoes,
                 observacao: 'Nenhuma URL, corpo ou credencial coletados; reabrir o cadastro continua obrigatório.',
             };
