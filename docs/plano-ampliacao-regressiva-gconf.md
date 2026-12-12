@@ -304,3 +304,32 @@ Hoje os 6 testes GET validam essencialmente status HTTP 200 e que a resposta con
 - **Registro mínimo por falha:** produto, fluxo, CT, tentativa, etapa, entrada sem segredos, resultado esperado/observado, print/trace se possível, erro e motivo do skip.
 
 **Não versionar valores reais de credenciais/contratos; não tratar hipóteses como defeitos confirmados.**
+
+## Variações transversais de dados e comportamento
+
+Estas dimensões são **dados de entrada parametrizados** para os CTs priorizados, não necessariamente CTs separados. A combinação deve respeitar o tipo do campo, o baseline e os limites de homologação:
+
+| Dimensão | Exemplos controlados | Oráculo recomendado |
+| --- | --- | --- |
+| Ausência | Vazio, não selecionado, campo omitido, padrão não modificado | Mensagem específica por campo; nenhuma persistência indevida. |
+| Espaços | Só espaços, espaços nas bordas, múltiplos espaços internos e tab quando aplicável | Confirmar trim, preservação ou rejeição do sistema atual. |
+| Valores iguais | Descrição e sigla idênticas quando máscara permitir; mesmo valor em campos independentes; dois registros com mesma identificação | Confirmar restrição de duplicidade intra/intercampos; nenhuma colisão inesperada. |
+| Caracteres | Acentos, cedilha, apóstrofo, aspas, &, <, >, /, emoji | Renderização segura, sem perda de caracteres ou execução indevida de marcação. |
+| Comprimento | 1 caractere, máximo do campo, máximo +1; sequência repetida | Truncamento explícito ou rejeição conforme regra, nunca corrupção silenciosa. |
+| Valores monetários | 0,01, zero, negativo, máximo, máximo +1, vírgula, ponto, casas adicionais | Máscara, arredondamento, persistência e total correto conforme baseline. |
+| Datas e horas | Hoje, virada de mês/ano, início=fim, inversão, sem dia, meia-noite | Política vigente refletida no formulário e no registro persistido. |
+| Ações de usuário | Tab/Enter, clique duplo em Salvar, Cancelar/Voltar, troca rápida de abas | Ausência de gravação duplicada, perda de dados ou estado ambíguo. |
+| Combinações | Pairwise de opções independentes, campos dependentes antes/depois, estados ativo/cancelado | Apenas combinações válidas automatizadas; dependências explicitas e conferidas após salvar. |
+| Consulta | Texto exato/parcial, caracteres especiais, consulta vazia, vários filtros, dados conhecidos | Verificar conteúdo retornado e conclusão da busca, não somente visibilidade. |
+
+### Fluxos integrados a observar
+
+- **Sistema → Executável → Aplicativo:** criar referências de teste autorizadas, relacioná-las e verificar integridade após edição; não excluir referenciado sem confirmar regra.
+- **Tipo de Serviço → Serviço → Banco:** validar opções dependentes e que a edição em um nível não altera vínculos do outro inadvertidamente.
+- **Licença → Monitor de Contratos → Dashboard:** mesmo identificador de licença deve produzir informações compatíveis em consulta, grade e painel, respeitando tempos de sincronização.
+- **Criação → Edição → Cancelamento → Reabertura:** modelo de estados com asserts antes/depois de cada transição para garantir regressão funcional e não apenas cliques.
+- **UI ↔ API/BD:** quando houver contrato de API e dicionário de tabelas confiáveis, usar leitura como oráculo independente. Não inventar tabelas/colunas; executar descoberta antes de propor consultas SQL.
+
+### Evidências de baseline necessárias antes de confirmar os testes
+
+Registrar, por campo e por ação: rótulo, obrigatório/opcional, tipo/máscara, máximo/mínimo, conjunto de valores, pré-requisitos, mensagem de validação, persistência, efeito em outra tela e eventual autorização de teste. O comportamento encontrado hoje precisa de aceite funcional antes de ser fixado como esperado na regressão. Nenhum caso deve ser aprovado somente porque a UI não travou.
