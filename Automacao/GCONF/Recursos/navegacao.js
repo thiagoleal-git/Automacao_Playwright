@@ -49,6 +49,28 @@ async function tratarAvisosInformativos(page) {
     }
 }
 
+async function descobrirEmSecoesExpansiveis(page, nome) {
+    // Varre apenas acordeões da navegação: expande e restaura cada seção sem
+    // navegar a outra página e sem depender de nomes presumidos de submenus.
+    const menu = page.locator('nav, aside, [role="navigation"], .MuiDrawer-root');
+    const controles = await menu.locator('button[aria-expanded="false"]')
+        .filter({ visible: true }).all();
+    for (const controle of controles.slice(0, 12)) {
+        if (page.isClosed()) break;
+        try {
+            if (!await controle.isVisible() || await controle.getAttribute('aria-expanded') !== 'false') continue;
+            await controle.click();
+            const destino = await identificarDestino(page, nome);
+            if (destino) return destino;
+            if (await controle.getAttribute('aria-expanded') === 'true') await controle.click();
+        } catch (erro) {
+            // Se o menu remontou um acordeão, prossegue a busca pelos demais.
+            registrarNoCenario('Acordeão de navegação remapeado: ' + (erro.name || 'erro'));
+        }
+    }
+    return null;
+}
+
 async function diagnosticarDestinoAusente(page, nome) {
     if (page.isClosed()) {
         throw new Error('A página do GCONF foi fechada antes de localizar "' + nome + '". '
@@ -90,6 +112,7 @@ async function abrirDestino(page, nome, { dentroDeCadastros = true } = {}) {
                 destino = await identificarDestino(page, nome);
             }
         }
+        if (!destino) destino = await descobrirEmSecoesExpansiveis(page, nome);
         if (!destino) await diagnosticarDestinoAusente(page, nome);
         await expect(destino, 'A opção ' + nome + ' precisa estar visível e habilitada').toBeEnabled();
         await destino.click();
