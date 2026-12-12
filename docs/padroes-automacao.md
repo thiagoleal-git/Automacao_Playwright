@@ -16,11 +16,13 @@ Por exemplo, [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_co
 | Fluxo | Pasta | Numeração |
 | --- | --- | --- |
 | Login | `Automacao/GCONF/Feature/Login/` | Sequência de Login. Por exemplo, `LOGIN-CT01`. |
-| Cadastro | `Automacao/GCONF/Feature/Cadastro/Documentos/`, `Sistemas/` ou `Aplicativos/` | Uma única sequência de Cadastro entre as subpastas. Por exemplo, `CADASTRO-CT01`. |
+| Cadastro | `Automacao/GCONF/Feature/Cadastro/` | Uma única sequência entre Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. Por exemplo, `CADASTRO-CT01`. |
+| Dashboard | `Automacao/GCONF/Feature/Dashboard/` | Sequência do Dashboard. Por exemplo, `DASHBOARD-CT01`. |
+| Monitor de Contratos | `Automacao/GCONF/Feature/MonitorDeContratos/` | Uma única sequência de Monitor de Contratos entre Consulta e Licenças. Por exemplo, `MONITOR-CONTRATOS-CT01`. |
 
 1. Crie **um arquivo `.feature` por caso**. Use o número e o comportamento como nome de arquivo em minúsculas, sem acentos, separados por sublinhados. Um exemplo é `ct01_cadastrar_e_excluir_documentos.feature`.
 2. Comece o título do cenário com sua chave completa. Use o código do fluxo em maiúsculas, um hífen e o CT com pelo menos dois dígitos. O título correspondente seria `Cenário: CADASTRO-CT01 - Cadastrar três documentos e excluir os dois primeiros`.
-3. Para o próximo caso, consulte o fluxo no [catálogo](cenarios-gconf.md), use o próximo número disponível e adicione uma linha à tabela. Para Cadastro, verifique as três subpastas antes de escolher o número. Preserve os identificadores de casos já publicados para manter a ligação com cards, evidências e sementes.
+3. Para o próximo caso, consulte o fluxo no [catálogo](cenarios-gconf.md), use o próximo número disponível e adicione uma linha à tabela. Para Cadastro, verifique todas as subpastas antes de escolher o número. Preserve os identificadores de casos já publicados para manter a ligação com cards, evidências e sementes.
 4. Mantenha as tags de funcionalidade, como `@aplicativos` para os casos de Aplicativos. Confirme a descoberta com `npm run test:gconf -- --list` e a seleção com `--grep "CADASTRO-CT01\b"` ou a chave do caso alterado.
 
 ## Dados, preenchimento e asserções

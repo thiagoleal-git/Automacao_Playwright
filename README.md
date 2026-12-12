@@ -10,7 +10,9 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | Caminho | Responsabilidade |
 | --- | --- |
 | [Automacao/GCONF/Feature/Login/](Automacao/GCONF/Feature/Login) | Um arquivo Gherkin por caso de login |
-| [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Um arquivo Gherkin por caso de cadastro, por funcionalidade |
+| [Automacao/GCONF/Feature/Dashboard/](Automacao/GCONF/Feature/Dashboard) | Um arquivo Gherkin por caso de Dashboard |
+| [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Um arquivo Gherkin por caso de Documentos, Sistemas, Aplicativos, Tipos de Serviço ou Serviços |
+| [Automacao/GCONF/Feature/MonitorDeContratos/](Automacao/GCONF/Feature/MonitorDeContratos) | Um arquivo Gherkin por caso de Consulta ou Licenças no Monitor de Contratos |
 | [Automacao/GCONF/Steps/](Automacao/GCONF/Steps) | Implementações JavaScript compartilhadas pelos passos de cada funcionalidade |
 | [Automacao/GCONF/Recursos/](Automacao/GCONF/Recursos) | Login, localizadores e rotinas reutilizadas no GCONF |
 | [Automacao/Everloja/](Automacao/Everloja) | Estrutura inicial do produto |
@@ -41,12 +43,40 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | `npm run test:gconf -- --list` | Gera e lista os cenários sem abrir o GCONF |
 | `npm run test:gconf:regressao -- --grep "LOGIN-CT01\b"` | Executa apenas o login válido |
 | `npm run test:gconf:regressao -- --grep "CADASTRO-CT01\b"` | Executa apenas o cadastro e a exclusão de documentos |
-| `npm run test:gconf:regressao -- --grep "CADASTRO-"` | Executa todos os casos de Documentos, Sistemas e Aplicativos |
+| `npm run test:gconf:regressao -- --grep "CADASTRO-"` | Executa todos os casos de cadastro |
 | `npm run test:gconf:regressao -- --grep "@aplicativos"` | Executa apenas os casos de Aplicativos |
+| `npm run test:gconf:regressao -- --grep "@tipos-de-servico"` | Executa apenas Tipos de Serviço |
+| `npm run test:gconf:regressao -- --grep "@servicos"` | Executa apenas Serviços |
+| `npm run test:gconf:regressao -- --grep "@dashboard"` | Executa apenas os casos do Dashboard |
+| `npm run test:gconf:regressao -- --grep "@monitor-contratos"` | Executa os casos de Consulta e Licenças do Monitor de Contratos |
+| `npm run test:gconf:regressao -- --grep "@consulta-contratos"` | Executa apenas as consultas do Monitor |
+| `npm run test:gconf:regressao -- --grep "@licencas"` | Executa apenas as verificações do formulário de Licenças no Monitor |
 
-Use sempre a chave completa, como `LOGIN-CT01` ou `CADASTRO-CT01`. Os dois são casos distintos. O padrão `\b` ao fim do filtro delimita o número para selecionar somente o código indicado mesmo quando surgirem números mais longos. A ordem de execução dos casos segue a descoberta dos arquivos e cenários pelo Playwright.
+Para selecionar um caso, use sua chave completa, como `LOGIN-CT01` ou `CADASTRO-CT01`. Os dois são casos distintos. O padrão `\b` ao fim do filtro delimita o número para selecionar somente o código indicado mesmo quando surgirem números mais longos. A ordem de execução dos casos segue a descoberta dos arquivos e cenários pelo Playwright.
 
 Para rodar as consultas da API, configure `QA_API_URL`, `QA_API_USUARIO` e `QA_API_SENHA` e use `npm run test:api`. O relatório local contém status, tempo e contagem, quando aplicável.
+
+## Conferir os novos fluxos
+
+Os 37 casos novos ampliam a suíte de 15 para 52 cenários. Eles cobrem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos e Licenças.
+
+Use `npm run test:gconf:regressao -- --list` para confirmar que o Playwright encontra os casos. Depois selecione a área pelo filtro da tabela e execute os casos em homologação. Os comandos de listagem verificam a descoberta dos cenários e a ligação com os passos. A confirmação dos resultados de negócio vem da execução na aplicação.
+
+Nos cadastros que gravam dados, a verificação compara o estado anterior com o estado salvo na mesma execução. O cenário localiza o próprio registro, conferindo o que foi criado, alterado ou excluído. Nas consultas, verifique o resultado em relação ao filtro aplicado e à massa prevista para o caso. Consulte o [catálogo](docs/cenarios-gconf.md) para identificar o escopo de cada teste e as condições de execução.
+
+### Dados usados nos cadastros
+
+Os cenários de Serviços dependem do tipo `GIR-INVENTÁRIO ROTATIVO` disponível no ambiente de homologação. Os próprios testes geram os dados sintéticos de cadastro. Os casos de banco e agenda conferem rascunhos sem ativar banco real.
+
+### Massa de teste do Dashboard
+
+Para `DASHBOARD-CT03`, configure `GCONF_DASHBOARD_BUSCA_LICENCA` com um termo de busca e `GCONF_DASHBOARD_NOME_LICENCA` com o nome exibido para uma licença sintética existente em homologação. O termo e o nome devem apontar para a mesma licença. Quando essas variáveis faltarem, esse caso fica ignorado. Os casos de abertura do Dashboard e pesquisa sem resultado continuam selecionáveis.
+
+### Massa de teste do Monitor de Contratos
+
+- `GCONF_MONITOR_LICENCA_TESTE` habilita `MONITOR-CONTRATOS-CT02`. Informe o número de uma licença sintética existente em homologação para verificar seu retorno exato. Quando a variável faltar, o CT02 fica ignorado. O `MONITOR-CONTRATOS-CT18` gera um número sintético para testar a grade vazia.
+- `GCONF_MONITOR_EMPRESA_TESTE` é opcional para as consultas por licença e para os filtros por data. Se usada, informe o nome exibido para uma empresa sintética do ambiente. Para testar a consulta positiva por licença, use uma licença da empresa escolhida.
+- Os testes de **Licenças** cobrem preenchimento, pesquisa, campos obrigatórios e descarte do rascunho. Uma execução desses casos não valida a emissão, a ativação ou a gravação de uma licença completa.
 
 ## Revisar uma regressão
 
