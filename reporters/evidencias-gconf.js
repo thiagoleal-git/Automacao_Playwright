@@ -143,6 +143,34 @@ function duracaoFormatada(milissegundos) {
     return `${(milissegundos / 1000).toFixed(2).replace('.', ',')} s`;
 }
 
+// Motivos vêm de anotações reais do Playwright, nunca de suposições sobre o teste.
+function motivoDoSkip(teste) {
+    const anotacoes = Array.isArray(teste.annotations) ? teste.annotations : [];
+    const motivos = anotacoes.filter(anotacao => anotacao.type === 'skip'
+        && typeof anotacao.description === 'string' && anotacao.description.trim());
+    const descricao = motivos.at(-1)?.description || 'Motivo não disponibilizado pelo executor';
+    return ocultarSegredos(descricao).replace(/\s+/g, ' ').replaceAll('|', '\\|');
+}
+
+function categoriaDoSkip(motivo) {
+    if (/GCONF_PERMITIR_GRAVACAO_LICENCA|cria[cç][aã]o\/edi[cç][aã]o de licen[cç]as/i.test(motivo)) {
+        return 'Autorização de licenças';
+    }
+    if (/GCONF_PERMITIR_GRAVACAO_NOVOS|Cadastros novos exigem/i.test(motivo)) {
+        return 'Autorização de cadastros';
+    }
+    if (/GCONF_EXECUTAR_EXPLORATORIOS|Regra negativa ainda n[aã]o comprovada/i.test(motivo)) {
+        return 'Exploratório não autorizado';
+    }
+    if (/configure|informe|refer[eê]ncia|fixture|dados de homologa[cç][aã]o/i.test(motivo)) {
+        return 'Dados de homologação';
+    }
+    if (/indispon[ií]vel|n[aã]o foi identificado|sem registros|sem linha/i.test(motivo)) {
+        return 'Interface ou registros';
+    }
+    return 'Motivo não classificado';
+}
+
 class EvidenciasGconf {
     errosGlobais = 0;
 
@@ -235,6 +263,8 @@ class EvidenciasGconf {
         const contagens = new Map();
         const casos = [];
         const falhas = [];
+        const ignorados = [];
+        const causasIgnorados = new Map();
         let executados = 0;
 
         for (const teste of this.testes) {
@@ -246,6 +276,12 @@ class EvidenciasGconf {
             const situacao = situacaoFinal(teste, tentativas);
             const tempo = tentativas.reduce((total, resultado) => total + resultado.duration, 0);
             contagens.set(situacao, (contagens.get(situacao) ?? 0) + 1);
+            if (situacao === 'skipped') {
+                const motivo = motivoDoSkip(teste);
+                const categoria = categoriaDoSkip(motivo);
+                ignorados.push({ caso, nome, categoria, motivo });
+                causasIgnorados.set(categoria, (causasIgnorados.get(categoria) || 0) + 1);
+            }
             executados += Number(tentativas.length > 0);
             casos.push(`| ${caso} | ${nome.replaceAll('|', '\\|')} | ${situacoes[situacao]} | ${tentativas.length} | ${duracaoFormatada(tempo)} |`);
 
@@ -277,6 +313,25 @@ class EvidenciasGconf {
             ...casos,
         ];
 
+        if (ignorados.length) {
+            resumo.push(
+                '',
+                '## CTs ignorados — motivo da execução',
+                '',
+                'Um CT ignorado não valida comportamento funcional. Os motivos abaixo são os informados por anotações do executor Playwright, não inferências a partir do nome do cenário.',
+                '',
+                '| CT | Cenário | Categoria | Motivo registrado |',
+                '| --- | --- | --- | --- |',
+                ...ignorados.map(item => '| ' + item.caso + ' | ' + item.nome.replaceAll('|', '\\|')
+                    + ' | ' + item.categoria + ' | ' + item.motivo + ' |'),
+                '',
+                '### Distribuição dos ignorados por causa',
+                '',
+                ...[...causasIgnorados].sort((a,b) => b[1] - a[1])
+                    .map(([categoria, quantidade]) => '- ' + categoria + ': ' + quantidade),
+            );
+        }
+
         if (this.errosGlobais) {
             resumo.push(
                 '',
@@ -300,6 +355,13 @@ class EvidenciasGconf {
             const destino = join(this.pasta, 'resumo-gconf.md');
             writeFileSync(destino, `${resumo.join('\n')}\n`, 'utf8');
             console.log(`Resumo do GCONF salvo em ${relative(process.cwd(), destino)}.`);
+            if (ignorados.length) {
+                console.log('[GCONF] CTs ignorados: ' + ignorados.length
+                    + '. Motivos no resumo-gconf.md, seção "CTs ignorados".');
+                for (const [categoria, total] of [...causasIgnorados].sort((a,b) => b[1] - a[1])) {
+                    console.log('  - ' + categoria + ': ' + total);
+                }
+            }
         } catch (erro) {
             console.warn(`Não foi possível salvar o resumo do GCONF (${erro.code ?? erro.name}).`);
         }
