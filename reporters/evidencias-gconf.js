@@ -1,4 +1,5 @@
-const { mkdirSync, renameSync, writeFileSync } = require('node:fs');
+const { mkdirSync, renameSync, writeFileSync, readFileSync, unlinkSync } = require('node:fs');
+const { randomBytes } = require('node:crypto');
 const { basename, dirname, extname, isAbsolute, join, relative, sep } = require('node:path');
 const { codigoDoCenario } = require('../Automacao/GCONF/Recursos/identificar-cenario');
 
@@ -46,6 +47,60 @@ function nomeDaEtapa(titulo) {
     return nome || 'execucao';
 }
 
+// Identifica a funcionalidade pelo caminho da feature, não só pelo prefixo do CT.
+function fluxoDoCenario(teste) {
+    const arquivo = (teste.location?.file || '').replaceAll('\\', '/');
+    const partes = (arquivo.split('/Feature/')[1] || '').split('/');
+    return partes[0] === 'Cadastro' ? partes[1] || 'Cadastro' : partes[0] || 'GCONF';
+}
+function rotuloSeguro(texto, limite = 45) {
+    return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9-]+/g, '-').replace(/-+/g, '-')
+        .replace(/^-|-$/g, '').slice(0, limite) || 'nao-identificado';
+}
+function nomeUnicoDoErro(teste, resultado, etapa) {
+    const fluxo = rotuloSeguro(fluxoDoCenario(teste), 24);
+    const codigo = rotuloSeguro(codigoDoCenario(teste.title) || 'SEM-CT', 25);
+    const tentativa = String(resultado.retry + 1).padStart(2, '0');
+    const instante = new Date().toISOString().replace(/\D/g, '').slice(0, 17);
+    const aleatorio = randomBytes(3).toString('hex');
+    return 'GCONF-' + fluxo + '-' + codigo + '-T' + tentativa + '-'
+        + instante + '-' + aleatorio + '-' + rotuloSeguro(etapa, 24);
+}
+function ocultarSegredos(texto) {
+    let seguro = String(texto || '');
+    for (const [chave, valor] of Object.entries(process.env)) {
+        if (/SENHA|TOKEN|PASSWORD|SECRET|CREDENTIAL/i.test(chave) && valor?.length >= 4) {
+            seguro = seguro.replaceAll(valor, '[SEGREDO-OCULTO]');
+        }
+    }
+    return seguro;
+}
+function descricaoDoErro(teste, resultado, etapa) {
+    const erro = resultado.error?.message
+        || resultado.errors?.map(item => item.message).filter(Boolean).join('\n')
+        || 'O executor não disponibilizou uma mensagem de erro.';
+    return [
+        '# Diagnóstico de falha GCONF',
+        '',
+        '- Fluxo: ' + fluxoDoCenario(teste),
+        '- CT: ' + (codigoDoCenario(teste.title) || teste.title),
+        '- Cenário: ' + teste.title,
+        '- Etapa: ' + etapa,
+        '- Tentativa: ' + (resultado.retry + 1),
+        '- Status: ' + resultado.status,
+        '- Duração: ' + (resultado.duration / 1000).toFixed(2) + ' s',
+        '- Gerado em: ' + new Date().toISOString(),
+        '',
+        '## Erro apresentado pelo Playwright',
+        '',
+        '~~~text',
+        ocultarSegredos(erro),
+        '~~~',
+        '',
+    ].join('\n');
+}
+
 function situacaoFinal(teste, tentativas) {
     const ultima = tentativas.at(-1);
     if (!ultima) {
@@ -69,7 +124,7 @@ function caminhosDeEvidencia(resultado, pasta, codigo) {
     const caminhos = [];
     for (const anexo of resultado.attachments) {
         const evidencia = anexo.name === 'screenshot' || anexo.name === 'error-context'
-            || anexo.name.startsWith(`err-${codigo}-`);
+            || anexo.name.startsWith('GCONF-') || anexo.name.startsWith(`err-${codigo}-`);
         if (!anexo.path || !evidencia) {
             continue;
         }
@@ -102,39 +157,64 @@ class EvidenciasGconf {
     onTestEnd(teste, resultado) {
         this.houveResultado = true;
         const codigo = codigoDoCenario(teste.title);
-        if (!codigo || resultado.status === 'skipped' || resultado.status === teste.expectedStatus) {
-            return;
-        }
+        // Ignora skips e testes que tiveram o resultado esperado.
+        if (!codigo || resultado.status === 'skipped' || resultado.status === teste.expectedStatus) return;
+        const etapa = nomeDaEtapa(etapaComFalha(resultado.steps) || 'execucao');
+        const nomeBase = nomeUnicoDoErro(teste, resultado, etapa);
+        const capturas = resultado.attachments.filter(anexo =>
+            anexo.path && anexo.name === 'screenshot' && extname(anexo.path) === '.png');
+        const contextoNativo = resultado.attachments.find(anexo =>
+            anexo.path && anexo.name === 'error-context' && extname(anexo.path) === '.md');
+        const pastaDoCaso = dirname(contextoNativo?.path || capturas[0]?.path
+            || join(this.pasta, 'diagnosticos', 'arquivo.md'));
+        mkdirSync(pastaDoCaso, { recursive: true });
 
-        const etapa = nomeDaEtapa(etapaComFalha(resultado.steps) ?? 'execução');
-        const contagemPorExtensao = new Map();
-        for (const anexo of resultado.attachments) {
-            if (!anexo.path) {
-                continue;
-            }
-            const extensao = extname(anexo.path);
-            const print = anexo.name === 'screenshot' && extensao === '.png';
-            const contexto = anexo.name === 'error-context' && extensao === '.md';
-            if (!print && !contexto) {
-                continue;
-            }
-
-            const numero = (contagemPorExtensao.get(extensao) ?? 0) + 1;
-            contagemPorExtensao.set(extensao, numero);
-            const sufixo = numero === 1 ? '' : `-${numero}`;
-            const nome = `err-${codigo}-${etapa}${sufixo}${extensao}`;
-            const destino = join(dirname(anexo.path), nome);
-
+        // Nomes únicos incluem fluxo, CT, tentativa, instante e etapa.
+        for (let indice = 0; indice < capturas.length; indice++) {
+            const anexo = capturas[indice];
+            const sufixo = indice === 0 ? '' : '-' + (indice + 1);
+            const nome = nomeBase + sufixo + '.png';
+            const destino = join(pastaDoCaso, nome);
             try {
                 renameSync(anexo.path, destino);
                 anexo.path = destino;
-                if (print) {
-                    anexo.name = nome;
-                }
-                // O nome interno error-context mantém a visualização nativa do Playwright.
+                anexo.name = nome;
             } catch (erro) {
-                console.warn(`[${codigo}] Falha ao nomear a evidência (${erro.code ?? erro.name}).`);
+                console.warn('[' + codigo + '] Screenshot não renomeado: ' + (erro.code || erro.name));
             }
+        }
+
+        // Sempre produz um Markdown, mesmo se o navegador fechar e não houver error-context.
+        const arquivo = nomeBase + '.md';
+        const destino = join(pastaDoCaso, arquivo);
+        let contexto = '';
+        if (contextoNativo) {
+            try {
+                contexto = readFileSync(contextoNativo.path, 'utf8');
+            } catch (erro) {
+                contexto = 'Contexto nativo indisponível: ' + (erro.code || erro.message);
+            }
+        }
+        const capturasNomeadas = capturas.map(anexo => anexo.name).join(', ') || 'Screenshot indisponível';
+        const conteudo = descricaoDoErro(teste, resultado, etapa)
+            + '## Evidências da tentativa\n\n' + capturasNomeadas + '\n\n'
+            + (contexto ? '## Contexto nativo da página\n\n' + ocultarSegredos(contexto) + '\n' : '');
+        try {
+            writeFileSync(destino, conteudo, 'utf8');
+            if (contextoNativo) {
+                try {
+                    if (contextoNativo.path !== destino) unlinkSync(contextoNativo.path);
+                } catch (erro) {
+                    console.warn('[' + codigo + '] Contexto antigo não removido: ' + (erro.code || erro.name));
+                }
+                contextoNativo.path = destino;
+                contextoNativo.name = arquivo;
+            } else {
+                resultado.attachments.push({ name: arquivo, contentType: 'text/markdown', path: destino });
+            }
+            console.log('[' + codigo + '] Diagnóstico salvo: ' + relative(this.pasta, destino));
+        } catch (erro) {
+            console.warn('[' + codigo + '] Falha ao salvar diagnóstico: ' + (erro.code || erro.name));
         }
     }
 
