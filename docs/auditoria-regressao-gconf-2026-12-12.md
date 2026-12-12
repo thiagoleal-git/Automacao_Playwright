@@ -17,7 +17,7 @@ Auditados os arquivos .feature e .steps.js do projeto, recursos compartilhados, 
 
 | CTs | Evidência do log | Tratamento |
 | --- | --- | --- |
-| MONITOR-CT01, CT07, CT09; LICENCA-CT01, CT02, CT03, CT06 | Não encontrou botão Monitor de Contratos após abrir Cadastros; seis timeouts e um encerramento de página | Navegação central com busca semântica por botão, link, item de menu, tab e texto exato; inspeção de acordeões; falha rápida com botões visíveis. Rota real ainda requer conferência no GCONF. |
+| MONITOR-CT01, CT07, CT09; LICENCA-CT01, CT02, CT03, CT06 | Não encontrou botão Monitor de Contratos após abrir Cadastros; seis timeouts e um encerramento de página | Navegação central com busca semântica por botão, link, item de menu, tab e texto exato; inspeção de acordeões; falha rápida com botões visíveis. O print posterior da interface confirmou o Monitor de Contratos como menu principal; navegação e pastas foram corrigidas em branch específica. |
 | CADASTRO-CT03 | Opção Everest Test não encontrada com nome exatamente igual no combo | Aceita também opção no formato código - Everest Test, mantendo validação de seleção inequívoca. |
 | CADASTRO-CT07 e CADASTRO-CT09 | Flag Listar estava desmarcada após salvar e reabrir | Mantida asserção original. Possível defeito, regra de negócio ou salvamento incompleto; não mascarar. |
 | CADASTRO-CT10 | Título da apresentação reaberta permaneceu com o valor anterior | Mantida asserção original. Confirmar mecanismo de gravação/commit da aba EVEREST Store. |
@@ -76,3 +76,11 @@ Análise estática do código e simulação do reporter com e sem contexto nativ
 ## Teste unitário do reporter
 
 Executar `npm run test:unit` antes da regressão. Os testes unitários simulam: falha com screenshot e contexto, falha com browser fechado e ausência de diagnóstico em CT ignorado. Eles não verificam a disponibilidade dos menus ou a persistência no GCONF.
+
+## Correção complementar da estrutura (evidência visual)
+
+A captura da lateral do GCONF mostra **Dashboard**, **Cadastros** e **Monitor de Contratos** no mesmo nível principal. O submenu **Cadastros** contém **Aplicações/Documentos**, **Sistemas**, **Aplicativos**, **Tipos de Serviço** e **Serviços**. O acesso ao cadastro de Licenças ocorre pelo fluxo do **Monitor de Contratos**.
+
+Foram movidos 9 arquivos de casos do Monitor para `Feature/MonitorContratos/`, 6 casos de Licenças para `Feature/MonitorContratos/Licencas/` e 2 implementações de passos para `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O helper `entrarNoMenu` foi aplicado aos 15 CTs afetados; `validarNivelMenu` impede a reintrodução do erro de hierarquia. A geração de evidências continua identificando o fluxo Licenças mesmo com a pasta aninhada.
+
+A imagem não comprova se os controles de Monitor e Licenças executam corretamente os filtros; isso exige regressão funcional no navegador. A correção de organização não altera a contagem total de 53 CTs.
