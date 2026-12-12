@@ -1,5 +1,5 @@
 # language: pt
-@licencas @positivo @escrita
+@licencas @positivo @consulta
 Funcionalidade: Monitor de Contratos - Licenças - Fechar busca de empresas sem inclusão
 
   Cenário: LICENCA-CT03 - Fechar busca de empresas sem inclusão
