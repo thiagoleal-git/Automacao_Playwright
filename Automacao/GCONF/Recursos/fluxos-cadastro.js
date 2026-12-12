@@ -77,26 +77,73 @@ async function mudarCheckbox(page, nome, marcado) {
     await expect(caixa).toBeChecked({ checked: marcado });
 }
 
+function gradeDoCadastro(page, tabela) {
+    return tabela ? page.locator(tabela) : page.getByRole('grid').filter({ visible: true });
+}
+
 function linhaExata(page, nome, tabela) {
-    const escopo = tabela ? page.locator(tabela) : page.getByRole('grid');
-    return escopo.getByRole('row').filter({
+    return gradeDoCadastro(page, tabela).getByRole('row').filter({
         has: page.getByRole('gridcell', { name: nome, exact: true }),
     });
 }
 
-async function procurarEEditar(page, nome, seletorPrincipal, tabela) {
+async function localizarCadastroNaGrade(page, nome, tabela) {
+    const grade = gradeDoCadastro(page, tabela);
+    await expect(grade, 'É necessário identificar somente uma grade de cadastro').toHaveCount(1);
     const linha = linhaExata(page, nome, tabela);
-    await expect(linha, 'Deve localizar somente o cadastro gerado nesta execução').toHaveCount(1);
-    const acao = linha.locator('.MuiDataGrid-actionsCell button');
-    await expect(acao.first(), 'Ação de edição deve existir na linha exata').toBeVisible();
-    await acao.first().click();
+    if (await linha.count() === 1) return linha;
 
-    if (!(await page.locator(seletorPrincipal).isVisible().catch(() => false))) {
-        const editar = page.getByRole('menuitem', { name: 'Editar', exact: true });
-        await expect(editar, 'Menu Editar deve estar disponível').toBeVisible();
-        await editar.click();
+    const busca = grade.getByRole('textbox', { name: 'Buscar', exact: true });
+    if (await busca.count() === 1) {
+        await busca.fill(nome);
+        await busca.press('Enter');
+        await expect(linha, 'Busca deve localizar somente o registro gerado').toHaveCount(1);
+        return linha;
     }
-    await expect(page.locator(seletorPrincipal)).toBeVisible();
+
+    const rolagem = grade.locator('.MuiDataGrid-virtualScroller');
+    if (await rolagem.count() === 1) {
+        // A grade MUI renderiza só as linhas visíveis; percorre a área sem usar nth para dados.
+        let anterior = -1;
+        for (let tentativa = 0; tentativa < 200; tentativa++) {
+            if (await linha.count() === 1) return linha;
+            const posicao = await rolagem.evaluate(async (elemento, inicio) => {
+                const passo = Math.max(1, Math.floor(elemento.clientHeight * 0.75));
+                elemento.scrollTop = inicio ? 0 : elemento.scrollTop + passo;
+                await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                return elemento.scrollTop;
+            }, tentativa === 0);
+            if (posicao === anterior) break;
+            anterior = posicao;
+        }
+    }
+    await expect(linha, 'O registro gerado deve existir uma única vez na grade completa').toHaveCount(1);
+    return linha;
+}
+
+async function procurarEEditar(page, nome, seletorPrincipal, tabela) {
+    return test.step('Reabrir registro pelo nome exato: ' + nome, async () => {
+        const linha = await localizarCadastroNaGrade(page, nome, tabela);
+        const direto = linha.getByRole('button', { name: 'Editar', exact: true })
+            .or(linha.getByRole('menuitem', { name: 'Editar', exact: true }))
+            .filter({ visible: true });
+        if (await direto.count() === 1) {
+            await direto.press('Enter');
+        } else {
+            // Não clica no primeiro ícone sem rótulo (pode ser Excluir).
+            const acoes = linha.getByRole('button', { name: /^(Ações|Mais opções|Opções)$/i })
+                .or(linha.locator('button[aria-haspopup="menu"]'))
+                .filter({ visible: true });
+            await expect(acoes, 'Localizar o menu de ações da linha sem adivinhar qual ícone editar')
+                .toHaveCount(1);
+            await acoes.click();
+            const editar = page.getByRole('menuitem', { name: 'Editar', exact: true });
+            await expect(editar, 'Menu Editar deve estar visível').toHaveCount(1);
+            await editar.click();
+        }
+        await expect(page.locator(seletorPrincipal),
+            'O formulário reaberto deve mostrar o registro correto').toHaveValue(nome);
+    });
 }
 
 async function salvarEConferir(page, contexto, mensagem) {
