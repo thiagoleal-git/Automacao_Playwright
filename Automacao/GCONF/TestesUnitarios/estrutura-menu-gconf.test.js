@@ -1,0 +1,67 @@
+// [DESCOBERTA] Confere a árvore funcional e a regra de navegação da interface GCONF.
+// Entrada: código versionado. Saída: falha unitária caso um menu principal seja posto em Cadastros.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { existsSync, readdirSync, readFileSync } = require('node:fs');
+const { resolve, join } = require('node:path');
+const { validarNivelMenu } = require('../Recursos/navegacao');
+
+const raiz = resolve(__dirname, '..');
+const features = join(raiz, 'Feature');
+const steps = join(raiz, 'Steps');
+
+function listarFeatures(pasta) {
+    return readdirSync(pasta, { withFileTypes: true }).flatMap(item => {
+        const caminho = join(pasta, item.name);
+        if (item.isDirectory()) return listarFeatures(caminho);
+        return item.isFile() && item.name.endsWith('.feature') ? [caminho] : [];
+    });
+}
+
+test('Dashboard e Monitor são menus principais, nunca submenus de Cadastros', () => {
+    for (const nome of ['Dashboard', 'Monitor de Contratos']) {
+        assert.doesNotThrow(() => validarNivelMenu(nome, false));
+        assert.throws(() => validarNivelMenu(nome, true), /menu principal/);
+    }
+});
+
+test('Sistemas, Aplicativos, Tipos de Serviço e Serviços são submenus de Cadastros', () => {
+    for (const nome of ['Sistemas', 'Aplicativos', 'Tipos de Serviço', 'Serviços']) {
+        assert.doesNotThrow(() => validarNivelMenu(nome, true));
+        assert.throws(() => validarNivelMenu(nome, false), /submenu Cadastros/);
+    }
+});
+
+test('Monitor e Licenças ficam fora de Cadastro e possuem os 15 cenários', () => {
+    const monitor = join(features, 'MonitorContratos');
+    const licencas = join(monitor, 'Licencas');
+    assert.ok(existsSync(monitor), 'Pasta do Monitor não encontrada');
+    assert.ok(existsSync(licencas), 'Pasta de Licenças não encontrada');
+    assert.equal(listarFeatures(monitor).length, 15);
+    assert.equal(listarFeatures(licencas).length, 6);
+    assert.equal(listarFeatures(monitor).length - listarFeatures(licencas).length, 9);
+    assert.equal(existsSync(join(features, 'Cadastro', 'MonitorContratos')), false);
+    assert.equal(existsSync(join(features, 'Cadastro', 'Licencas')), false);
+});
+
+test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
+    for (const caminho of [
+        join(steps, 'MonitorContratos', 'monitor_contratos.steps.js'),
+        join(steps, 'MonitorContratos', 'Licencas', 'licencas.steps.js'),
+    ]) {
+        const conteudo = readFileSync(caminho, 'utf8');
+        assert.match(conteudo, /entrarNoMenu\(page,\s*'Monitor de Contratos'\)/);
+        assert.doesNotMatch(conteudo, /entrarNoCadastro\(page,\s*'Monitor de Contratos'\)/);
+    }
+    assert.equal(existsSync(join(steps, 'Cadastro', 'MonitorContratos')), false);
+    assert.equal(existsSync(join(steps, 'Cadastro', 'Licencas')), false);
+});
+
+test('GCONF mantém 53 CTs com cabeçalho Gherkin português', () => {
+    const arquivos = listarFeatures(features);
+    assert.equal(arquivos.length, 53);
+    for (const caminho of arquivos) {
+        const conteudo = readFileSync(caminho, 'utf8');
+        assert.ok(conteudo.startsWith('# language: pt'), 'Idioma ausente em ' + caminho);
+    }
+});
