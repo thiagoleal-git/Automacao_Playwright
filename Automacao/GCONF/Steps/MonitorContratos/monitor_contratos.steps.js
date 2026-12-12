@@ -101,12 +101,15 @@ Then('a grade do monitor deve continuar disponível',async ({page})=>{
    return;
  }
  if (filtro.tipo === 'situacao') {
-   const valores = await valoresDaColunaVisivel(page, /situa[cç][aã]o|status/i);
+   // O GCONF possui duas colunas diferentes: Situação e Status Licença.
+   // O filtro de situação contratual deve confrontar EXATAMENTE a coluna Situação.
+   const valores = await valoresDaColunaVisivel(page, /^situacao$/i);
    confrontarColuna(valores, filtro.valor, { parcial: false });
    return;
  }
  if (filtro.tipo === 'empresa') {
-   const valores = await valoresDaColunaVisivel(page, /cliente|empresa|entidade|raz[aã]o social/i);
+   // O filtro foi aplicado pelo seletor de Entidade; Cliente Principal é outro campo.
+   const valores = await valoresDaColunaVisivel(page, /^entidade$/i);
    confrontarColuna(valores, filtro.valor, { parcial: true });
  }
 });
