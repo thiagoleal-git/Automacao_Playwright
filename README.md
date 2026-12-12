@@ -178,3 +178,9 @@ Execute no CMD de homologação:
 A branch `qa/estabiliza-salvamento-grade-gconf` trata as quatro falhas dos CT01, CT07, CT09 e CT10. O Salvar de Aplicativos agora aguarda a **conclusão** das requisições de escrita e um breve período de estabilidade antes de reler a listagem. A reabertura recarrega o módulo para verificar o estado persistido, não somente a memória da tela.
 
 O CT01 de Documentos espera as linhas renderizarem após exclusão, verifica a redução do contador e encontra controles de paginação mesmo quando estão fora da grade MUI. **As asserções originais não foram removidas.** Consulte a [análise técnica e roteiro de execução](docs/correcao-gravacao-assincrona-grade-gconf-2026-12-12.md) para o procedimento de reteste.
+
+## Auditoria de cenários ignorados
+
+O relatório `test-results/resumo-gconf.md` apresenta cada CT ignorado com seu motivo registrado no executor, agrupado por autorização, dados de homologação ou indisponibilidade da interface. Veja [auditoria de 29 skips](docs/auditoria-cenarios-ignorados-gconf.md).
+
+A branch `qa/reduz-skips-e-audita-cobertura-gconf` permite executar `LICENCA-CT01` e `LICENCA-CT03` sem abrir gravação de licenças, pois esses dois cenários apenas pesquisam ou fecham a busca de empresas. A autorização continua obrigatória antes de qualquer passo `Salvar` de licença; não habilite flags de escrita em produção.
