@@ -25,3 +25,20 @@ test('permite conferência de empresa por nome completo dentro da célula', () =
  assert.throws(() => confrontarColuna(['ACME Ltda', 'Outra empresa'], 'ACME Ltda',
     { parcial: true }), /1\/2 linhas/);
 });
+
+test('Monitor real: distingue Situação de Status Licença e Entidade de Cliente Principal', () => {
+ const cabecalhos = [
+   'Licença', 'T. Licença', 'Situação', 'N. Usuários',
+   'Cliente Principal', 'Contrato', 'Série', 'Entidade', 'V. Contrato',
+   'V. Data Center', 'V. Adicional', 'V. Total', 'Dia Vcto',
+   'T. Hospedagem', 'Classif.', 'Prime', 'Status Licença',
+   'D. Homologação', 'Segmento', 'D. Emissão', 'D. Liberação',
+   'D. Venc. Contrato', 'D. Cancelamento', 'Ações',
+ ];
+ assert.equal(localizarColuna(cabecalhos, /^situacao$/i), 2);
+ assert.equal(localizarColuna(cabecalhos, /^entidade$/i), 7);
+ assert.notEqual(localizarColuna(cabecalhos, /^situacao$/i),
+   cabecalhos.indexOf('Status Licença'));
+ assert.throws(() => localizarColuna(cabecalhos, /situacao|status/),
+   /Cabeçalho não identificado/);
+});
