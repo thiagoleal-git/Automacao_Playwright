@@ -1,6 +1,6 @@
 # language: pt
 @monitor @positivo @leitura
-Funcionalidade: Cadastro - MonitorContratos - Consultar monitor por empresa de homologação
+Funcionalidade: Monitor de Contratos - Consultar monitor por empresa de homologação
 
   Cenário: MONITOR-CT06 - Consultar monitor por empresa de homologação
     Dado que acesso o Monitor de Contratos no GCONF

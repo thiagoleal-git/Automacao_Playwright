@@ -1,6 +1,6 @@
 # language: pt
 @monitor @negativo @exploratorio
-Funcionalidade: Cadastro - MonitorContratos - Validar intervalo de datas invertido
+Funcionalidade: Monitor de Contratos - Validar intervalo de datas invertido
 
   Cenário: MONITOR-CT09 - Validar intervalo de datas invertido
     Dado que acesso o Monitor de Contratos no GCONF

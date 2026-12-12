@@ -1,6 +1,6 @@
 # language: pt
 @monitor @positivo @leitura
-Funcionalidade: Cadastro - MonitorContratos - Consultar monitor com número provavelmente inexistente
+Funcionalidade: Monitor de Contratos - Consultar monitor com número provavelmente inexistente
 
   Cenário: MONITOR-CT07 - Consultar monitor com número provavelmente inexistente
     Dado que acesso o Monitor de Contratos no GCONF
