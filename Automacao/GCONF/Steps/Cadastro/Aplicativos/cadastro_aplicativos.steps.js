@@ -7,6 +7,7 @@ const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-c
 const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
 const { permiteGravacao } = require('../../../Recursos/fluxos-cadastro');
 const { observarEscritas } = require('../../../Recursos/telemetria-salvamento');
+const { abrirDestino } = require('../../../Recursos/navegacao');
 
 const { Given, When, Then } = createBdd();
 const aplicativos = new WeakMap();
@@ -199,7 +200,28 @@ async function encontrarAplicativoSalvo(page, descricao) {
     });
 }
 
+async function atualizarListaAplicativos(page) {
+    return test.step('Atualizar Aplicativos a partir da sessão do servidor', async () => {
+        const formulario = page.getByRole('dialog').filter({ has: dadosGerais(page) });
+        await expect(formulario, 'Não atualizar a página com edições abertas').toBeHidden();
+        await page.reload();
+
+        const novo = page.getByRole('button', { name: 'Novo aplicativo', exact: true });
+        try {
+            await expect(novo, 'A lista pode permanecer selecionada após refresh')
+                .toBeVisible({ timeout: 3500 });
+        } catch {
+            // Em algumas SPAs o refresh retorna à tela inicial, mesmo quando
+            // o URL parece apontar para o módulo original.
+            await abrirDestino(page, 'Aplicativos', { dentroDeCadastros: true });
+            await expect(novo, 'O módulo Aplicativos deve carregar após navegação').toBeVisible();
+        }
+        registrarNoCenario('Listagem de Aplicativos atualizada antes da validação de persistência');
+    });
+}
+
 async function abrirAplicativo(page, descricao) {
+    await atualizarListaAplicativos(page);
     const linha = await encontrarAplicativoSalvo(page, descricao);
     await test.step(`Reabrir o formulário de "${descricao}"`, async () => {
         const menuEditar = linha.getByRole('menuitem', { name: 'Editar', exact: true });
