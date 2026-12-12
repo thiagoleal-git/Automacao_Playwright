@@ -89,6 +89,7 @@ function descricaoDoErro(teste, resultado, etapa) {
         '- CT: ' + (codigoDoCenario(teste.title) || teste.title),
         '- Cenário: ' + teste.title,
         '- Etapa: ' + etapa,
+        '- Semente da ordem dos campos: ' + (teste.annotations?.find(a => a.type === 'GCONF_SEMENTE_ORDEM')?.description || 'não aplicável'),
         '- Tentativa: ' + (resultado.retry + 1),
         '- Status: ' + resultado.status,
         '- Duração: ' + (resultado.duration / 1000).toFixed(2) + ' s',
@@ -198,9 +199,14 @@ class EvidenciasGconf {
             }
         }
         const capturasNomeadas = capturas.map(anexo => anexo.name).join(', ') || 'Screenshot indisponível';
+        const logs = [...(resultado.stdout || []), ...(resultado.stderr || [])]
+            .map(linha => typeof linha === 'string' ? linha : linha.toString('utf8')).join('')
+            .slice(-5000);
         const conteudo = descricaoDoErro(teste, resultado, etapa)
             + '## Evidências da tentativa\n\n' + capturasNomeadas + '\n\n'
-            + (contexto ? '## Contexto nativo da página\n\n' + ocultarSegredos(contexto) + '\n' : '');
+            + (contexto ? '## Contexto nativo da página\n\n' + ocultarSegredos(contexto) + '\n' : '')
+            + (logs ? '\n## Últimas mensagens de execução\n\n~~~text\n'
+                + ocultarSegredos(logs) + '\n~~~\n' : '');
         try {
             writeFileSync(destino, conteudo, 'utf8');
             if (contextoNativo) {

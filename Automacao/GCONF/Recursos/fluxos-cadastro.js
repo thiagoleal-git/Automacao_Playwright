@@ -60,14 +60,19 @@ function formulario(page, seletorPrincipal) {
 
 async function selecionarOpcao(page, disparador, nome) {
     await disparador.click();
-    const opcao = page.getByRole('option', { name: nome, exact: true });
-    const label = page.getByLabel(nome, { exact: true });
-    if (await opcao.count()) {
-        await opcao.first().click();
-    } else {
-        await expect(label, 'Opção ' + nome + ' deve existir no cadastro').toBeVisible();
-        await label.first().click();
+    const opcao = page.getByRole('option', { name: nome, exact: true }).filter({ visible: true });
+    const quantidade = await opcao.count();
+    if (quantidade === 1) {
+        await opcao.click();
+        return;
     }
+    if (quantidade > 1) {
+        throw new Error('Opção "' + nome + '" ambígua: ' + quantidade + ' resultados.');
+    }
+    const label = page.getByLabel(nome, { exact: true }).filter({ visible: true });
+    await expect(label, 'A opção "' + nome + '" deve ser identificada de forma única')
+        .toHaveCount(1);
+    await label.click();
 }
 
 async function mudarCheckbox(page, nome, marcado) {
@@ -157,20 +162,27 @@ async function salvarEConferir(page, contexto, mensagem) {
 
 async function conferirRejeicao(page, seletor, mensagem) {
     const campo = page.locator(seletor);
+    await expect(campo, 'O campo inválido deve ser identificado uma única vez').toHaveCount(1);
     await expect(campo, 'O campo inválido deve continuar acessível').toBeVisible();
-    const invalido = await campo.evaluate(elemento => {
-        const nativo = typeof elemento.matches === 'function' && elemento.matches(':invalid');
-        const aria = elemento.getAttribute('aria-invalid') === 'true';
-        const wrapper = elemento.closest('.MuiFormControl-root');
-        const mui = Boolean(wrapper && wrapper.querySelector('.Mui-error'));
-        return nativo || aria || mui;
-    });
-    const textoErro = page.getByText(/obrigat[oó]ri|inv[aá]lid|preencha|informe|necess[aá]ri|incorret/i);
-    const erroVisivel = await textoErro.first().isVisible().catch(() => false);
-    expect(invalido || erroVisivel,
-        mensagem || 'Deve existir indicação de erro de preenchimento').toBeTruthy();
-}
 
+    // Jamais aceitar um texto genérico "Obrigatório" de OUTRO campo.
+    const evidencia = await campo.evaluate(elemento => {
+        const nativo = elemento.matches(':invalid');
+        const aria = elemento.getAttribute('aria-invalid') === 'true';
+        const wrapper = elemento.closest('.MuiFormControl-root, [data-invalid-field]');
+        const mui = Boolean(wrapper && wrapper.querySelector('.Mui-error'));
+        const descricao = (elemento.getAttribute('aria-describedby') || '')
+            .split(/\s+/).filter(Boolean).some(id => {
+                const alvo = elemento.ownerDocument.getElementById(id);
+                return alvo && (/obrigat[oó]ri|inv[aá]lid|informe|preencha|incorret/i)
+                    .test(alvo.textContent || '');
+            });
+        return { nativo, aria, mui, descricao };
+    });
+    expect(Object.values(evidencia).some(Boolean),
+        mensagem || 'O campo ' + seletor + ' precisa indicar seu próprio erro de preenchimento')
+        .toBeTruthy();
+}
 async function preencherVariado(grupo, campos) {
     await preencherCamposEmOrdemVariada(grupo, campos);
 }

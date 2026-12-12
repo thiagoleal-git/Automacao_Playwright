@@ -9,6 +9,8 @@ async function preencherCamposEmOrdemVariada(grupo, campos) {
     if (!sementesPorTeste.has(teste)) {
         const semente = process.env.GCONF_SEMENTE_ORDEM?.trim() || randomBytes(8).toString('hex');
         sementesPorTeste.set(teste, semente);
+        // A anotação aparece no HTML e permite repetir a ordem de preenchimento.
+        teste.annotations.push({ type: 'GCONF_SEMENTE_ORDEM', description: semente });
     }
 
     const semente = sementesPorTeste.get(teste);

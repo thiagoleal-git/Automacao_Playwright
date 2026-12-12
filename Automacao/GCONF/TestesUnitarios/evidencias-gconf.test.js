@@ -78,3 +78,26 @@ test('não cria diagnóstico quando o CT é ignorado', () => {
     reporter.onTestEnd(cenario('LOGIN-CT03', 'Login'), resultado);
     assert.equal(resultado.attachments.length, 0);
 });
+
+
+test('diagnóstico preserva semente e últimas mensagens sem revelar senha do ambiente', () => {
+    const anterior = process.env.GCONF_SENHA;
+    process.env.GCONF_SENHA = 'SEGREDO_UNIT_1234';
+    try {
+        const resultado = falha();
+        resultado.stdout = ['Ordem: A -> B; SEGREDO_UNIT_1234'];
+        const teste = cenario('LOGIN-CT09', 'Login');
+        teste.annotations = [{ type: 'GCONF_SEMENTE_ORDEM', description: 'seed-reproduzivel' }];
+        const reporter = new EvidenciasGconf();
+        reporter.pasta = raiz;
+        reporter.onTestEnd(teste, resultado);
+        const texto = readFileSync(resultado.attachments[0].path, 'utf8');
+        assert.match(texto, /seed-reproduzivel/);
+        assert.match(texto, /Ordem: A -> B/);
+        assert.doesNotMatch(texto, /SEGREDO_UNIT_1234/);
+        assert.match(texto, /SEGREDO-OCULTO/);
+    } finally {
+        if (anterior === undefined) delete process.env.GCONF_SENHA;
+        else process.env.GCONF_SENHA = anterior;
+    }
+});
