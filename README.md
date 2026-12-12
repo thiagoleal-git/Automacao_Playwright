@@ -171,3 +171,10 @@ Execute no CMD de homologação:
     set "GCONF_SLOW_MO=800"
     set "GCONF_CAPTURAR_TRACE=SIM"
     npm run test:gconf:regressao -- --grep "CADASTRO-CT01|CADASTRO-CT07|CADASTRO-CT09|CADASTRO-CT10" --headed
+
+
+## Correção da gravação assíncrona e da grade após excluir
+
+A branch `qa/estabiliza-salvamento-grade-gconf` trata as quatro falhas dos CT01, CT07, CT09 e CT10. O Salvar de Aplicativos agora aguarda a **conclusão** das requisições de escrita e um breve período de estabilidade antes de reler a listagem. A reabertura recarrega o módulo para verificar o estado persistido, não somente a memória da tela.
+
+O CT01 de Documentos espera as linhas renderizarem após exclusão, verifica a redução do contador e encontra controles de paginação mesmo quando estão fora da grade MUI. **As asserções originais não foram removidas.** Consulte a [análise técnica e roteiro de execução](docs/correcao-gravacao-assincrona-grade-gconf-2026-12-12.md) para o procedimento de reteste.
