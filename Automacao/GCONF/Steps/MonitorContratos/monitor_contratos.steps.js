@@ -1,8 +1,8 @@
 const {Given,When,Then}=require('playwright-bdd').createBdd();
 const {expect,test}=require('@playwright/test');
-const {entrarNoCadastro,valorAmbiente,habilitarExploratorios}=require('../../../Recursos/fluxos-cadastro');
+const {entrarNoMenu,valorAmbiente,habilitarExploratorios}=require('../../Recursos/fluxos-cadastro');
 Given('que acesso o Monitor de Contratos no GCONF',async ({page})=>{
- await entrarNoCadastro(page,'Monitor de Contratos');
+ await entrarNoMenu(page,'Monitor de Contratos');
  await expect(page.locator('#contract_monitor_table')).toBeVisible();
 });
 When('consulto contratos sem alterar os filtros',async ({page})=>{
