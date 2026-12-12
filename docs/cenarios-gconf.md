@@ -8,6 +8,12 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | --- | --- | --- |
 | [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_com_credenciais_validas.feature) | CT01 | Com credenciais válidas, o menu Cadastros fica disponível. |
 | [LOGIN-CT02](../Automacao/GCONF/Feature/Login/ct02_rejeitar_usuario_invalido.feature) | CT02 | Uma tentativa com usuário inválido mantém a tela de login. |
+| [LOGIN-CT03](../Automacao/GCONF/Feature/Login/login_ct03_campos_vazios.feature) | — | Autenticação sem usuário e senha. |
+| [LOGIN-CT04](../Automacao/GCONF/Feature/Login/login_ct04_senha_vazia.feature) | — | Usuário aleatório com senha vazia. |
+| [LOGIN-CT05](../Automacao/GCONF/Feature/Login/login_ct05_usuario_espacos.feature) | — | Usuário composto somente por espaços. |
+| [LOGIN-CT06](../Automacao/GCONF/Feature/Login/login_ct06_usuario_muito_longo.feature) | — | Usuário com comprimento anormal. |
+| [LOGIN-CT07](../Automacao/GCONF/Feature/Login/login_ct07_usuario_caracteres_especiais.feature) | — | Usuário com caracteres especiais. |
+| [LOGIN-CT08](../Automacao/GCONF/Feature/Login/login_ct08_enter_com_dados_invalidos.feature) | — | Credenciais inválidas enviadas com Enter. |
 | [CADASTRO-CT01](../Automacao/GCONF/Feature/Cadastro/Documentos/ct01_cadastrar_e_excluir_documentos.feature) | CT03 | Cria três documentos, confere seus preços, exclui os dois primeiros da execução e confirma que apenas o terceiro permanece entre os três. |
 | [CADASTRO-CT02](../Automacao/GCONF/Feature/Cadastro/Sistemas/ct02_cadastrar_sistema_e_editar_executavel.feature) | CT04 | Cadastra sistema e executável, reabre o executável para conferir o cadastro, edita descrição e opções e reabre para conferir a alteração. |
 | [CADASTRO-CT03](../Automacao/GCONF/Feature/Cadastro/Aplicativos/ct03_cadastrar_aplicativo_ativo_publico.feature) | CT05 | Persiste dados gerais e preços de um Aplicativo ativo e público no perfil catálogo. |
@@ -21,6 +27,42 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [CADASTRO-CT11](../Automacao/GCONF/Feature/Cadastro/Aplicativos/ct11_voltar_da_confirmacao_de_descarte.feature) | CT13 | Volta da confirmação de descarte, salva a edição e confere os dados persistidos. |
 | [CADASTRO-CT12](../Automacao/GCONF/Feature/Cadastro/Aplicativos/ct12_impedir_cadastro_sem_descricao.feature) | CT14 | Tenta salvar sem descrição e verifica a indicação de campo obrigatório. |
 | [CADASTRO-CT13](../Automacao/GCONF/Feature/Cadastro/Aplicativos/ct13_impedir_cadastro_sem_sigla.feature) | CT15 | Tenta salvar sem sigla e verifica a indicação de campo obrigatório. |
+| [CADASTRO-CT14](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct14_cadastrar_tipo_basico.feature) | — | Cadastro de tipo de serviço e listagem. |
+| [CADASTRO-CT15](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct15_persistencia_tipo_servico.feature) | — | Persistência de dados do tipo. |
+| [CADASTRO-CT16](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct16_integracao_flags_ativas.feature) | — | Duas flags de integração ativas. |
+| [CADASTRO-CT17](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct17_integracao_flags_desativadas.feature) | — | Integrações desativadas. |
+| [CADASTRO-CT18](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct18_alterar_integracao.feature) | — | Edição das flags de integração. |
+| [CADASTRO-CT19](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct19_agendamento_manual.feature) | — | Agendamento manual. |
+| [CADASTRO-CT20](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct20_sem_descricao.feature) | — | Descrição obrigatória. |
+| [CADASTRO-CT21](../Automacao/GCONF/Feature/Cadastro/TiposServico/cadastro_ct21_email_invalido.feature) | — | E-mail inválido. |
+| [CADASTRO-CT22](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct22_cadastrar_servico.feature) | — | Cadastro de serviço com log. |
+| [CADASTRO-CT23](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct23_persistencia_servico.feature) | — | Persistência dos dados gerais. |
+| [CADASTRO-CT24](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct24_editar_ssl.feature) | — | Persistência do SSL após edição. |
+| [CADASTRO-CT25](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct25_vincular_banco.feature) | — | Banco vinculado ao serviço. |
+| [CADASTRO-CT26](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct26_servico_sem_descricao.feature) | — | Descrição obrigatória. |
+| [CADASTRO-CT27](../Automacao/GCONF/Feature/Cadastro/Servicos/cadastro_ct27_minutos_negativos.feature) | — | Intervalo de controle negativo. |
+| [DASHBOARD-CT01](../Automacao/GCONF/Feature/Dashboard/dashboard_ct01_consultar_licenca.feature) | — | Pesquisa e detalhes da licença. |
+| [DASHBOARD-CT02](../Automacao/GCONF/Feature/Dashboard/dashboard_ct02_busca_inexistente.feature) | — | Pesquisa de licença inexistente. |
+| [DASHBOARD-CT03](../Automacao/GCONF/Feature/Dashboard/dashboard_ct03_limpar_pesquisa.feature) | — | Limpeza de pesquisa. |
+| [MONITOR-CT01](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct01_consultar_padrao.feature) | — | Consulta com filtros padrão. |
+| [MONITOR-CT02](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct02_filtro_ativo.feature) | — | Consulta de contratos ativos. |
+| [MONITOR-CT03](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct03_filtro_bloqueado.feature) | — | Consulta de contratos bloqueados. |
+| [MONITOR-CT04](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct04_filtro_cancelado.feature) | — | Consulta de contratos cancelados. |
+| [MONITOR-CT05](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct05_filtro_pendente.feature) | — | Consulta de contratos pendentes. |
+| [MONITOR-CT06](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct06_filtrar_empresa.feature) | — | Consulta por empresa. |
+| [MONITOR-CT07](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct07_filtro_numero.feature) | — | Consulta por número de licença. |
+| [MONITOR-CT08](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct08_limpar_filtros.feature) | — | Limpeza de filtros avançados. |
+| [MONITOR-CT09](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
+| [LICENCA-CT01](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
+| [LICENCA-CT02](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
+| [LICENCA-CT03](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
+| [LICENCA-CT04](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct04_usuarios_obrigatorio.feature) | — | Usuários obrigatórios. |
+| [LICENCA-CT05](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct05_contrato_obrigatorio.feature) | — | Contrato obrigatório. |
+| [LICENCA-CT06](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct06_usuarios_negativos.feature) | — | Quantidade negativa de usuários. |
+
+## Cobertura atual
+
+O catálogo contém **53 cenários GCONF**: 47 anteriores mais 6 negativos de Login. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Condições dos testes
 
