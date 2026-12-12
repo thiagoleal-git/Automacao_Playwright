@@ -41,7 +41,7 @@ test('gera nomes do fluxo e do CT, preservando screenshot e contexto', () => {
     ]);
     const reporter = new EvidenciasGconf();
     reporter.pasta = raiz;
-    reporter.onTestEnd(cenario('MONITOR-CT09', 'Cadastro/MonitorContratos'), resultado);
+    reporter.onTestEnd(cenario('MONITOR-CT09', 'MonitorContratos'), resultado);
 
     const anexos = resultado.attachments;
     assert.equal(anexos.length, 2);
@@ -60,7 +60,7 @@ test('produz Markdown mesmo quando o navegador fecha sem screenshot', () => {
     resultado.error.message = 'Target page, context or browser has been closed';
     const reporter = new EvidenciasGconf();
     reporter.pasta = raiz;
-    reporter.onTestEnd(cenario('LICENCA-CT01', 'Cadastro/Licencas'), resultado);
+    reporter.onTestEnd(cenario('LICENCA-CT01', 'MonitorContratos/Licencas'), resultado);
     assert.equal(resultado.attachments.length, 1);
     const md = resultado.attachments[0];
     assert.match(basename(md.path), /^GCONF-Licencas-LICENCA-CT01-T01-/);
