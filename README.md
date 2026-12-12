@@ -184,3 +184,22 @@ O CT01 de Documentos espera as linhas renderizarem após exclusão, verifica a r
 O relatório `test-results/resumo-gconf.md` apresenta cada CT ignorado com seu motivo registrado no executor, agrupado por autorização, dados de homologação ou indisponibilidade da interface. Veja [auditoria de 29 skips](docs/auditoria-cenarios-ignorados-gconf.md).
 
 A branch `qa/reduz-skips-e-audita-cobertura-gconf` permite executar `LICENCA-CT01` e `LICENCA-CT03` sem abrir gravação de licenças, pois esses dois cenários apenas pesquisam ou fecham a busca de empresas. A autorização continua obrigatória antes de qualquer passo `Salvar` de licença; não habilite flags de escrita em produção.
+
+
+### Reteste das consultas de Licenças com progresso no console
+
+Após atualizar para a branch `qa/reduz-skips-e-audita-cobertura-gconf`, execute:
+
+```cmd
+npm run test:gconf:consultas
+```
+
+O comando executa **somente LICENCA-CT01 e LICENCA-CT03**, de forma sequencial, com navegador invisível e sem atrasos artificiais. Exibe barra de progresso (aprovados, falhas e ignorados) e mensagem de encerramento; registra a saída completa no arquivo `gconf-consultas.log`. **Não habilita permissão de gravação de licenças.**
+
+Para executar em uma janela independente minimizada e poder restaurá-la para acompanhar o progresso:
+
+```cmd
+start "Consultas GCONF" /min cmd /c "npm run test:gconf:consultas"
+```
+
+O Playwright usa credenciais locais já configuradas no GCONF. Sem acesso de homologação nesse computador, os CTs falharão por falta de credenciais ou conectividade. O comando não faz validação funcional por si só até que a execução real retorne seus resultados.
