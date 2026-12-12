@@ -57,11 +57,23 @@ test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
     assert.equal(existsSync(join(steps, 'Cadastro', 'Licencas')), false);
 });
 
-test('GCONF mantém 53 CTs com cabeçalho Gherkin português', () => {
+test('GCONF mantém 60 CTs únicos com Gherkin e catálogo sincronizado', () => {
     const arquivos = listarFeatures(features);
-    assert.equal(arquivos.length, 53);
+    assert.equal(arquivos.length, 60);
+    const codigos = new Set();
+
     for (const caminho of arquivos) {
         const conteudo = readFileSync(caminho, 'utf8');
         assert.ok(conteudo.startsWith('# language: pt'), 'Idioma ausente em ' + caminho);
+        const codigo = conteudo.match(/^\s*Cenário:\s+([A-Z]+-CT\d+)/m)?.[1];
+        assert.ok(codigo, 'Cenário sem ID válido: ' + caminho);
+        assert.equal(codigos.has(codigo), false, 'Código CT duplicado: ' + codigo);
+        codigos.add(codigo);
     }
+
+    const catalogo = readFileSync(join(raiz, '..', '..', 'docs', 'cenarios-gconf.md'), 'utf8');
+    const documentados = [...catalogo.matchAll(/^\|\s+\[([A-Z]+-CT\d+)\]/gm)]
+        .map(resultado => resultado[1]);
+    assert.equal(documentados.length, arquivos.length, 'Catálogo deve conter todos os CTs');
+    assert.deepEqual(new Set(documentados), codigos, 'Catálogo precisa listar os mesmos IDs das features');
 });
