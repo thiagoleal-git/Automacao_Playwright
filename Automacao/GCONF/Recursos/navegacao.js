@@ -2,6 +2,21 @@
 const { expect, test } = require('@playwright/test');
 const { registrarNoCenario } = require('./identificar-cenario');
 
+// Estrutura confirmada no menu lateral do GCONF (evidência visual de homologação).
+const menusPrincipais = new Set(['Dashboard', 'Monitor de Contratos']);
+const submenusCadastros = new Set(['Sistemas', 'Aplicativos', 'Tipos de Serviço', 'Serviços']);
+
+function validarNivelMenu(nome, dentroDeCadastros) {
+    if (menusPrincipais.has(nome) && dentroDeCadastros) {
+        throw new Error('Estrutura de navegação inválida: "' + nome
+            + '" é menu principal e não pertence a Cadastros.');
+    }
+    if (submenusCadastros.has(nome) && !dentroDeCadastros) {
+        throw new Error('Estrutura de navegação inválida: "' + nome
+            + '" pertence ao submenu Cadastros.');
+    }
+}
+
 function alvosSemanticos(page, nome) {
     // Botões, links e itens de menu são equivalentes de navegação, não elementos arbitrários.
     return page.getByRole('button', { name: nome, exact: true })
@@ -93,6 +108,7 @@ async function abrirSecaoCadastros(page) {
 }
 
 async function abrirDestino(page, nome, { dentroDeCadastros = true } = {}) {
+    validarNivelMenu(nome, dentroDeCadastros);
     return test.step('Navegar até ' + nome, async () => {
         if (page.isClosed()) {
             throw new Error('Página fechada antes de iniciar a navegação para ' + nome);
@@ -112,7 +128,8 @@ async function abrirDestino(page, nome, { dentroDeCadastros = true } = {}) {
                 destino = await identificarDestino(page, nome);
             }
         }
-        if (!destino) destino = await descobrirEmSecoesExpansiveis(page, nome);
+        // Menus principais não dependem de expandir Cadastros nem outros acordeões.
+        if (!destino && dentroDeCadastros) destino = await descobrirEmSecoesExpansiveis(page, nome);
         if (!destino) await diagnosticarDestinoAusente(page, nome);
         await expect(destino, 'A opção ' + nome + ' precisa estar visível e habilitada').toBeEnabled();
         await destino.click();
@@ -120,4 +137,4 @@ async function abrirDestino(page, nome, { dentroDeCadastros = true } = {}) {
     });
 }
 
-module.exports = { abrirDestino, tratarAvisosInformativos };
+module.exports = { abrirDestino, tratarAvisosInformativos, validarNivelMenu };
