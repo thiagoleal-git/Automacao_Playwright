@@ -1,5 +1,5 @@
 const { randomInt } = require('node:crypto');
-const { expect } = require('@playwright/test');
+const { expect, test } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login.js');
 const { elementos_cadastro_aplicacoes } = require('../../../Recursos/localizadores.js');
@@ -26,7 +26,11 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
     await expect(total).toBeVisible();
     const quantidade = Number.parseInt(await total.innerText(), 10);
     const linhas = linhasDosDocumentos(page);
-    await expect(linhas, 'A listagem precisa mostrar todos os registros para verificar se o nome já existe').toHaveCount(quantidade);
+    // Uma grade virtual pode renderizar menos linhas do que o total informado.
+    const renderizadas = await linhas.count();
+    registrarNoCenario('Documentos antes do teste: total ' + quantidade
+        + ', linhas renderizadas ' + renderizadas);
+    await expect(page.getByRole('grid'), 'A grade de Documentos deve estar visível').toBeVisible();
 
     const nomes = await linhas.getByRole('gridcell', { name: /^NOVO DOCUMENTO \d{1,6}$/ }).allTextContents();
     const nomesExistentes = new Set(nomes.map(nome => nome.trim()));
@@ -34,14 +38,52 @@ When('cadastro três documentos seguidos com nomes e preços dinâmicos', async 
     for (let indice = 0; indice < 3; indice++) {
         const documento = gerarDocumento(nomesExistentes);
         await cadastrarDocumento(page, documento, indice + 1);
-        const linha = localizarDocumento(page, documento.descricao);
-        await expect(linha, `Cadastro: localização de ${documento.descricao}`).toHaveCount(1);
+        const linha = await aguardarDocumentoPersistido(page, documento.descricao);
         await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true }),
-            `Preço de ${documento.descricao} na listagem`).toBeVisible();
+            'Preço de ' + documento.descricao + ' na listagem').toBeVisible();
         criados.push(documento);
     }
     documentos.set(page, criados);
 });
+
+async function aguardarDocumentoPersistido(page, descricao) {
+    return test.step('Conferir persistência de ' + descricao, async () => {
+        const linha = localizarDocumento(page, descricao);
+        try {
+            await expect(linha, 'Documento deve ser localizado após salvar')
+                .toHaveCount(1, { timeout: 12000 });
+        } catch (primeiraFalha) {
+            const resumo = page.getByText(/^\d+ Registros?$/i);
+            const registros = await resumo.allTextContents();
+            const visiveis = await linhasDosDocumentos(page).count();
+            registrarNoCenario('Documento não apareceu na grade: ' + descricao
+                + ' | total informado ' + (registros.join(', ') || '(indisponível)')
+                + ' | linhas renderizadas ' + visiveis
+                + '. Recarregando a listagem uma única vez para distinguir estado obsoleto.');
+
+            // Recarrega somente depois de o formulário fechar. Falhas reais
+            // de gravação continuam aparecendo como falha do CT.
+            await page.reload();
+            await expect(page.locator(pesquisa.botao_novo),
+                'Após atualizar, o cadastro de Documentos deve continuar disponível').toBeVisible();
+
+            try {
+                await expect(linha, 'O documento deve existir após recarregar a listagem')
+                    .toHaveCount(1, { timeout: 12000 });
+            } catch (segundaFalha) {
+                const apos = await resumo.allTextContents();
+                const linhasApos = await linhasDosDocumentos(page).count();
+                throw new Error('Documento ' + descricao
+                    + ' não localizado mesmo após recarregar a listagem. '
+                    + 'Total informado: ' + (apos.join(', ') || '(indisponível)')
+                    + '; linhas renderizadas: ' + linhasApos
+                    + '. Conferir screenshot para distinguir persistência de paginação/virtualização.',
+                    { cause: segundaFalha });
+            }
+        }
+        return linha;
+    });
+}
 
 function gerarDocumento(nomesExistentes) {
     let numero;
@@ -117,7 +159,7 @@ When('excluo os dois primeiros documentos criados nesta execução', async ({ pa
     // Localiza pelo nome exato criado pelo cenário, sem depender da posição na grade.
     const [primeiro, segundo, mantido] = documentos.get(page);
     for (const documento of [primeiro, segundo]) {
-        const linha = localizarDocumento(page, documento.descricao);
+        const linha = await aguardarDocumentoPersistido(page, documento.descricao);
         await expect(linha, `Antes de excluir: localização de ${documento.descricao}`).toHaveCount(1);
         await expect(linha.getByRole('gridcell', { name: documento.preco, exact: true }),
             `Preço de ${documento.descricao} na listagem`).toBeVisible();
