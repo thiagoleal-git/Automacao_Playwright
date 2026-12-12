@@ -1,6 +1,6 @@
 # language: pt
 @monitor @positivo @leitura
-Funcionalidade: Cadastro - MonitorContratos - Consultar contratos na situação Pendente
+Funcionalidade: Monitor de Contratos - Consultar contratos na situação Pendente
 
   Cenário: MONITOR-CT05 - Consultar contratos na situação Pendente
     Dado que acesso o Monitor de Contratos no GCONF

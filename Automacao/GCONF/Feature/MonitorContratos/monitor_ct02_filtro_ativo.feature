@@ -1,6 +1,6 @@
 # language: pt
 @monitor @positivo @leitura
-Funcionalidade: Cadastro - MonitorContratos - Consultar contratos na situação Ativo
+Funcionalidade: Monitor de Contratos - Consultar contratos na situação Ativo
 
   Cenário: MONITOR-CT02 - Consultar contratos na situação Ativo
     Dado que acesso o Monitor de Contratos no GCONF
