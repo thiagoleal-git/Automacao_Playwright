@@ -8,7 +8,7 @@
     "test:gconf": "bddgen && playwright test --project=chromium",
     "test:gconf:regressao": "npm run test:gconf -- --workers=1 --retries=0 --max-failures=0",
     "test:api": "playwright test --config Automacao/testes-api/playwright.config.js",
-    "test:unit": "node --test Automacao/GCONF/TestesUnitarios/evidencias-gconf.test.js"
+    "test:unit": "node --test Automacao/GCONF/TestesUnitarios/evidencias-gconf.test.js Automacao/GCONF/TestesUnitarios/estrutura-menu-gconf.test.js"
   },
   "keywords": [],
   "author": "",
