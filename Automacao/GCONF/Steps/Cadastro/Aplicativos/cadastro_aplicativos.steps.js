@@ -110,7 +110,19 @@ async function localizarTipo(page) {
 
 async function selecionar(page, campo, nome) {
     const lista = await abrirOpcoes(page, campo);
-    await lista.getByRole('option', { name: nome, exact: true }).click({ timeout: 5000 });
+    // O sistema pode aparecer como "123 - Everest Test", conforme o catálogo.
+    // Não seleciona outra entidade só para fazer o teste passar.
+    const opcao = nome === 'Everest Test'
+        ? lista.getByRole('option', { name: /^\s*(?:\d+\s*-\s*)?Everest Test\s*$/i })
+        : lista.getByRole('option', { name: nome, exact: true });
+    try {
+        await expect(opcao, 'A opção solicitada deve existir uma única vez').toHaveCount(1, { timeout: 5000 });
+    } catch (erro) {
+        const disponiveis = (await lista.getByRole('option').allTextContents()).slice(0, 20);
+        throw new Error('Opção "' + nome + '" não localizada no catálogo. '
+            + 'Opções renderizadas: ' + disponiveis.join(' | '), { cause: erro });
+    }
+    await opcao.click({ timeout: 5000 });
 }
 
 async function conferirSistema(page) {
