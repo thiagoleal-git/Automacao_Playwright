@@ -1,6 +1,6 @@
 # Catálogo de cenários do GCONF
 
-O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastro** usa uma única sequência que atravessa Documentos, Sistemas e Aplicativos. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
+O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
 Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **Código anterior** permite localizar o mesmo cenário em evidências, cards e relatórios que usavam apenas `CTnn`.
 
@@ -44,25 +44,29 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [DASHBOARD-CT01](../Automacao/GCONF/Feature/Dashboard/dashboard_ct01_consultar_licenca.feature) | — | Pesquisa e detalhes da licença. |
 | [DASHBOARD-CT02](../Automacao/GCONF/Feature/Dashboard/dashboard_ct02_busca_inexistente.feature) | — | Pesquisa de licença inexistente. |
 | [DASHBOARD-CT03](../Automacao/GCONF/Feature/Dashboard/dashboard_ct03_limpar_pesquisa.feature) | — | Limpeza de pesquisa. |
-| [MONITOR-CT01](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct01_consultar_padrao.feature) | — | Consulta com filtros padrão. |
-| [MONITOR-CT02](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct02_filtro_ativo.feature) | — | Consulta de contratos ativos. |
-| [MONITOR-CT03](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct03_filtro_bloqueado.feature) | — | Consulta de contratos bloqueados. |
-| [MONITOR-CT04](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct04_filtro_cancelado.feature) | — | Consulta de contratos cancelados. |
-| [MONITOR-CT05](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct05_filtro_pendente.feature) | — | Consulta de contratos pendentes. |
-| [MONITOR-CT06](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct06_filtrar_empresa.feature) | — | Consulta por empresa. |
-| [MONITOR-CT07](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct07_filtro_numero.feature) | — | Consulta por número de licença. |
-| [MONITOR-CT08](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct08_limpar_filtros.feature) | — | Limpeza de filtros avançados. |
-| [MONITOR-CT09](../Automacao/GCONF/Feature/Cadastro/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
-| [LICENCA-CT01](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
-| [LICENCA-CT02](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
-| [LICENCA-CT03](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
-| [LICENCA-CT04](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct04_usuarios_obrigatorio.feature) | — | Usuários obrigatórios. |
-| [LICENCA-CT05](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct05_contrato_obrigatorio.feature) | — | Contrato obrigatório. |
-| [LICENCA-CT06](../Automacao/GCONF/Feature/Cadastro/Licencas/licenca_ct06_usuarios_negativos.feature) | — | Quantidade negativa de usuários. |
+| [MONITOR-CT01](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct01_consultar_padrao.feature) | — | Consulta com filtros padrão. |
+| [MONITOR-CT02](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct02_filtro_ativo.feature) | — | Consulta de contratos ativos. |
+| [MONITOR-CT03](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct03_filtro_bloqueado.feature) | — | Consulta de contratos bloqueados. |
+| [MONITOR-CT04](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct04_filtro_cancelado.feature) | — | Consulta de contratos cancelados. |
+| [MONITOR-CT05](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct05_filtro_pendente.feature) | — | Consulta de contratos pendentes. |
+| [MONITOR-CT06](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct06_filtrar_empresa.feature) | — | Consulta por empresa. |
+| [MONITOR-CT07](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct07_filtro_numero.feature) | — | Consulta por número de licença. |
+| [MONITOR-CT08](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct08_limpar_filtros.feature) | — | Limpeza de filtros avançados. |
+| [MONITOR-CT09](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
+| [LICENCA-CT01](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
+| [LICENCA-CT02](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
+| [LICENCA-CT03](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
+| [LICENCA-CT04](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct04_usuarios_obrigatorio.feature) | — | Usuários obrigatórios. |
+| [LICENCA-CT05](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct05_contrato_obrigatorio.feature) | — | Contrato obrigatório. |
+| [LICENCA-CT06](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct06_usuarios_negativos.feature) | — | Quantidade negativa de usuários. |
 
 ## Cobertura atual
 
 O catálogo contém **53 cenários GCONF**: 47 anteriores mais 6 negativos de Login. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+
+## Hierarquia da interface e organização dos testes
+
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 9 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 6 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 
