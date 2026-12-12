@@ -11,7 +11,9 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | Caminho | Responsabilidade |
 | --- | --- |
 | [Automacao/GCONF/Feature/Login/](Automacao/GCONF/Feature/Login) | Um arquivo Gherkin por caso de login |
-| [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Um arquivo Gherkin por caso de cadastro, por funcionalidade |
+| [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Fluxos do menu Cadastros: Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços |
+| [Automacao/GCONF/Feature/MonitorContratos/](Automacao/GCONF/Feature/MonitorContratos) | Monitor de Contratos: menu principal, independente de Cadastros |
+| [Automacao/GCONF/Feature/MonitorContratos/Licencas/](Automacao/GCONF/Feature/MonitorContratos/Licencas) | Licenças: funcionalidade do fluxo Monitor de Contratos |
 | [Automacao/GCONF/Steps/](Automacao/GCONF/Steps) | Implementações JavaScript compartilhadas pelos passos de cada funcionalidade |
 | [Automacao/GCONF/Recursos/](Automacao/GCONF/Recursos) | Login, localizadores e rotinas reutilizadas no GCONF |
 | [Automacao/Everloja/](Automacao/Everloja) | Estrutura inicial do produto |
@@ -108,3 +110,7 @@ npm run test:unit
 ```
 
 O comando cobre geração de Markdown e print com identificação de fluxo e CT, além do caso em que o browser fecha antes da captura. Ele não substitui a execução do GCONF.
+
+### Verificar o mapa de menus
+
+O print da navegação do GCONF confirma que **Monitor de Contratos** fica diretamente no menu principal, fora do submenu **Cadastros**. Seus passos usam `entrarNoMenu()`. Para Licenças, a navegação começa no mesmo Monitor, com arquivos dentro de `MonitorContratos/Licencas`. O comando `npm run test:unit` também verifica essa hierarquia e evita regressão estrutural.
