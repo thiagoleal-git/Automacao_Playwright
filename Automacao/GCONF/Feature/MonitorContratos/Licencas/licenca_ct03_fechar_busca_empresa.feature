@@ -1,9 +1,9 @@
 # language: pt
 @licencas @positivo @escrita
-Funcionalidade: Cadastro - Licencas - Fechar busca de empresas sem inclusão
+Funcionalidade: Monitor de Contratos - Licenças - Fechar busca de empresas sem inclusão
 
   Cenário: LICENCA-CT03 - Fechar busca de empresas sem inclusão
-    Dado que acesso o cadastro de licenças pelo Monitor de Contratos
+    Dado que acesso a gestão de licenças pelo Monitor de Contratos
     Quando inicio uma nova licença de homologação
     E abro a pesquisa de empresa para incluir na licença
     E fecho a pesquisa de empresas sem selecionar registros
