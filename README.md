@@ -126,3 +126,28 @@ npm run test:gconf:regressao -- --headed
 ```
 
 Sugestões: `400` = discretamente lento, `800` = confortável para acompanhar, `1500` = bastante lento. `0` volta à velocidade normal. Quando `GCONF_SLOW_MO` é maior que zero, o timeout por CT passa de 40 para 180 segundos para acomodar a execução visual. A variável afeta só o CMD aberto; encerre a sessão ou use `set "GCONF_SLOW_MO=0"` para retornar ao padrão. Para um fluxo isolado adicione `--grep "MONITOR-CT"` no final do comando.
+
+## Primeira expansão P0 — 60 CTs GCONF
+
+A branch `qa/implementa-regressao-p0-gconf` acrescenta 7 casos executáveis aos 53 existentes: LOGIN-CT09, LOGIN-CT11, LOGIN-CT17, CADASTRO-CT131, CADASTRO-CT132, CADASTRO-CT133 e DASHBOARD-CT04.
+
+- [Escopo e modo de execução da entrega P0](docs/entrega-regressao-p0-gconf.md)
+- [Matriz completa de ampliação](docs/plano-ampliacao-regressiva-gconf.md)
+- [Alinhamento da reunião e diretrizes de Thiago Frighetto](docs/alinhamento-reuniao-automacao-web.md)
+
+Para retestes rápidos sem alterar dados de cadastro:
+
+    npm run test:unit
+    npm run test:gconf -- --list
+    npm run test:gconf:regressao -- --grep "LOGIN-CT09|LOGIN-CT11|LOGIN-CT17|DASHBOARD-CT" --headed
+
+Cadastros dos CT131–133 exigem `GCONF_PERMITIR_GRAVACAO_NOVOS=SIM` em homologação. A pesquisa exata do Dashboard requer `GCONF_DASHBOARD_LICENCA_EXATA`. O teste do Monitor com número inexistente requer `GCONF_MONITOR_NUMERO_INEXISTENTE` validado, pois um número apenas improvável não é evidência.
+
+Para coletar trace ou vídeo **apenas dos casos que falharem**, habilite opcionalmente no mesmo CMD:
+
+    set "GCONF_CAPTURAR_TRACE=SIM"
+    set "GCONF_GRAVAR_VIDEO=SIM"
+
+Esses recursos geram arquivos maiores. Por padrão ambos ficam desligados; screenshots e diagnósticos Markdown por CT continuam habilitados em falhas.
+
+**Qualidade:** a listagem e a revisão estática não confirmam aprovação funcional. Consulte a execução Playwright e a evidência por CT antes de integrar na main.
