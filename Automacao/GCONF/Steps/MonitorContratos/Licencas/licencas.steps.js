@@ -1,6 +1,6 @@
 const {Given,When,Then}=require('playwright-bdd').createBdd();
 const {expect,test}=require('@playwright/test');
-const {entrarNoCadastro,permiteLicenca,habilitarExploratorios,
+const {entrarNoMenu,permiteLicenca,habilitarExploratorios,
   valorAmbiente,inteiroAleatorio,preencherVariado,conferirRejeicao,registrarDados}=require('../../../Recursos/fluxos-cadastro');
 const estado=new WeakMap();
 const c=(p,id)=>p.locator('#'+id);
@@ -9,9 +9,9 @@ async function escolher(page,id,nome){
  const op=page.getByRole('option',{name:nome,exact:true}).or(page.getByLabel(nome,{exact:true}));
  await expect(op.first()).toBeVisible();await op.first().click();
 }
-Given('que acesso o cadastro de licenças pelo Monitor de Contratos',async ({page})=>{
+Given('que acesso a gestão de licenças pelo Monitor de Contratos',async ({page})=>{
  permiteLicenca();
- await entrarNoCadastro(page,'Monitor de Contratos');
+ await entrarNoMenu(page,'Monitor de Contratos');
  await expect(page.getByRole('button',{name:'Nova licença'})).toBeVisible();
 });
 When('inicio uma nova licença de homologação',async ({page})=>{
