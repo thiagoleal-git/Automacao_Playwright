@@ -32,15 +32,15 @@ test('Sistemas, Aplicativos, Tipos de Serviço e Serviços são submenus de Cada
     }
 });
 
-test('Monitor de Contratos e a ação Nova licença ficam fora de Cadastro e possuem os 31 cenários', () => {
+test('Monitor de Contratos e a ação Nova licença ficam fora de Cadastro e possuem os 32 cenários', () => {
     const monitor = join(features, 'MonitorContratos');
     const novaLicenca = join(monitor, 'NovaLicenca');
     assert.ok(existsSync(monitor), 'Pasta do Monitor não encontrada');
     assert.ok(existsSync(novaLicenca), 'Pasta da ação Nova licença não encontrada');
     assert.equal(existsSync(join(monitor, 'Licencas')), false, 'A antiga pasta não deve continuar duplicada');
-    assert.equal(listarFeatures(monitor).length, 31);
+    assert.equal(listarFeatures(monitor).length, 32);
     assert.equal(listarFeatures(novaLicenca).length, 20);
-    assert.equal(listarFeatures(monitor).length - listarFeatures(novaLicenca).length, 11);
+    assert.equal(listarFeatures(monitor).length - listarFeatures(novaLicenca).length, 12);
     assert.equal(existsSync(join(features, 'Cadastro', 'MonitorContratos')), false);
     assert.equal(existsSync(join(features, 'Cadastro', 'NovaLicenca')), false);
 });
@@ -58,9 +58,9 @@ test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
     assert.equal(existsSync(join(steps, 'Cadastro', 'NovaLicenca')), false);
 });
 
-test('GCONF mantém 76 CTs únicos com Gherkin e catálogo sincronizado', () => {
+test('GCONF mantém 77 CTs únicos com Gherkin e catálogo sincronizado', () => {
     const arquivos = listarFeatures(features);
-    assert.equal(arquivos.length, 76);
+    assert.equal(arquivos.length, 77);
     const codigos = new Set();
 
     for (const caminho of arquivos) {

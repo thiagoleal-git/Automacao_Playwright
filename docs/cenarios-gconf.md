@@ -84,10 +84,11 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT29](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct29_nova_licenca_auditoria_venda.feature) | — | Nova licença — Auditoria de campos condicionais para Venda / Data center ACOM e próprio, Prime marcado/desmarcado, sem salvar. |
 | [MONITOR-CT30](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct30_nova_licenca_auditoria_servicos.feature) | — | Nova licença — Auditoria de campos condicionais para Serviços / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
 | [MONITOR-CT31](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct31_nova_licenca_auditar_abas_prime.feature) | — | Nova licença — Inventaria Cadastro, Plugins, Everest 4.0, FollowUp, colunas Regime/% Rateio e Incluir Empresa em Prime N/S, sem salvar. |
+| [MONITOR-CT32](../Automacao/GCONF/Feature/MonitorContratos/CicloDeContrato/monitor_ct32_ciclo_completo_positivo.feature) | — | Ciclo positivo integrado — criar, consultar, editar, reajustar, publicar e comissionar a mesma licença; requer dados e autorização de homologação. |
 
 ## Categorias de execução
 
-- **Positivos:** 36 CTs `@positivo` — 21 cadastros (`@cadastro-positivo`) e 15 consultas ou navegação (`@consulta-positiva`).
+- **Positivos:** 37 CTs `@positivo` — 22 cadastros (`@cadastro-positivo`) e 15 consultas ou navegação (`@consulta-positiva`).
 - **Negativos:** 40 CTs `@negativo` — validações inválidas, bloqueios e auditorias exploratórias.
 - **Relatórios separados:** `test-results/Positivos/` e `test-results/Negativos/`.
 - **Comandos:** `npm run test:gconf:positivos` e `npm run test:gconf:negativos`.
@@ -96,11 +97,11 @@ Para critérios de aceite e limites de cobertura, consulte [Categorias GCONF](ca
 
 ## Cobertura atual
 
-O catálogo contém **76 cenários GCONF**, sendo 31 do Monitor de Contratos (incluindo Nova licença). Os quinze cenários prioritários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **77 cenários GCONF**, sendo 32 do Monitor de Contratos (incluindo Nova licença). Os quinze cenários prioritários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 CTs da grade estão em `Feature/MonitorContratos/` e os 20 CTs de Nova licença estão em `Feature/MonitorContratos/NovaLicenca/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/NovaLicenca/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 CTs da grade, 20 CTs de Nova licença e o ciclo integrado CT32 estão em `Feature/MonitorContratos/` e subpastas correspondentes. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/NovaLicenca/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 

@@ -2,7 +2,7 @@
 
 Caminhos válidos, incluindo cadastros com dados novos e consultas sem gravação. **Categoria não equivale a aprovação:** cada CT precisa de evidência.
 
-**Total: 36 cenários.** Execute `npm run test:gconf:positivos`.
+**Total: 37 cenários.** Execute `npm run test:gconf:positivos`.
 
 | Funcionalidade | CT | Arquivo Gherkin |
 |---|---|---|
@@ -42,3 +42,4 @@ Caminhos válidos, incluindo cadastros com dados novos e consultas sem gravaçã
 | Monitor / Consultas | MONITOR-CT07 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct07_filtro_numero.feature) |
 | Monitor / Consultas | MONITOR-CT08 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct08_limpar_filtros.feature) |
 | Monitor / Nova licença | MONITOR-CT14 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct14_nova_licenca_fechar_busca_empresa.feature) |
+| Monitor / Ciclo de Contrato | MONITOR-CT32 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/CicloDeContrato/monitor_ct32_ciclo_completo_positivo.feature) |

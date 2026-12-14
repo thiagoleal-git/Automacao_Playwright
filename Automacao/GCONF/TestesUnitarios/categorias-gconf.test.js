@@ -1,6 +1,6 @@
 // [DESCOBERTA] Lê todas as features do GCONF, sem executar navegação ou gravação.
 // [VALIDAÇÃO] Impede CT simultaneamente positivo/negativo, sem categoria ou sem subtipo.
-// [EVIDÊNCIAS ESPERADAS] 76 CTs, IDs únicos, 36 positivos e 40 negativos.
+// [EVIDÊNCIAS ESPERADAS] 77 CTs, IDs únicos, 37 positivos e 40 negativos.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -19,7 +19,7 @@ function listar(dir) {
 
 test('GCONF possui somente as duas categorias principais, sem sobreposição', () => {
     const arquivos = listar(raiz);
-    assert.equal(arquivos.length, 76);
+    assert.equal(arquivos.length, 77);
     const ids = new Set();
     const counts = { positivo: 0, negativo: 0, cadastro: 0, consulta: 0 };
     for (const file of arquivos) {
@@ -43,7 +43,7 @@ test('GCONF possui somente as duas categorias principais, sem sobreposição', (
                 'Negativo sem qualificação: ' + id);
         }
     }
-    assert.deepEqual(counts, { positivo: 36, negativo: 40, cadastro: 21, consulta: 15 });
+    assert.deepEqual(counts, { positivo: 37, negativo: 40, cadastro: 22, consulta: 15 });
 });
 
 test('duas suítes isolam relatórios e permitem focar somente em cadastro', () => {
@@ -100,4 +100,13 @@ test('CT31 é exploratório e mapeia abas sem salvar contrato', () => {
     assert.doesNotMatch(steps, /\.fill\(/);
     assert.match(steps, /colunasGrade/);
     assert.match(steps, /modalPesquisa/);
+});
+
+test('CT32 permanece classificado como positivo e usa permissão antes de gravar', () => {
+    const arq = readFileSync(path.join(raiz, 'MonitorContratos', 'CicloDeContrato',
+        'monitor_ct32_ciclo_completo_positivo.feature'), 'utf8');
+    assert.match(arq, /@positivo\b/);
+    assert.match(arq, /@cadastro-positivo\b/);
+    assert.match(arq, /@escrita\b/);
+    assert.match(arq, /MONITOR-CT32/);
 });

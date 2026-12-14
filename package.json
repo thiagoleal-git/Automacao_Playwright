@@ -8,7 +8,7 @@
     "test:gconf": "bddgen && playwright test --project=chromium",
     "test:gconf:regressao": "npm run test:gconf -- --workers=1 --retries=0 --max-failures=0",
     "test:api": "playwright test --config Automacao/testes-api/playwright.config.js",
-    "test:unit": "node --test Automacao/GCONF/TestesUnitarios/evidencias-gconf.test.js Automacao/GCONF/TestesUnitarios/estrutura-menu-gconf.test.js Automacao/GCONF/TestesUnitarios/oraculos-grade.test.js Automacao/GCONF/TestesUnitarios/telemetria-salvamento.test.js Automacao/GCONF/TestesUnitarios/monitor-prioridade.test.js Automacao/GCONF/TestesUnitarios/preenchimento-integral-nova-licenca.test.js Automacao/GCONF/TestesUnitarios/auditoria-condicional-nova-licenca.test.js Automacao/GCONF/TestesUnitarios/categorias-gconf.test.js",
+    "test:unit": "node --test Automacao/GCONF/TestesUnitarios/evidencias-gconf.test.js Automacao/GCONF/TestesUnitarios/estrutura-menu-gconf.test.js Automacao/GCONF/TestesUnitarios/oraculos-grade.test.js Automacao/GCONF/TestesUnitarios/telemetria-salvamento.test.js Automacao/GCONF/TestesUnitarios/monitor-prioridade.test.js Automacao/GCONF/TestesUnitarios/preenchimento-integral-nova-licenca.test.js Automacao/GCONF/TestesUnitarios/auditoria-condicional-nova-licenca.test.js Automacao/GCONF/TestesUnitarios/categorias-gconf.test.js Automacao/GCONF/TestesUnitarios/ciclo-completo-contrato.test.js",
     "test:gconf:background": "npm run test:gconf:regressao --",
     "test:gconf:consultas": "node scripts/reteste-consultas-gconf.js",
     "test:gconf:monitor:visual": "node scripts/monitor-visual-prioritario.js",
@@ -17,7 +17,9 @@
     "test:gconf:negativos": "node scripts/executar-categoria-gconf.js negativos",
     "test:gconf:positivos:cadastro": "node scripts/executar-categoria-gconf.js positivos-cadastro",
     "test:gconf:positivos:consulta": "node scripts/executar-categoria-gconf.js positivos-consulta",
-    "test:gconf:monitor:mapa-abas": "npm run test:gconf:regressao -- --grep \"MONITOR-CT31\" --headed"
+    "test:gconf:monitor:mapa-abas": "npm run test:gconf:regressao -- --grep \"MONITOR-CT31\" --headed",
+    "test:gconf:monitor:ciclo:preflight": "node scripts/preflight-ciclo-contrato.js",
+    "test:gconf:monitor:ciclo": "npm run test:gconf:regressao -- --grep \"MONITOR-CT32\" --headed"
   },
   "keywords": [],
   "author": "",

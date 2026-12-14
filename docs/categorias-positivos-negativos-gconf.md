@@ -1,10 +1,10 @@
 # Categorias de teste GCONF — Positivos e Negativos
 
-[Ver os 36 casos positivos](casos-positivos-gconf.md) · [Ver os 40 casos negativos](casos-negativos-gconf.md)
+[Ver os 37 casos positivos](casos-positivos-gconf.md) · [Ver os 40 casos negativos](casos-negativos-gconf.md)
 
-## Positivos (36 cenários)
+## Positivos (37 cenários)
 
-Caminhos válidos que precisam terminar com evidência funcional. São **21 cadastros**
+Caminhos válidos que precisam terminar com evidência funcional. São **22 cadastros**
 (`@cadastro-positivo`) e **15 consultas/autenticações/navegações** (`@consulta-positiva`).
 Os testes de consulta **não criam registros**, pois não representam um cadastro.
 
@@ -67,3 +67,7 @@ com base apenas no nome de uma coluna SQL.
 ## Mapeamento da Nova licença para preenchimento integral
 
 O `MONITOR-CT31` registra campos de todas as abas **Cadastro / Plugins / Everest 4.0 / FollowUp**, estados em Prime N e S, e cabeçalhos de grade como Regime e % Rateio. Também abre a pesquisa **Incluir Empresa** sem confirmar vínculo ou salvar. Execute `npm run test:gconf:monitor:mapa-abas` e analise `test-results/auditoria-abas-MONITOR-CT31.json` antes de criar cenários positivos de licença.
+
+## MONITOR-CT32 — ciclo completo positivo
+
+O CT32 foi retomado da implementação do Codex e integrado à estrutura atual. Requer massa de homologação, autorização de escrita e identificação dinâmica de contrato nas três telas. Não há execução funcional concluída; veja [Retomada do CT32](retomada-ciclo-contrato-gconf.md). Os CTs exploratórios CT27–CT31 permanecem negativos.
