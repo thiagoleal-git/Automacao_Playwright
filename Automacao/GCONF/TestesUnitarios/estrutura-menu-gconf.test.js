@@ -78,3 +78,24 @@ test('GCONF mantém 68 CTs únicos com Gherkin e catálogo sincronizado', () => 
     assert.equal(documentados.length, arquivos.length, 'Catálogo deve conter todos os CTs');
     assert.deepEqual(new Set(documentados), codigos, 'Catálogo precisa listar os mesmos IDs das features');
 });
+
+
+test('Nova licença mantém nomenclatura do Monitor e códigos MONITOR-CT12 a MONITOR-CT23', () => {
+    const pasta = join(features, 'MonitorContratos', 'NovaLicenca');
+    const registros = listarFeatures(pasta).map(caminho => ({
+        caminho, conteudo: readFileSync(caminho, 'utf8'),
+    }));
+    assert.equal(registros.length, 12);
+    const ids = registros.map(({ caminho, conteudo }) => {
+        assert.match(conteudo, /@nova-licenca/);
+        assert.match(conteudo, /^Funcionalidade: Monitor de Contratos - Nova licença - /m);
+        assert.match(conteudo, /^\s*Cenário:\s+MONITOR-CT\d+\s+-\s+Nova licença\s+-/m);
+        assert.doesNotMatch(conteudo, /LICENCA-CT|@licencas/);
+        const id = conteudo.match(/^\s*Cenário:\s+(MONITOR-CT\d+)/m)?.[1];
+        assert.ok(id, 'A feature deve identificar a tela real: ' + caminho);
+        return id;
+    }).sort((a, b) => Number(a.split('CT')[1]) - Number(b.split('CT')[1]));
+    const esperado = Array.from({ length: 12 },
+        (_, indice) => 'MONITOR-CT' + String(indice + 12).padStart(2, '0'));
+    assert.deepEqual(ids, esperado);
+});
