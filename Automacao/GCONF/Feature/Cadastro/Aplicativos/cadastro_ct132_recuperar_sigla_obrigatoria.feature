@@ -1,5 +1,6 @@
 # language: pt
-@aplicativos @p0 @negativo @recuperacao @escrita
+@negativo @validacao-negativa
+@aplicativos @p0 @recuperacao @escrita
 Funcionalidade: Recuperação de validações do cadastro de Aplicativos
 
   Cenário: CADASTRO-CT132 - Corrigir sigla obrigatória sem perder os demais campos

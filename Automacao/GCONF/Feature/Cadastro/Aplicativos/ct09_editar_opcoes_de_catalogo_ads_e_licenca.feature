@@ -1,4 +1,5 @@
 # language: pt
+@positivo @cadastro-positivo
 @aplicativos
 Funcionalidade: Cadastro de aplicativos no GCONF
 

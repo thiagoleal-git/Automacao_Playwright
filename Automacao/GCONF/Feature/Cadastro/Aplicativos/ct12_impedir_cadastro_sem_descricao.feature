@@ -1,4 +1,5 @@
 # language: pt
+@negativo @validacao-negativa
 @aplicativos
 Funcionalidade: Cadastro de aplicativos no GCONF
 

@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @aplicativos @p1 @cancelamento @escrita
 Funcionalidade: Descartar alterações em Aplicativos
 
