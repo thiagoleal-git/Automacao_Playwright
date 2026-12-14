@@ -1,0 +1,46 @@
+{
+  "origemHomologacao": "<origem HTTP do GCONF de homologação>",
+  "empresa": "ACOM SISTEMAS SAO PAULO LTDA.",
+  "clientePrincipal": "ESQUINA CENTENARIA DO CHOPP",
+  "cnpj": "<CNPJ cadastrado na massa sintética>",
+  "licenca": {
+    "tipo": "Demonstração",
+    "classificacao": "B",
+    "regime": "Lucro Presumido",
+    "campoRegime": "<cabeçalho exato da coluna de regime>",
+    "campoData": "<rótulo acessível da data do contrato>",
+    "data": "<data válida em AAAA-MM-DD>",
+    "campoMes": "<rótulo acessível do seletor de mês>",
+    "mes": "Dezembro",
+    "diaFaturamento": 31
+  },
+  "reajuste": {
+    "situacao": "Pendente",
+    "percentualAcrescimo": 155,
+    "campoDataInicio": "<rótulo acessível da data inicial>",
+    "campoDataFim": "<rótulo acessível da data final>",
+    "dataInicio": "<data válida em AAAA-MM-DD>",
+    "dataFim": "<data válida em AAAA-MM-DD>",
+    "colunaValor": "<cabeçalho exato da coluna monetária>"
+  },
+  "comissao": {
+    "tipo": "PARCEIRO",
+    "participante": "VMARKET",
+    "percentual": 10,
+    "parcelas": 2,
+    "ui": {
+      "cliente": "<nome acessível do seletor de cliente>",
+      "contrato": "<nome acessível do seletor de contrato>",
+      "tipo": "<nome acessível do seletor de tipo>",
+      "participante": "<nome acessível do seletor de participante>",
+      "grade": "<seletor estável da grade de comissões>",
+      "parcelas": "<cabeçalho exato da coluna de parcelas>",
+      "percentual": "<cabeçalho exato da coluna percentual>",
+      "beneficiario": "<cabeçalho exato da coluna do indicador ou beneficiário>",
+      "rotuloContrato": "<texto exato da opção com {numero} e {serie}>",
+      "contratoCarregado": "<seletor estável da confirmação fora dos filtros>",
+      "identidadeCarregada": "<texto exato da confirmação com {numero} e {serie}>"
+    },
+    "cliente": "ACOM SISTEMAS CORPORATIVOS"
+  }
+}
