@@ -13,7 +13,8 @@ function preencherMoldeContrato(molde, dados) {
 }
 
 function configurarComissao(massa, dados) {
-    const { clientePrincipal, comissao } = massa;
+    const { comissao } = massa;
+    const clienteComissao = comissao?.clienteComissao;
     const { ui, tipo, participante, percentual, parcelas } = comissao ?? {};
     if (!ui || camposUi.some(campo => typeof ui[campo] !== 'string' || !ui[campo].trim())) {
         throw new Error(`Confirme os localizadores da Comissão na massa: ${camposUi.join(', ')}.`);
@@ -21,8 +22,8 @@ function configurarComissao(massa, dados) {
     if (!String(dados.id ?? '').trim() || !/^\d+$/.test(dados.numero) || !/^\d+$/.test(dados.serie)) {
         throw new Error('A Comissão exige a identidade da licença criada neste cenário e o número e a série do contrato.');
     }
-    if (![clientePrincipal, tipo, participante].every(valor => typeof valor === 'string' && valor.trim())) {
-        throw new Error('Informe o cliente principal, o tipo e o beneficiário sintéticos da Comissão.');
+    if (![clienteComissao, tipo, participante].every(valor => typeof valor === 'string' && valor.trim())) {
+        throw new Error('Informe o cliente da Comissão, o tipo e o beneficiário autorizados para homologação.');
     }
     if (ui.percentual === ui.parcelas || ui.percentual === ui.beneficiario || ui.parcelas === ui.beneficiario
         || /R\$|valor fixo/i.test(`${ui.percentual} ${ui.parcelas}`)) {
@@ -34,7 +35,7 @@ function configurarComissao(massa, dados) {
     }
 
     return {
-        clientePrincipal, tipo, participante, percentual, parcelas, ui,
+        clienteComissao, tipo, participante, percentual, parcelas, ui,
         rotuloContrato: preencherMoldeContrato(ui.rotuloContrato, dados),
         identidadeCarregada: preencherMoldeContrato(ui.identidadeCarregada, dados),
     };
@@ -73,7 +74,7 @@ function identidadeVisivel(page, comissao) {
 }
 
 async function conferirContrato(page, comissao) {
-    await conferirSeletor(seletor(page, comissao.ui.cliente), comissao.clientePrincipal);
+    await conferirSeletor(seletor(page, comissao.ui.cliente), comissao.clienteComissao);
     await conferirSeletor(seletor(page, comissao.ui.contrato), comissao.rotuloContrato);
     const identidade = identidadeVisivel(page, comissao);
     await expect(identidade, 'A Comissão deve mostrar a identidade do contrato carregado').toHaveCount(1);
@@ -83,7 +84,7 @@ async function conferirContrato(page, comissao) {
 async function carregarContrato(page, comissao) {
     const { ui } = comissao;
     await page.getByRole('button', { name: 'Comissão de Contrato', exact: true }).click();
-    await selecionarOpcao(page, seletor(page, ui.cliente), comissao.clientePrincipal);
+    await selecionarOpcao(page, seletor(page, ui.cliente), comissao.clienteComissao);
     await selecionarOpcao(page, seletor(page, ui.contrato), comissao.rotuloContrato);
     // A confirmação precisa vir da região carregada, fora dos filtros de seleção.
     await expect(identidadeVisivel(page, comissao), 'O contrato deve aparecer na região confirmada somente após carregar').toBeHidden();

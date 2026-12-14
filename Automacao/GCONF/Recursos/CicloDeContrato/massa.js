@@ -9,7 +9,7 @@ const camposTexto = [
     'licenca.tipo', 'licenca.classificacao', 'licenca.regime', 'licenca.campoRegime',
     'licenca.campoData', 'licenca.campoMes', 'licenca.mes',
     'reajuste.situacao', 'reajuste.campoDataInicio', 'reajuste.campoDataFim', 'reajuste.colunaValor',
-    'comissao.tipo', 'comissao.participante', 'comissao.ui.cliente', 'comissao.ui.contrato',
+    'comissao.clienteComissao', 'comissao.tipo', 'comissao.participante', 'comissao.ui.cliente', 'comissao.ui.contrato',
     'comissao.ui.tipo', 'comissao.ui.participante', 'comissao.ui.parcelas',
     'comissao.ui.grade', 'comissao.ui.percentual', 'comissao.ui.beneficiario',
     'comissao.ui.rotuloContrato', 'comissao.ui.contratoCarregado', 'comissao.ui.identidadeCarregada',

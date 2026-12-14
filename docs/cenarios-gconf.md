@@ -45,8 +45,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 | [CADASTRO-CT25](../Automacao/GCONF/Feature/Cadastro/Servicos/ct25_buscar_servico_e_conferir_filtro.feature) | Busca o nome gerado, verifica a ausência sob filtro incompatível e busca novamente para confirmar o retorno. |
 | [CADASTRO-CT26](../Automacao/GCONF/Feature/Cadastro/Servicos/ct26_abandonar_rascunho_de_servico.feature) | Preenche um rascunho, alterna Reiniciar e Usar SSL, recarrega sem salvar e confirma a ausência do nome na grade. |
 | [CADASTRO-CT27](../Automacao/GCONF/Feature/Cadastro/Servicos/ct27_preencher_rascunho_de_banco_de_dados.feature) | Abre um rascunho de banco, confere os dados fictícios do formulário e mantém o banco desabilitado e sem cliente. |
-| [CADASTRO-CT28](../Automacao/GCONF/Feature/Cadastro/Servicos/ct28_configurar_agenda_no_rascunho.feature) | Preenche dias úteis e horários e confere os valores no rascunho da agenda. |
-| [CADASTRO-CT29](../Automacao/GCONF/Feature/Cadastro/Servicos/ct29_alternar_controle_por_dia_e_horario.feature) | Confere horários no rascunho, a impossibilidade de editá-los com o controle desligado e sua edição ao reativá-lo. |
+| [CADASTRO-CT28](../Automacao/GCONF/Feature/Cadastro/Servicos/ct28_alternar_controle_por_dia_e_horario.feature) | Confere horários em fim de semana e dias úteis, bloqueio de edição com a agenda desativada e reativação. Consolida a verificação anterior de dias úteis. |
 
 ## Dashboard
 
@@ -115,3 +114,9 @@ Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos
 Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte a 53 cenários e ainda precisa da primeira execução em homologação.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+
+## Auditoria de redundância (14/12/2026)
+
+Foram revisadas as 53 especificações Gherkin do GCONF. O antigo `CADASTRO-CT28` (`ct28_configurar_agenda_no_rascunho.feature`) repetia a verificação de dias úteis e horários já realizada no último passo do antigo `CADASTRO-CT29`. A cobertura foi consolidada no cenário mais abrangente, renumerado como `CADASTRO-CT28`.
+
+Após a consolidação, são **52 cenários**: 28 de Cadastro, 19 de Monitor de Contratos, 3 de Dashboard e 2 de Login. O prefixo identifica a sequência própria de cada fluxo. Casos com a mesma preparação foram mantidos quando verificam resultados distintos. Os testes de rascunho não comprovam persistência. A auditoria estática não equivale à execução integral em homologação.

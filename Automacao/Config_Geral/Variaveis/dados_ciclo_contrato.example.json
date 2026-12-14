@@ -24,6 +24,7 @@
     "colunaValor": "<cabeçalho exato da coluna monetária>"
   },
   "comissao": {
+    "clienteComissao": "<cliente exibido na tela de Comissão para o contrato criado>",
     "tipo": "PARCEIRO",
     "participante": "<beneficiário sintético exibido na tela>",
     "percentual": 10,

@@ -4,7 +4,7 @@ O `MONITOR-CONTRATOS-CT19` acompanha uma licença de homologação desde a cria�
 
 ## Massa de homologação
 
-Use uma empresa, um cliente principal, um CNPJ e um beneficiário sintéticos cadastrados no GCONF de homologação. Use a configuração de acesso do [README](../README.md#configurar-o-gconf) e copie [dados_ciclo_contrato.example.json](../Automacao/Config_Geral/Variaveis/dados_ciclo_contrato.example.json) para `dados_ciclo_contrato.local.json` na mesma pasta. O Git ignora o arquivo local. Ajuste os campos ao ambiente antes de habilitar o caso.
+Use uma empresa, um cliente principal, um cliente da Comissão (que pode ser diferente), um CNPJ e um beneficiário autorizados no GCONF de homologação. Use a configuração de acesso do [README](../README.md#configurar-o-gconf) e copie [dados_ciclo_contrato.example.json](../Automacao/Config_Geral/Variaveis/dados_ciclo_contrato.example.json) para `dados_ciclo_contrato.local.json` na mesma pasta. O Git ignora o arquivo local. Ajuste os campos ao ambiente antes de habilitar o caso.
 
 | Campo | O que preencher |
 | --- | --- |
@@ -12,7 +12,7 @@ Use uma empresa, um cliente principal, um CNPJ e um beneficiário sintéticos ca
 | `empresa`, `clientePrincipal`, `cnpj` | Opções exatas exibidas pelos seletores e CNPJ da linha de teste. |
 | `licenca` | Tipo elegível ao ciclo, classificação, regime e cabeçalho da coluna de regime. Informe os rótulos precisos dos controles de data e mês, a data no formato `AAAA-MM-DD`, o mês e o dia de faturamento. |
 | `reajuste` | Situação elegível, acréscimo percentual inteiro, rótulos precisos dos dois campos de data, datas em `AAAA-MM-DD` e cabeçalho da coluna que reflete o valor reajustado. Confirme com o responsável qual valor serve de base. |
-| `comissao` | Tipo e beneficiário da massa sintética, percentual inteiro e quantidade de parcelas. |
+| `comissao` | Configure `clienteComissao` conforme o seletor de cliente da Comissão, separadamente do `clientePrincipal` da licença; informe tipo, beneficiário, percentual inteiro e parcelas. O contrato deve ter número e série criados no cenário. |
 | `comissao.ui` | Nomes acessíveis dos seletores, cabeçalhos da grade e seletores estáveis das regiões. Preencha `rotuloContrato` com o texto da opção e `identidadeCarregada` com o texto de confirmação após **Carregar Contrato**, ambos com os marcadores `{numero}` e `{serie}`. |
 
 Os campos entre `<>` no exemplo precisam ser substituídos. A gravação registra algumas interações de data, regime, reajuste e comissão por posição. Use os rótulos e cabeçalhos da versão disponível em homologação para vincular os controles aos campos corretos. O tipo da licença e a massa escolhida precisam produzir uma base positiva na coluna de reajuste. O cenário interrompe a etapa antes de aplicar se o acréscimo não alterar o valor.

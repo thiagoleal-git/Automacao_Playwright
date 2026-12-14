@@ -2,7 +2,7 @@
 @servicos
 Funcionalidade: Rascunho da agenda de um serviço
 
-  Cenário: CADASTRO-CT29 - Desativar e reativar os campos da agenda no rascunho
+  Cenário: CADASTRO-CT28 - Desativar e reativar os campos da agenda no rascunho
     Dado que estou logado no GCONF e abro o cadastro de serviços
     Quando cadastro um serviço com dados sintéticos
     E abro o rascunho de um banco de dados no serviço criado
