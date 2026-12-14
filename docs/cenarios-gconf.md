@@ -2,7 +2,7 @@
 
 **Versão em desenvolvimento:** 68 CTs GCONF (60 anteriores + 8 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
 
-O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
+O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Nova licença é uma ação dentro da tela Monitor de Contratos, não um módulo independente. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
 Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **Código anterior** permite localizar o mesmo cenário em evidências, cards e relatórios que usavam apenas `CTnn`.
 
@@ -64,18 +64,18 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT09](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
 | [MONITOR-CT10](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct10_auditar_preencher_filtros.feature) | — | Inventaria os filtros visíveis do Monitor e aplica uma consulta por situação, sem escrita. |
 | [MONITOR-CT11](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct11_preencher_todos_filtros.feature) | — | Preenche entidade, número de licença, intervalo de datas e situação, sem gravar. |
-| [LICENCA-CT01](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
-| [LICENCA-CT02](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
-| [LICENCA-CT03](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
-| [LICENCA-CT04](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct04_usuarios_obrigatorio.feature) | — | Usuários obrigatórios. |
-| [LICENCA-CT05](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct05_contrato_obrigatorio.feature) | — | Contrato obrigatório. |
-| [LICENCA-CT06](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct06_usuarios_negativos.feature) | — | Quantidade negativa de usuários. |
-| [LICENCA-CT07](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct07_auditar_campos_licenca.feature) | — | Inventaria campos gerais visíveis do formulário Nova Licença; registra lacunas sem salvar. |
-| [LICENCA-CT08](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct08_preencher_campos_gerais.feature) | — | Preenche oito campos conhecidos com dados variáveis e confere os valores, sem salvar licença. |
-| [LICENCA-CT09](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct09_variar_preenchimento.feature) | — | Varia a ordem e os dados de preenchimento dos campos gerais, sem salvar licença. |
-| [LICENCA-CT10](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct10_datas_e_faturamento.feature) | — | Preenche três calendários, dia de faturamento e Prime sem salvar licença. |
-| [LICENCA-CT11](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct11_campo_monetario.feature) | — | Audita cabeçalho financeiro, edita valor temporário e cancela, sem salvar licença. |
-| [LICENCA-CT12](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct12_preenchimento_geral_datas_valores.feature) | — | Preenchimento integrado de campos mapeados, datas, faturamento e valor, com cancelamento e sem Salvar. |
+| [MONITOR-CT12](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct12_nova_licenca_empresa_inexistente.feature) | — | Nova licença — Pesquisa de empresa inexistente. |
+| [MONITOR-CT13](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct13_nova_licenca_empresa_busca_curta.feature) | — | Nova licença — Pesquisa de empresa com um caractere. |
+| [MONITOR-CT14](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct14_nova_licenca_fechar_busca_empresa.feature) | — | Nova licença — Fechar pesquisa sem inclusão. |
+| [MONITOR-CT15](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct15_nova_licenca_usuarios_obrigatorio.feature) | — | Nova licença — Usuários obrigatórios. |
+| [MONITOR-CT16](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct16_nova_licenca_contrato_obrigatorio.feature) | — | Nova licença — Contrato obrigatório. |
+| [MONITOR-CT17](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct17_nova_licenca_usuarios_negativos.feature) | — | Nova licença — Quantidade negativa de usuários. |
+| [MONITOR-CT18](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct18_nova_licenca_auditar_campos_licenca.feature) | — | Nova licença — Inventaria campos gerais visíveis do formulário Nova Licença; registra lacunas sem salvar. |
+| [MONITOR-CT19](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct19_nova_licenca_preencher_campos_gerais.feature) | — | Nova licença — Preenche oito campos conhecidos com dados variáveis e confere os valores, sem salvar licença. |
+| [MONITOR-CT20](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct20_nova_licenca_variar_preenchimento.feature) | — | Nova licença — Varia a ordem e os dados de preenchimento dos campos gerais, sem salvar licença. |
+| [MONITOR-CT21](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct21_nova_licenca_datas_e_faturamento.feature) | — | Nova licença — Preenche três calendários, dia de faturamento e Prime sem salvar licença. |
+| [MONITOR-CT22](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct22_nova_licenca_campo_monetario.feature) | — | Nova licença — Audita cabeçalho financeiro, edita valor temporário e cancela, sem salvar licença. |
+| [MONITOR-CT23](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct23_nova_licenca_preenchimento_geral_datas_valores.feature) | — | Nova licença — Preenchimento integrado de campos mapeados, datas, faturamento e valor, com cancelamento e sem Salvar. |
 
 ## Cobertura atual
 
@@ -83,7 +83,7 @@ O catálogo contém **68 cenários GCONF**, sendo 23 de Monitor de Contratos e L
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/NovaLicenca/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/NovaLicenca/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 
@@ -96,3 +96,7 @@ O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 c
 Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos **CT09**, **CT11** e **CT12** correspondem agora a **CADASTRO-CT07**, **CADASTRO-CT09** e **CADASTRO-CT10**. Esse resultado pertence à versão executada naquela rodada. A troca de nomes preserva o significado e as verificações de cada caso. Uma nova execução em homologação é necessária para afirmar o estado da rodada atual.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+
+## Identificação das funcionalidades na tela
+
+**Tela do GCONFIG:** Monitor de Contratos. **Ação dentro da tela:** Nova licença. Todos os cenários usam o prefixo `MONITOR-CT` para corresponder ao menu real. Os IDs antigos `LICENCA-CT01` até `LICENCA-CT12` foram preservados na [tabela de equivalência](migracao-nomenclatura-monitor-nova-licenca.md) para localizar evidências históricas.

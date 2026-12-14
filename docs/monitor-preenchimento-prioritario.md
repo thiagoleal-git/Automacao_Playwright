@@ -23,9 +23,9 @@ O formulário **Nova Licença** já possui oito seletores identificados nos pass
 
 | CT | Cenário | Salvar? |
 | --- | --- | --- |
-| LICENCA-CT07 | Inventariar os campos gerais visíveis e detectar campos novos/ausentes | Não |
-| LICENCA-CT08 | Preencher os oito campos gerais mapeados, comparar números e confirmar opções acessíveis | Não |
-| LICENCA-CT09 | Repetir preenchimento com outra faixa de dados e ordem variável rastreada | Não |
+| MONITOR-CT18 | Inventariar os campos gerais visíveis e detectar campos novos/ausentes | Não |
+| MONITOR-CT19 | Preencher os oito campos gerais mapeados, comparar números e confirmar opções acessíveis | Não |
+| MONITOR-CT20 | Repetir preenchimento com outra faixa de dados e ordem variável rastreada | Não |
 | MONITOR-CT10 | Inventariar os filtros acessíveis, selecionar situação Ativo e consultar a grade | Não |
 
 Os dois testes de preenchimento usam ordem de campos reproduzível por `GCONF_SEMENTE_ORDEM`. Se o usuário não fornecer um cliente/status/segmento exato, a automação seleciona uma **opção habilitada realmente exibida pela interface**, somente no formulário temporário e **sem salvar**. Não registra dados contratuais nem nome do cliente em logs.
@@ -61,6 +61,11 @@ Para acelerar ou desacelerar entre 0 e 5000 ms, ajuste `GCONF_SLOW_MO` sem modif
 
 ## [ATUALIZAÇÃO] Novos campos identificados na gravação original
 
-Quatro CTs adicionais (`LICENCA-CT10`, `LICENCA-CT11`, `LICENCA-CT12`, `MONITOR-CT11`) ampliam a primeira fase de 4 para 8 casos. A primeira fase contempla agora datas, faturamento, checkbox Prime e preenchimento de filtros do Monitor. O teste monetário exige um cabeçalho financeiro identificável dentro da Nova Licença; se não houver, produz falha diagnóstica, sem editar coluna incerta.
+Quatro CTs adicionais (`MONITOR-CT21`, `MONITOR-CT22`, `MONITOR-CT23`, `MONITOR-CT11`) ampliam a primeira fase de 4 para 8 casos. A primeira fase contempla agora datas, faturamento, checkbox Prime e preenchimento de filtros do Monitor. O teste monetário exige um cabeçalho financeiro identificável dentro da Nova Licença; se não houver, produz falha diagnóstica, sem editar coluna incerta.
 
 Total atual: **23 CTs selecionados (8 prioritários + 15 anteriores)**. A gravação não prova que todos os campos, abas e regras contratuais foram mapeados; veja [matriz completa de observações e lacunas](matriz-codegen-preenchimento-gconf.md).
+
+
+### Padronização de nomes do fluxo
+
+Os cenários da ação **Nova licença** da tela **Monitor de Contratos** usam agora IDs `MONITOR-CT12` a `MONITOR-CT23`, na pasta `MonitorContratos/NovaLicenca`. Esta alteração não modifica a validação funcional; veja [mapeamento de IDs antigos](migracao-nomenclatura-monitor-nova-licenca.md).

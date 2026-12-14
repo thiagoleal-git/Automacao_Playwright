@@ -21,9 +21,9 @@
 
 ## [VALIDAÇÃO] Novos CTs criados nesta branch
 
-- **LICENCA-CT10:** três calendários de Nova Licença, dia de faturamento e checkbox Prime; sem pressionar Salvar.
-- **LICENCA-CT11:** procura célula com formato numérico e cabeçalho financeiro dentro da Nova Licença; preenche temporariamente e sai com Escape. Se não houver identificação única, **falha com evidência de descoberta**, sem editar coluna incerta.
-- **LICENCA-CT12:** preenchimento integrado dos oito campos gerais mapeados, três calendários, faturamento, Prime e tentativa financeira controlada. Confere os valores, sem salvar a licença.
+- **MONITOR-CT21:** três calendários de Nova Licença, dia de faturamento e checkbox Prime; sem pressionar Salvar.
+- **MONITOR-CT22:** procura célula com formato numérico e cabeçalho financeiro dentro da Nova Licença; preenche temporariamente e sai com Escape. Se não houver identificação única, **falha com evidência de descoberta**, sem editar coluna incerta.
+- **MONITOR-CT23:** preenchimento integrado dos oito campos gerais mapeados, três calendários, faturamento, Prime e tentativa financeira controlada. Confere os valores, sem salvar a licença.
 - **MONITOR-CT11:** preenche entidade disponível, número (usa `GCONF_MONITOR_NUMERO` quando configurado; caso contrário apenas o exemplo `15` da gravação), datas inicial e final e situação no mesmo formulário.
 
 A matriz tem **68 CTs GCONF no total, dos quais 23 Monitor/Licenças**. O executor `test:gconf:monitor:visual` roda primeiro os **8 CTs novos** e depois os 15 anteriores, com navegador visível, worker único e slowMo padrão de 3.000 ms.
@@ -45,3 +45,8 @@ cd /d "%USERPROFILE%\Automacao_Playwright" && git fetch origin && git switch qa/
 ```
 
 Os novos CTs ficam na primeira fase e devem gerar inventários e traces em caso de falha. Não interpretar casos ainda sem mapeamento como aprovados; o próximo ciclo deve analisar os artefatos reais do navegador.
+
+
+### Padronização de nomes do fluxo
+
+Os cenários da ação **Nova licença** da tela **Monitor de Contratos** usam agora IDs `MONITOR-CT12` a `MONITOR-CT23`, na pasta `MonitorContratos/NovaLicenca`. Esta alteração não modifica a validação funcional; veja [mapeamento de IDs antigos](migracao-nomenclatura-monitor-nova-licenca.md).

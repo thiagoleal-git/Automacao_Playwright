@@ -1,3 +1,10 @@
+
+## Padrão atual de nomenclatura — Monitor de Contratos
+
+A tela se chama **Monitor de Contratos** e possui a ação **Nova licença**. Não existe um menu de navegação separado chamado Licenças. Para facilitar a identificação, os **23 cenários** dessa tela utilizam `MONITOR-CT01` a `MONITOR-CT23`. A ação Nova licença reúne `MONITOR-CT12` a `MONITOR-CT23`; os títulos e evidências indicam **Monitor de Contratos / Nova licença**.
+
+O prefixo anterior `LICENCA-CT01` a `LICENCA-CT12` é histórico. Consulte [equivalência dos IDs](docs/migracao-nomenclatura-monitor-nova-licenca.md). Os comandos atualizados são `npm run test:gconf:monitor:visual` (primeiro 8 preenchimentos e depois 15 anteriores) e `npm run test:gconf:consultas` (agora MONITOR-CT12 e MONITOR-CT14).
+
 # Automação de QA
 
 A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estrutura inicial de pastas. A suíte de consultas de API é separada.
@@ -13,7 +20,7 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | [Automacao/GCONF/Feature/Login/](Automacao/GCONF/Feature/Login) | Um arquivo Gherkin por caso de login |
 | [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Fluxos do menu Cadastros: Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços |
 | [Automacao/GCONF/Feature/MonitorContratos/](Automacao/GCONF/Feature/MonitorContratos) | Monitor de Contratos: menu principal, independente de Cadastros |
-| [Automacao/GCONF/Feature/MonitorContratos/Licencas/](Automacao/GCONF/Feature/MonitorContratos/Licencas) | Licenças: funcionalidade do fluxo Monitor de Contratos |
+| [Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/](Automacao/GCONF/Feature/MonitorContratos/Licencas) | Nova licença: botão e formulário da tela Monitor de Contratos (não é outro módulo) |
 | [Automacao/GCONF/Steps/](Automacao/GCONF/Steps) | Implementações JavaScript compartilhadas pelos passos de cada funcionalidade |
 | [Automacao/GCONF/Recursos/](Automacao/GCONF/Recursos) | Login, localizadores e rotinas reutilizadas no GCONF |
 | [Automacao/Everloja/](Automacao/Everloja) | Estrutura inicial do produto |
@@ -183,7 +190,7 @@ O CT01 de Documentos espera as linhas renderizarem após exclusão, verifica a r
 
 O relatório `test-results/resumo-gconf.md` apresenta cada CT ignorado com seu motivo registrado no executor, agrupado por autorização, dados de homologação ou indisponibilidade da interface. Veja [auditoria de 29 skips](docs/auditoria-cenarios-ignorados-gconf.md).
 
-A branch `qa/reduz-skips-e-audita-cobertura-gconf` permite executar `LICENCA-CT01` e `LICENCA-CT03` sem abrir gravação de licenças, pois esses dois cenários apenas pesquisam ou fecham a busca de empresas. A autorização continua obrigatória antes de qualquer passo `Salvar` de licença; não habilite flags de escrita em produção.
+A branch `qa/reduz-skips-e-audita-cobertura-gconf` permite executar `MONITOR-CT12` e `MONITOR-CT14` sem abrir gravação de licenças, pois esses dois cenários apenas pesquisam ou fecham a busca de empresas. A autorização continua obrigatória antes de qualquer passo `Salvar` de licença; não habilite flags de escrita em produção.
 
 
 ### Reteste das consultas de Licenças com progresso no console
@@ -194,7 +201,7 @@ Após atualizar para a branch `qa/reduz-skips-e-audita-cobertura-gconf`, execute
 npm run test:gconf:consultas
 ```
 
-O comando executa **somente LICENCA-CT01 e LICENCA-CT03**, de forma sequencial, com navegador invisível e sem atrasos artificiais. Exibe barra de progresso (aprovados, falhas e ignorados) e mensagem de encerramento; registra a saída completa no arquivo `gconf-consultas.log`. **Não habilita permissão de gravação de licenças.**
+O comando executa **somente MONITOR-CT12 e MONITOR-CT14**, de forma sequencial, com navegador invisível e sem atrasos artificiais. Exibe barra de progresso (aprovados, falhas e ignorados) e mensagem de encerramento; registra a saída completa no arquivo `gconf-consultas.log`. **Não habilita permissão de gravação de licenças.**
 
 Para executar em uma janela independente minimizada e poder restaurá-la para acompanhar o progresso:
 
@@ -219,6 +226,6 @@ As duas fases preservam relatórios separados em `test-results/resumo-monitor-pr
 
 ### Ampliação baseada na gravação original do Playwright
 
-A branch `qa/monitor-campos-datas-valores-codegen` acrescenta **LICENCA-CT10, CT11, CT12 e MONITOR-CT11**, totalizando **23 CTs Monitor/Licenças e 68 GCONF**. Os quatro novos casos desta etapa são incluídos na fase prioritária do mesmo comando `npm run test:gconf:monitor:visual` (8 novos antes dos 15 antigos).
+A branch `qa/monitor-campos-datas-valores-codegen` acrescentou **MONITOR-CT21, CT11, CT12 e MONITOR-CT11**, totalizando **23 CTs Monitor/Licenças e 68 GCONF**. Os quatro novos casos desta etapa são incluídos na fase prioritária do mesmo comando `npm run test:gconf:monitor:visual` (8 novos antes dos 15 antigos).
 
 A gravação registra três calendários de Licenças, dia de faturamento, Prime, seleções de mês, empresa, regime tributário e edição de célula formatada como `100,00000`. O último valor **não foi comprovado monetário**; o teste só o edita se o cabeçalho mostrar natureza financeira e se o editor for inequívoco. Caso contrário, falha com inventário em vez de editar dado incerto. Veja [matriz auditada do codegen](docs/matriz-codegen-preenchimento-gconf.md). O codegen original não deve ser commitado porque contém campos sensíveis.
