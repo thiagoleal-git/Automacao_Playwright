@@ -1,6 +1,6 @@
 # Catálogo de cenários do GCONF
 
-**Versão em desenvolvimento:** 67 CTs GCONF (60 anteriores + 7 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
+**Versão em desenvolvimento:** 68 CTs GCONF (60 anteriores + 8 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
 
 O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
@@ -63,6 +63,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT08](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct08_limpar_filtros.feature) | — | Limpeza de filtros avançados. |
 | [MONITOR-CT09](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
 | [MONITOR-CT10](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct10_auditar_preencher_filtros.feature) | — | Inventaria os filtros visíveis do Monitor e aplica uma consulta por situação, sem escrita. |
+| [MONITOR-CT11](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct11_preencher_todos_filtros.feature) | — | Preenche entidade, número de licença, intervalo de datas e situação, sem gravar. |
 | [LICENCA-CT01](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
 | [LICENCA-CT02](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
 | [LICENCA-CT03](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
@@ -78,11 +79,11 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 
 ## Cobertura atual
 
-O catálogo contém **67 cenários GCONF**, sendo 22 de Monitor de Contratos e Licenças. Os sete novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **68 cenários GCONF**, sendo 23 de Monitor de Contratos e Licenças. Os oito novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 10 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 
