@@ -1,6 +1,6 @@
 # Catálogo de cenários do GCONF
 
-**Versão em desenvolvimento:** 60 CTs GCONF (53 anteriores + 7 novos). Código criado não significa aprovação no navegador.
+**Versão em desenvolvimento:** 64 CTs GCONF (60 anteriores + 4 novos cenários prioritários de Monitor/Licenças). Código criado não significa aprovação no navegador.
 
 O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
@@ -62,20 +62,24 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT07](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct07_filtro_numero.feature) | — | Consulta por número de licença. |
 | [MONITOR-CT08](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct08_limpar_filtros.feature) | — | Limpeza de filtros avançados. |
 | [MONITOR-CT09](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct09_datas_invertidas.feature) | — | Datas invertidas. |
+| [MONITOR-CT10](../Automacao/GCONF/Feature/MonitorContratos/monitor_ct10_auditar_preencher_filtros.feature) | — | Inventaria os filtros visíveis do Monitor e aplica uma consulta por situação, sem escrita. |
 | [LICENCA-CT01](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct01_empresa_inexistente.feature) | — | Pesquisa de empresa inexistente. |
 | [LICENCA-CT02](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct02_empresa_busca_curta.feature) | — | Pesquisa de empresa com um caractere. |
 | [LICENCA-CT03](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct03_fechar_busca_empresa.feature) | — | Fechar pesquisa sem inclusão. |
 | [LICENCA-CT04](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct04_usuarios_obrigatorio.feature) | — | Usuários obrigatórios. |
 | [LICENCA-CT05](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct05_contrato_obrigatorio.feature) | — | Contrato obrigatório. |
 | [LICENCA-CT06](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct06_usuarios_negativos.feature) | — | Quantidade negativa de usuários. |
+| [LICENCA-CT07](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct07_auditar_campos_licenca.feature) | — | Inventaria campos gerais visíveis do formulário Nova Licença; registra lacunas sem salvar. |
+| [LICENCA-CT08](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct08_preencher_campos_gerais.feature) | — | Preenche oito campos conhecidos com dados variáveis e confere os valores, sem salvar licença. |
+| [LICENCA-CT09](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct09_variar_preenchimento.feature) | — | Varia a ordem e os dados de preenchimento dos campos gerais, sem salvar licença. |
 
 ## Cobertura atual
 
-O catálogo contém **53 cenários GCONF**: 47 anteriores mais 6 negativos de Login. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **64 cenários GCONF**, sendo 19 de Monitor de Contratos e Licenças. Os quatro novos cenários cobrem inventário e preenchimento sem salvar registros. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 9 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 6 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 10 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 9 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 
