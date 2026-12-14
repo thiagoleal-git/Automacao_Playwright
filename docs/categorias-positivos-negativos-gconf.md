@@ -6,6 +6,8 @@ Caminhos válidos que precisam terminar com evidência funcional. São **21 cada
 (`@cadastro-positivo`) e **15 consultas/autenticações/navegações** (`@consulta-positiva`).
 Os testes de consulta **não criam registros**, pois não representam um cadastro.
 
+O caminho feliz usa **ordem de preenchimento estável**, mesmo que os nomes, preços e identificadores válidos sejam novos a cada execução. Só os testes negativos/exploratórios variam a ordem das ações por semente rastreável. Dados aleatórios **válidos e únicos** em um cadastro positivo não caracterizam teste negativo.
+
 Nos cadastros, a meta obrigatória é gerar um registro diferente a cada execução,
 preencher **todos os campos aplicáveis e habilitados**, respeitando regras condicionais,
 clicar **Salvar**, verificar **mensagem de sucesso específica** e conferir persistência

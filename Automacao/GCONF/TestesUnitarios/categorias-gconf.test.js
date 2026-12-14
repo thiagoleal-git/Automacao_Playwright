@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const { readdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { obterPlano } = require('../../../scripts/executar-categoria-gconf');
+const { ordenarCampos } = require('../Recursos/preencher-campos');
 
 const raiz = path.resolve(__dirname, '../Feature');
 function listar(dir) {
@@ -68,4 +69,17 @@ test('pesquisa inexistente é negativa e fechar pesquisa é fluxo positivo de co
     assert.doesNotMatch(a, /@positivo\b/);
     assert.match(b, /@positivo\b/);
     assert.doesNotMatch(b, /@negativo\b/);
+});
+
+test('cadastro positivo mantém ordem fixa; negativo mantém ordem reprodutível por semente', () => {
+    const campos = { terceiro: () => {}, primeiro: () => {}, segundo: () => {} };
+    const pos = ordenarCampos('Teste', campos, { positivo: true, codigo: 'CT01' })
+        .map(x => x.nome);
+    const negA = ordenarCampos('Teste', campos,
+        { positivo: false, codigo: 'CT01', semente: 'qa123' }).map(x => x.nome);
+    const negB = ordenarCampos('Teste', campos,
+        { positivo: false, codigo: 'CT01', semente: 'qa123' }).map(x => x.nome);
+    assert.deepEqual(pos, Object.keys(campos));
+    assert.deepEqual(negA, negB);
+    assert.deepEqual([...negA].sort(), Object.keys(campos).sort());
 });
