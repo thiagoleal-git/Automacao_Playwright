@@ -1,4 +1,5 @@
 # language: pt
+
 @login @negativo @seguranca @p0
 Funcionalidade: Proteção de páginas autenticadas
 

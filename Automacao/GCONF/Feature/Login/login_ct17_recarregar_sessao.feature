@@ -1,4 +1,5 @@
 # language: pt
+
 @login @positivo @sessao @p1
 Funcionalidade: Continuidade de sessão autenticada
 

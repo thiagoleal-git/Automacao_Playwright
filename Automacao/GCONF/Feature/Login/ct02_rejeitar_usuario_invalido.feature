@@ -1,4 +1,5 @@
 # language: pt
+@negativo @validacao-negativa 
 Funcionalidade: Login no GCONF
 
   Cenário: LOGIN-CT02 - Rejeitar um usuário inválido
