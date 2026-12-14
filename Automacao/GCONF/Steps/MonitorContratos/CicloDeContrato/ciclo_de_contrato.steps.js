@@ -29,6 +29,7 @@ When('crio uma licença para o novo contrato de teste', async ({ page }) => {
     const { massa, dados } = ciclos.get(page);
     registrarNoCenario(`Contrato de teste | número ${dados.numero} | série ${dados.serie}`);
     dados.id = await criarLicenca(page, massa, dados);
+    test.info().annotations.push({ type: 'GCONF_LICENCA_CRIADA', description: String(dados.id) });
     registrarNoCenario(`Licença criada | ID ${dados.id} | contrato ${dados.numero} | série ${dados.serie}`);
     await test.info().attach('Identificação dos dados sintéticos', {
         body: JSON.stringify({ idLicenca: dados.id, numero: dados.numero, serie: dados.serie }),

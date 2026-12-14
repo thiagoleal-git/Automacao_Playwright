@@ -86,6 +86,7 @@ async function carregarContrato(page, comissao) {
     await page.getByRole('button', { name: 'Comissão de Contrato', exact: true }).click();
     await selecionarOpcao(page, seletor(page, ui.cliente), comissao.clientePrincipal);
     await selecionarOpcao(page, seletor(page, ui.contrato), comissao.rotuloContrato);
+    await conferirSeletor(seletor(page, ui.contrato), comissao.rotuloContrato);
     // A confirmação precisa vir da região carregada, fora dos filtros de seleção.
     await expect(identidadeVisivel(page, comissao), 'O contrato deve aparecer na região confirmada somente após carregar').toBeHidden();
     await page.getByRole('button', { name: 'Carregar Contrato', exact: true }).click();

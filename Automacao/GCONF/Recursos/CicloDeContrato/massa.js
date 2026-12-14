@@ -1,4 +1,4 @@
-const { randomInt } = require('node:crypto');
+const { randomInt, randomUUID } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { dadosGCONF } = require('../login');
@@ -108,8 +108,10 @@ function carregarMassaDoCiclo() {
 function gerarDadosDoCiclo() {
     const usuarios = randomInt(20, 90);
     return {
+        // Identificadores válidos, diferentes em cada execução, no formato numérico gravado.
         numero: String(randomInt(10_000_000, 100_000_000)),
         serie: String(randomInt(10_000, 100_000)),
+        idExecucao: randomUUID(),
         usuarios: String(usuarios),
         usuariosEditados: String(usuarios + randomInt(1, 11)),
     };

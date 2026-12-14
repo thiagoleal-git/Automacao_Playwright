@@ -152,6 +152,8 @@ async function criarLicenca(page, massa, dados) {
     await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
     await expect(confirmacao, 'A operação deve retornar o identificador da nova licença').toBeVisible();
     const id = mensagemCriacao.exec(await confirmacao.innerText())?.[1];
+    // O ID obtido da mensagem é o único permitido nas etapas seguintes.
+    // Se não houver confirmação exata, o teste não tenta reajustar nem publicar.
     expect(id, 'Identificador numérico retornado pelo GCONF').toMatch(/^\d+$/);
     await expect(formulario).toBeHidden();
     massasPorCaso.set(dados, massa);

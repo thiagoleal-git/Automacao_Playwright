@@ -68,4 +68,4 @@ async function loginGCONFPorEnter(page) {
     await campoSenha.press('Enter');
 }
 
-module.exports = { loginGCONF, loginInvalido, tentarLoginInvalido, loginGCONFPorEnter };
+module.exports = { dadosGCONF, loginGCONF, loginInvalido, tentarLoginInvalido, loginGCONFPorEnter };
