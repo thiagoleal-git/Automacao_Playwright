@@ -1,6 +1,8 @@
 // [DESCOBERTA] Inventaria somente metadados dos controles: sem nomes de clientes, valores ou segredos.
 // [VALIDAÇÃO] Preenche os oito campos gerais identificados no código existente e os confere sem Salvar.
 // [EVIDÊNCIAS ESPERADAS] CTs 07–09 registram campos cobertos e lacunas reais do formulário.
+const { mkdirSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
 const { Given, When, Then } = require('playwright-bdd').createBdd();
 const { expect, test } = require('@playwright/test');
 const {
@@ -29,6 +31,10 @@ async function inventariarControles(page) {
             tipo: elemento.getAttribute('type') || elemento.getAttribute('role') || elemento.tagName.toLowerCase(),
             obrigatorio: elemento.required || elemento.getAttribute('aria-required') === 'true',
             desabilitado: elemento.disabled || elemento.getAttribute('aria-disabled') === 'true',
+            somenteLeitura: elemento.readOnly || elemento.getAttribute('aria-readonly') === 'true',
+            tag: elemento.tagName.toLowerCase(),
+            nomeAtributo: elemento.getAttribute('name') || null,
+            rotuloAcessivel: (elemento.getAttribute('aria-label') || '').slice(0, 100),
         })));
 }
 
@@ -41,8 +47,21 @@ async function registrarInventario(page) {
         + ' controles visíveis; conhecidos=' + camposMapeados.length
         + '; não mapeados=' + naoMapeados.join(', ')
         + '; ausentes=' + ausentes.join(', '));
+    const inventarioJson = JSON.stringify({
+        campos,
+        mapeados: camposMapeados,
+        naoMapeados,
+        ausentes,
+        observacao: 'Inventário estrutural sem valores de campos; não comprova editabilidade nem persistência.',
+    }, null, 2);
+    const pasta = join(process.cwd(), 'test-results');
+    mkdirSync(pasta, { recursive: true });
+    const caminhoInventario = join(pasta, 'inventario-monitor-nova-licenca.json');
+    writeFileSync(caminhoInventario, inventarioJson, 'utf8');
+    console.log('[MONITOR-NOVA-LICENCA] Inventário salvo: '
+        + 'test-results\\inventario-monitor-nova-licenca.json');
     await test.info().attach('inventario-campos-nova-licenca.json', {
-        body: Buffer.from(JSON.stringify({ campos, mapeados: camposMapeados, naoMapeados, ausentes }, null, 2)),
+        body: Buffer.from(inventarioJson),
         contentType: 'application/json',
     });
     const anterior = estados.get(page) || {};
