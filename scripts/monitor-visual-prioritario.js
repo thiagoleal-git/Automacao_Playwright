@@ -13,7 +13,7 @@ const pastaResultados = path.join(raiz, 'test-results');
 function montarPlanos() {
     return [
         {
-            titulo: '1/2 - NOVOS CENÁRIOS DE PREENCHIMENTO (4 CTs)',
+            titulo: '1/2 - NOVOS CENÁRIOS DE PREENCHIMENTO (7 CTs)',
             comando: 'npm run test:gconf:regressao -- --grep "@preenchimento-prioritario" --headed --output=test-results/monitor-preenchimento',
             resumo: 'resumo-monitor-preenchimento.md',
             html: 'html-monitor-preenchimento',
@@ -56,7 +56,7 @@ function executar() {
     const status = [];
     console.log('Monitor de Contratos - Execução visual prioritária');
     console.log('Velocidade entre ações Playwright: ' + ambiente.GCONF_SLOW_MO + ' ms');
-    console.log('Total previsto: 19 CTs selecionados (4 novos + 15 anteriores).');
+    console.log('Total previsto: 22 CTs selecionados (7 novos + 15 anteriores).');
     console.log('Licenças não são gravadas automaticamente pelos novos CTs.');
 
     for (const plano of planos) {
