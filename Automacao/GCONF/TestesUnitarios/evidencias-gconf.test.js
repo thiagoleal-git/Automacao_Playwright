@@ -60,10 +60,10 @@ test('produz Markdown mesmo quando o navegador fecha sem screenshot', () => {
     resultado.error.message = 'Target page, context or browser has been closed';
     const reporter = new EvidenciasGconf();
     reporter.pasta = raiz;
-    reporter.onTestEnd(cenario('MONITOR-CT12', 'MonitorContratos/Licencas'), resultado);
+    reporter.onTestEnd(cenario('MONITOR-CT12', 'MonitorContratos/NovaLicenca'), resultado);
     assert.equal(resultado.attachments.length, 1);
     const md = resultado.attachments[0];
-    assert.match(basename(md.path), /^GCONF-Licencas-MONITOR-CT12-T01-/);
+    assert.match(basename(md.path), /^GCONF-MonitorContratos-NovaLicenca-MONITOR-CT12-T01-/);
     assert.ok(existsSync(md.path));
     const conteudo = readFileSync(md.path, 'utf8');
     assert.match(conteudo, /Target page, context or browser has been closed/);
@@ -125,7 +125,7 @@ test('resumo lista CTs ignorados com motivo explícito e classifica autorizaçã
 
 test('resumo não inventa motivos se o executor não os informa', () => {
     const skipped = {
-        ...cenario('MONITOR-CT12', 'MonitorContratos/Licencas'),
+        ...cenario('MONITOR-CT12', 'MonitorContratos/NovaLicenca'),
         expectedStatus: 'skipped',
         results: [{ status: 'skipped', workerIndex: 0, duration: 0 }],
         annotations: [],
