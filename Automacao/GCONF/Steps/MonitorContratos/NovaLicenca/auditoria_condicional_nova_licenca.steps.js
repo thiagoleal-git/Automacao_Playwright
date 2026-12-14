@@ -58,7 +58,7 @@ async function escolherOpcao(page, id, rotulo) {
 }
 
 async function registrarEstado(page, contexto) {
-    // Não lê .value nem texto, CNPJ ou qualquer outro dado comercial do formulário.
+    // Não captura os valores digitados, textos, CNPJs ou outros dados comerciais.
     const estado = await page.evaluate(() => {
         const controles = [...document.querySelectorAll('[id^="lic_"]')]
             .filter(el => el.matches(
