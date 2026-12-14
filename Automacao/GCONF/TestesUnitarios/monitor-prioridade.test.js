@@ -1,6 +1,6 @@
 // [DESCOBERTA] Verifica a presença e identificação dos novos cenários de preenchimento.
 // [VALIDAÇÃO] Confirma a precedência das duas fases e ausência de Salvar nos CTs novos.
-// [EVIDÊNCIAS ESPERADAS] Comando monitor:visual seleciona quatro CTs novos antes dos 15 antigos.
+// [EVIDÊNCIAS ESPERADAS] Comando monitor:visual seleciona sete CTs novos antes dos 15 antigos.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
@@ -12,6 +12,9 @@ const arquivos = [
     'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct07_auditar_campos_licenca.feature',
     'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct08_preencher_campos_gerais.feature',
     'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct09_variar_preenchimento.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct10_datas_e_faturamento.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct11_campo_monetario.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct12_preenchimento_geral_datas_valores.feature',
     'Automacao/GCONF/Feature/MonitorContratos/monitor_ct10_auditar_preencher_filtros.feature',
 ];
 
@@ -27,7 +30,8 @@ test('novos CTs têm códigos únicos e prioridade explícita', () => {
         codigos.push(codigo[1]);
     }
     assert.deepEqual(codigos, [
-        'LICENCA-CT07', 'LICENCA-CT08', 'LICENCA-CT09', 'MONITOR-CT10',
+        'LICENCA-CT07', 'LICENCA-CT08', 'LICENCA-CT09',
+        'LICENCA-CT10', 'LICENCA-CT11', 'LICENCA-CT12', 'MONITOR-CT10',
     ]);
     assert.equal(new Set(codigos).size, arquivos.length);
 });
