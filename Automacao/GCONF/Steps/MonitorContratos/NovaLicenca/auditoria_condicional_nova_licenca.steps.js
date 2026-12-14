@@ -9,6 +9,7 @@ const { mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { When, Then } = require('playwright-bdd').createBdd();
 const { expect, test } = require('@playwright/test');
+const { padraoOpcao } = require('../../../Recursos/rotulos-opcoes');
 
 const auditorias = new WeakMap();
 const hospACOM = 'Data center ACOM';
@@ -37,24 +38,20 @@ async function escolherOpcao(page, id, rotulo) {
     await expect(alvo, 'Seletor não habilitado: ' + id).toBeEnabled();
     await alvo.click();
 
-    const porOpcao = page.getByRole('option', { name: rotulo, exact: true })
-        .filter({ visible: true });
-    const qtdOpcoes = await porOpcao.count();
-    if (qtdOpcoes === 1) {
-        await porOpcao.click();
-        return;
-    }
-    if (qtdOpcoes > 1) {
-        throw new Error('Opção ambígua em ' + id + '. Opções encontradas: ' + qtdOpcoes);
-    }
+    // Diagnóstico MONITOR-CT27 a CT30: a lista real exibe
+    // "ACOM SISTEMAS CORPORATIVOS LTDA.", enquanto o Codegen usa
+    // "ACOM SISTEMAS CORPORATIVOS". O padrão aceita ambos, sem
+    // selecionar outras empresas com prefixos semelhantes.
+    const padrao = padraoOpcao(rotulo, { aceitarLtda: id === 'lic_cd_empresa' });
+    const porOpcao = page.getByRole('option', { name: padrao }).filter({ visible: true });
+    const porLabel = page.getByLabel(padrao).filter({ visible: true });
+    const candidata = porOpcao.or(porLabel);
 
-    // Fallback observado no Codegen: alguns autocompletes MUI usam labels.
-    const porLabel = page.getByLabel(rotulo, { exact: true }).filter({ visible: true });
-    const qtdLabels = await porLabel.count();
-    if (qtdLabels !== 1) {
-        throw new Error('Opção indisponível ou ambígua em ' + id + ' (opções=' + qtdOpcoes + ', labels=' + qtdLabels + ')');
-    }
-    await porLabel.click();
+    // Espera o carregamento do menu MUI e rejeita rótulos ambíguos.
+    await expect(candidata,
+        'Esperada exatamente uma opção visível em ' + id + ' para ' + rotulo)
+        .toHaveCount(1, { timeout: 10000 });
+    await candidata.click();
 }
 
 async function registrarEstado(page, contexto) {
