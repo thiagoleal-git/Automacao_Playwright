@@ -32,13 +32,13 @@ test('Sistemas, Aplicativos, Tipos de Serviço e Serviços são submenus de Cada
     }
 });
 
-test('Monitor e Licenças ficam fora de Cadastro e possuem os 19 cenários', () => {
+test('Monitor e Licenças ficam fora de Cadastro e possuem os 22 cenários', () => {
     const monitor = join(features, 'MonitorContratos');
     const licencas = join(monitor, 'Licencas');
     assert.ok(existsSync(monitor), 'Pasta do Monitor não encontrada');
     assert.ok(existsSync(licencas), 'Pasta de Licenças não encontrada');
-    assert.equal(listarFeatures(monitor).length, 19);
-    assert.equal(listarFeatures(licencas).length, 9);
+    assert.equal(listarFeatures(monitor).length, 22);
+    assert.equal(listarFeatures(licencas).length, 12);
     assert.equal(listarFeatures(monitor).length - listarFeatures(licencas).length, 10);
     assert.equal(existsSync(join(features, 'Cadastro', 'MonitorContratos')), false);
     assert.equal(existsSync(join(features, 'Cadastro', 'Licencas')), false);
@@ -57,9 +57,9 @@ test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
     assert.equal(existsSync(join(steps, 'Cadastro', 'Licencas')), false);
 });
 
-test('GCONF mantém 64 CTs únicos com Gherkin e catálogo sincronizado', () => {
+test('GCONF mantém 67 CTs únicos com Gherkin e catálogo sincronizado', () => {
     const arquivos = listarFeatures(features);
-    assert.equal(arquivos.length, 64);
+    assert.equal(arquivos.length, 67);
     const codigos = new Set();
 
     for (const caminho of arquivos) {
