@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @negativo @exploratorio
+@negativo @validacao-negativa
+@tipos-servico
 Funcionalidade: Cadastro - TiposServico - Rejeitar e-mail de notificação malformado
 
   Cenário: CADASTRO-CT21 - Rejeitar e-mail de notificação malformado

@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @negativo @exploratorio
+@negativo @validacao-negativa
+@tipos-servico
 Funcionalidade: Cadastro - TiposServico - Impedir cadastro de tipo sem descrição
 
   Cenário: CADASTRO-CT20 - Impedir cadastro de tipo sem descrição

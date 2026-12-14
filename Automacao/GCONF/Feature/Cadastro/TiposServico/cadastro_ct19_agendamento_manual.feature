@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @positivo @escrita
+@positivo @cadastro-positivo
+@tipos-servico @escrita
 Funcionalidade: Cadastro - TiposServico - Configurar agendamento manual de tipo de serviço
 
   Cenário: CADASTRO-CT19 - Configurar agendamento manual de tipo de serviço

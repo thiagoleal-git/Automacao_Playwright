@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @positivo @escrita
+@positivo @cadastro-positivo
+@tipos-servico @escrita
 Funcionalidade: Cadastro - TiposServico - Cadastrar tipo com integração desativada
 
   Cenário: CADASTRO-CT17 - Cadastrar tipo com integração desativada

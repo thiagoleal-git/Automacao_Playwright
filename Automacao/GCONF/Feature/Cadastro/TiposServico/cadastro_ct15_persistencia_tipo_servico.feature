@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @positivo @escrita
+@positivo @cadastro-positivo
+@tipos-servico @escrita
 Funcionalidade: Cadastro - TiposServico - Conferir dados persistidos do tipo de serviço
 
   Cenário: CADASTRO-CT15 - Conferir dados persistidos do tipo de serviço

@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @positivo @escrita
+@positivo @cadastro-positivo
+@tipos-servico @escrita
 Funcionalidade: Cadastro - TiposServico - Cadastrar tipo de serviço e validar a listagem
 
   Cenário: CADASTRO-CT14 - Cadastrar tipo de serviço e validar a listagem

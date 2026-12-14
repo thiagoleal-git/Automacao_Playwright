@@ -1,5 +1,6 @@
 # language: pt
-@tipos-servico @positivo @escrita
+@positivo @cadastro-positivo
+@tipos-servico @escrita
 Funcionalidade: Cadastro - TiposServico - Editar flags e salvar tipo de serviço
 
   Cenário: CADASTRO-CT18 - Editar flags e salvar tipo de serviço
