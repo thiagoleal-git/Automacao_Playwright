@@ -350,14 +350,15 @@ Then('os resultados do monitor respeitam o período de {string}', async ({ page 
     await conferirData(grupos.nth(0), inicio);
     await conferirData(grupos.nth(1), fim);
     const tabela = tabelaDoMonitor(page);
-    if (await conferirVazioOuLinhas(tabela)) {
-        const colunaExposta = await conferirColuna(tabela, padroesColunasDeData[tipo], valor => {
-            const data = lerData(valor);
-            return data >= lerData(inicio) && data <= lerData(fim);
-        });
-        if (!colunaExposta) {
-            registrarNoCenario('Período aplicado; a grade não expõe a coluna dessa data para verificar cada linha');
-        }
-    }
-    registrarNoCenario(`Busca de ${tipo} concluída no período sintético de ${inicio} a ${fim}`);
+    const possuiLinhas = await conferirVazioOuLinhas(tabela);
+    test.skip(!possuiLinhas,
+        `Filtro de ${tipo} aplicado, mas não há registros para comprovar as datas retornadas.`);
+
+    const colunaExposta = await conferirColuna(tabela, padroesColunasDeData[tipo], valor => {
+        const data = lerData(valor);
+        return Number.isFinite(data) && data >= lerData(inicio) && data <= lerData(fim);
+    });
+    test.skip(!colunaExposta,
+        `Filtro de ${tipo} aplicado, mas a grade não disponibiliza a coluna para validação por registro.`);
+    registrarNoCenario(`Busca de ${tipo} validada no período de ${inicio} a ${fim}`);
 });
