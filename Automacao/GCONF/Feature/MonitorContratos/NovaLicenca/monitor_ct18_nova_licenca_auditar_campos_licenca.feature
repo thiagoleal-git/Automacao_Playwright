@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @preenchimento-prioritario @auditoria @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - Nova licença - Inventário dos campos do formulário Nova Licença
 

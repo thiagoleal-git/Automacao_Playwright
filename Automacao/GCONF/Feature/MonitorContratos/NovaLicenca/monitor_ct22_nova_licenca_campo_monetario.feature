@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @preenchimento-prioritario @preenchimento-amplo @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - Nova licença - exercitar edição de valor monetário em grade sem confirmar a alteração
 

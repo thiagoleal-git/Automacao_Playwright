@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @preenchimento-prioritario @cadastro @sem-escrita @p1
 Funcionalidade: Monitor de Contratos - Nova licença - Variação da ordem de preenchimento dos campos gerais
 

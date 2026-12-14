@@ -1,5 +1,6 @@
 # language: pt
-@nova-licenca @negativo @exploratorio @escrita
+@negativo @validacao-negativa
+@nova-licenca @escrita
 Funcionalidade: Monitor de Contratos - Nova licença - Validar número de usuários obrigatório
 
   Cenário: MONITOR-CT15 - Nova licença - Validar número de usuários obrigatório

@@ -1,5 +1,6 @@
 # language: pt
-@nova-licenca @negativo @exploratorio @escrita
+@negativo @validacao-negativa
+@nova-licenca @escrita
 Funcionalidade: Monitor de Contratos - Nova licença - Rejeitar quantidade negativa de usuários
 
   Cenário: MONITOR-CT17 - Nova licença - Rejeitar quantidade negativa de usuários

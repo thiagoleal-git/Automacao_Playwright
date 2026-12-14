@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @preenchimento-prioritario @cadastro @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - Nova licença - Preenchimento amplo dos campos gerais de uma Nova Licença
 
