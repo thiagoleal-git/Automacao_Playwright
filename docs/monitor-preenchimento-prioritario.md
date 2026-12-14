@@ -2,7 +2,7 @@
 
 ## [DESCOBERTA] Escopo confirmado
 
-Foi revisado o código dos passos do GCONF e os documentos de automação. Há 15 CTs existentes no Monitor de Contratos: 9 de consultas/filtros e 6 de Licenças.
+Foi revisado o código dos passos do GCONF e os documentos de automação. Na base anterior à ampliação, havia 15 CTs no Monitor de Contratos: 9 de consultas/filtros e 6 de Licenças. Nesta branch existem 23 CTs no total.
 
 O formulário **Nova Licença** já possui oito seletores identificados nos passos existentes:
 
@@ -36,10 +36,10 @@ O inventário coleta IDs, tipos e estado dos controles; anexado ao relatório HT
 
 O executor `scripts/monitor-visual-prioritario.js` invoca **duas rodadas Playwright sequenciais**, mesmo que a primeira tenha falhas:
 
-1. **Primeiro** os 4 novos CTs com `@preenchimento-prioritario`, `--headed`, 1 worker.
+1. **Primeiro** os 8 novos CTs com `@preenchimento-prioritario`, `--headed`, 1 worker.
 2. **Depois** os 15 CTs anteriores, excluindo `@preenchimento-prioritario`, também `--headed` e 1 worker.
 
-O `slowMo` padrão do executor é **3000 ms** por operação Playwright, respeitando `GCONF_SLOW_MO` se já definida. Trace em falha ativado, vídeo desabilitado, salvo ajuste local. **19 CTs selecionados não significa 19 CTs executados ou aprovados**: os controles de `skipped` existentes são preservados.
+O `slowMo` padrão do executor é **3000 ms** por operação Playwright, respeitando `GCONF_SLOW_MO` se já definida. Trace em falha ativado, vídeo desabilitado, salvo ajuste local. **23 CTs selecionados não significa 23 CTs executados ou aprovados**: os controles de `skipped` existentes são preservados.
 
 ### Comando em uma linha (CMD Windows)
 
@@ -58,3 +58,9 @@ Para acelerar ou desacelerar entre 0 e 5000 ms, ajuste `GCONF_SLOW_MO` sem modif
 - Na tela: operações visíveis, um navegador por vez, saída de cada CT em console.
 
 **Sem execução real na homologação neste commit:** a análise é estática e o código precisa ser validado no ambiente GCONF. Não afirmar que todos os campos ou as abas estão cobertos até ler o inventário gerado na execução.
+
+## [ATUALIZAÇÃO] Novos campos identificados na gravação original
+
+Quatro CTs adicionais (`LICENCA-CT10`, `LICENCA-CT11`, `LICENCA-CT12`, `MONITOR-CT11`) ampliam a primeira fase de 4 para 8 casos. A primeira fase contempla agora datas, faturamento, checkbox Prime e preenchimento de filtros do Monitor. O teste monetário exige um cabeçalho financeiro identificável dentro da Nova Licença; se não houver, produz falha diagnóstica, sem editar coluna incerta.
+
+Total atual: **23 CTs selecionados (8 prioritários + 15 anteriores)**. A gravação não prova que todos os campos, abas e regras contratuais foram mapeados; veja [matriz completa de observações e lacunas](matriz-codegen-preenchimento-gconf.md).
