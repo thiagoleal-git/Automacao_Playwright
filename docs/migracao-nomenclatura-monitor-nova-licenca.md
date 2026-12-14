@@ -51,3 +51,7 @@ npm run test:gconf:regressao -- --grep "@nova-licenca" --headed
 ```
 
 O executor `npm run test:gconf:monitor:visual` continua executando os **8 CTs de preenchimento** antes dos **15 anteriores**, em duas fases. As regras, flags de autorização e tratamento de `skipped` permanecem inalterados. **Nenhuma aprovação funcional decorre apenas dessa renomeação.**
+
+## Ampliação de cobertura após a renomeação
+
+Foram adicionados `MONITOR-CT24`, `MONITOR-CT25` e `MONITOR-CT26` com nomenclatura já alinhada à tela **Monitor de Contratos → Nova licença**. Total atualizado: **26 CTs do Monitor de Contratos** e **71 CTs GCONF**. Os códigos históricos `MONITOR-CT01`–`CT23` não foram alterados.

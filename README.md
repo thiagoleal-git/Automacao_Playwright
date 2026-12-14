@@ -1,3 +1,11 @@
+## Nova licença — preenchimento integral validável (inventário de 28 controles)
+
+O inventário real `MONITOR-CT18` encontrou **13 controles habilitados** e **15 controles desabilitados**. Entre os habilitados, cinco não estavam nos CTs anteriores: empresa (`lic_cd_empresa`), classificação (`lic_tp_classificacao`), Prime (`lic_fl_prime`), mês de reajuste (`lic_cd_mes_reajuste`) e dia de faturamento (`lic_dd_faturamento`).
+
+**MONITOR-CT24** preenche e confere os 13 controles habilitados. **MONITOR-CT25** repete outra variação e valida calendários segmentados. **MONITOR-CT26** verifica os 15 campos bloqueados (inclusive valores e datas informativas) sem editá-los. São testes de formulário temporário: **nenhum realiza salvamento**.
+
+O executor `npm run test:gconf:monitor:visual` agora roda **3 fases**: primeiro CT24/CT25, depois 9 cenários prioritários adicionais e por fim 15 CTs anteriores. O projeto tem **71 CTs GCONF**, dos quais **26 do Monitor de Contratos**. Os resultados da execução visual dependem do navegador e dos dados reais de homologação.
+
 
 ## Padrão atual de nomenclatura — Monitor de Contratos
 

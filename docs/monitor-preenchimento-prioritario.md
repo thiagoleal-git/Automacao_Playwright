@@ -69,3 +69,7 @@ Total atual: **23 CTs selecionados (8 prioritários + 15 anteriores)**. A grava�
 ### Padronização de nomes do fluxo
 
 Os cenários da ação **Nova licença** da tela **Monitor de Contratos** usam agora IDs `MONITOR-CT12` a `MONITOR-CT23`, na pasta `MonitorContratos/NovaLicenca`. Esta alteração não modifica a validação funcional; veja [mapeamento de IDs antigos](migracao-nomenclatura-monitor-nova-licenca.md).
+
+## Revisão do inventário e ordem de execução
+
+Com os dados reais do inventário, foram adicionados **MONITOR-CT24–CT26**, elevando o total a **26 CTs do Monitor de Contratos** (11 prioritários e 15 anteriores). O executor possui **3 fases**: CT24/CT25 (preenchimento integral dos 13 controles habilitados) primeiro; os outros 9 prioritários, incluindo CT26 (campos bloqueados), depois; os 15 anteriores por último. Nenhum CT24–CT26 salva contratos.

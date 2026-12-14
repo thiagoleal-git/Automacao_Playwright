@@ -63,3 +63,16 @@ Os controles de valor `lic_vl_everest`, `lic_vl_datacenter`, `lic_vl_adicional`,
 A automação agora exporta `test-results/inventario-monitor-nova-licenca.json`, contendo ID, tipo, tag, nome, marcador obrigatório, desabilitado e somente leitura, **sem valores reais de clientes nem credenciais**. Esse arquivo deve ser inspecionado antes de implementar preenchimento automático de todos os 28 controles. **Não preencher ID de licença, chave ou campos calculados por suposição.**
 
 A falha de `MONITOR-CT02` a `CT05` foi consistente no log: após consulta sem linhas visíveis, o oráculo exigiu texto `Nenhuma linha|Nenhum registro` e não o encontrou. Esse log isolado não prova defeito do GCONFIG; são necessárias evidências da grade ou trace para definir o estado vazio correto.
+
+
+## [VALIDAÇÃO] Ampliação baseada no JSON do MONITOR-CT18
+
+O arquivo `inventario-monitor-nova-licenca.json` confirmou precisamente **28 IDs de controles visíveis**:
+- **13 habilitados:** `lic_cd_empresa`, `lic_at_tipo_licenca`, `lic_at_tipo_hospedagem`, `lic_nr_usuarios`, `lic_cd_cliente`, `lic_tp_classificacao`, `lic_fl_prime`, `lic_at_status_licenca`, `lic_at_segmento`, `lic_nr_contrato`, `lic_cd_serie`, `lic_cd_mes_reajuste`, `lic_dd_faturamento`.
+- **15 bloqueados:** `lic_id_licenca`, `lic_contato_principal`, `lic_telefone`, `lic_email`, `lic_entidade`, `lic_vl_everest`, `lic_vl_datacenter`, `lic_vl_adicional`, `lic_vl_desconto`, `lic_vl_acrescimo`, `lic_vl_total`, `lic_chave`, `lic_dh_criacao`, `lic_dh_liberacao`, `lic_at_situacao`.
+
+**Não são 28 campos para digitar.** Há 13 campos habilitados e 15 que precisam permanecer desabilitados nesta tela inicial. Os seis `lic_vl_*` são bloqueados; a edição de eventual grade financeira é fluxo separado, que exige coluna e regra confirmadas. Os dois `lic_dh_*` também são bloqueados. Calendários segmentados observados no codegen não aparecem como `id^="lic_"` no inventário, portanto devem ser validados separadamente.
+
+**Novos cenários:** `MONITOR-CT24` (13 habilitados), `MONITOR-CT25` (13 + calendários) e `MONITOR-CT26` (15 bloqueados). As variantes A e B usam números diferentes; opções `A`, `Janeiro`, `7` vieram da gravação original. A empresa pode vir de `GCONF_LICENCA_EMPRESA` ou de uma opção exibida pela interface. Não salvar.
+
+**Resultado aguardado:** ainda não há execução de CT24–CT26 em homologação. Não considerar preenchimento integral da tela aprovado sem o reteste e sem eventuais ajustes de localizadores que a UI real revelar.
