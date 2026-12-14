@@ -32,6 +32,7 @@ Then('o inventário dos filtros do Monitor deve estar disponível', async ({ pag
     expect(campos, 'O inventário deve existir').toBeTruthy();
     expect(campos.length, 'O Monitor deve apresentar pelo menos um filtro editável')
         .toBeGreaterThan(0);
-    await expect(page.getByRole('combobox', { name: 'Todas', exact: true }).first(),
-        'Seletor de situação deve permanecer disponível após consultar').toBeVisible();
+    // A opção deixa de ser "Todas" após selecionar "Ativo"; evitar oráculo de nome antigo.
+    await expect(page.locator('#contract_monitor_table'),
+        'A consulta deve manter a grade do Monitor disponível').toBeVisible();
 });
