@@ -45,16 +45,14 @@ async function escolherOpcao(page, id, rotulo) {
         return;
     }
     if (qtdOpcoes > 1) {
-        throw new Error('Opção ambígua em ' + id + ': ' + rotulo
-            + '. Opções encontradas: ' + qtdOpcoes);
+        throw new Error('Opção ambígua em ' + id + '. Opções encontradas: ' + qtdOpcoes);
     }
 
     // Fallback observado no Codegen: alguns autocompletes MUI usam labels.
     const porLabel = page.getByLabel(rotulo, { exact: true }).filter({ visible: true });
     const qtdLabels = await porLabel.count();
     if (qtdLabels !== 1) {
-        throw new Error('Opção indisponível ou ambígua em ' + id + ': ' + rotulo
-            + ' (opções=' + qtdOpcoes + ', labels=' + qtdLabels + ')');
+        throw new Error('Opção indisponível ou ambígua em ' + id + ' (opções=' + qtdOpcoes + ', labels=' + qtdLabels + ')');
     }
     await porLabel.click();
 }
@@ -177,6 +175,12 @@ When('audito os campos da Nova licença para o tipo {string} sem gravar',
         };
         auditorias.set(page, resultado);
         try {
+            // Pré-condição reproduzida do Codegen: selecionar empresa antes do tipo.
+            // A empresa foi registrada na gravação; nenhuma licença será salva.
+            const empresaReferencia = (process.env.GCONF_LICENCA_EMPRESA || '').trim()
+                || 'ACOM SISTEMAS CORPORATIVOS';
+            await escolherOpcao(page, 'lic_cd_empresa', empresaReferencia);
+            resultado.aposEmpresa = await registrarEstado(page, tipo + '/empresa selecionada');
             await escolherOpcao(page, 'lic_at_tipo_licenca', tipo);
             resultado.aposTipo = await registrarEstado(page, tipo + '/selecionado');
 
