@@ -32,14 +32,14 @@ test('Sistemas, Aplicativos, Tipos de Serviço e Serviços são submenus de Cada
     }
 });
 
-test('Monitor de Contratos e a ação Nova licença ficam fora de Cadastro e possuem os 23 cenários', () => {
+test('Monitor de Contratos e a ação Nova licença ficam fora de Cadastro e possuem os 26 cenários', () => {
     const monitor = join(features, 'MonitorContratos');
     const novaLicenca = join(monitor, 'NovaLicenca');
     assert.ok(existsSync(monitor), 'Pasta do Monitor não encontrada');
     assert.ok(existsSync(novaLicenca), 'Pasta da ação Nova licença não encontrada');
     assert.equal(existsSync(join(monitor, 'Licencas')), false, 'A antiga pasta não deve continuar duplicada');
-    assert.equal(listarFeatures(monitor).length, 23);
-    assert.equal(listarFeatures(novaLicenca).length, 12);
+    assert.equal(listarFeatures(monitor).length, 26);
+    assert.equal(listarFeatures(novaLicenca).length, 15);
     assert.equal(listarFeatures(monitor).length - listarFeatures(novaLicenca).length, 11);
     assert.equal(existsSync(join(features, 'Cadastro', 'MonitorContratos')), false);
     assert.equal(existsSync(join(features, 'Cadastro', 'NovaLicenca')), false);
@@ -58,9 +58,9 @@ test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
     assert.equal(existsSync(join(steps, 'Cadastro', 'NovaLicenca')), false);
 });
 
-test('GCONF mantém 68 CTs únicos com Gherkin e catálogo sincronizado', () => {
+test('GCONF mantém 71 CTs únicos com Gherkin e catálogo sincronizado', () => {
     const arquivos = listarFeatures(features);
-    assert.equal(arquivos.length, 68);
+    assert.equal(arquivos.length, 71);
     const codigos = new Set();
 
     for (const caminho of arquivos) {
@@ -80,12 +80,12 @@ test('GCONF mantém 68 CTs únicos com Gherkin e catálogo sincronizado', () => 
 });
 
 
-test('Nova licença mantém nomenclatura do Monitor e códigos MONITOR-CT12 a MONITOR-CT23', () => {
+test('Nova licença mantém nomenclatura do Monitor e códigos MONITOR-CT12 a MONITOR-CT26', () => {
     const pasta = join(features, 'MonitorContratos', 'NovaLicenca');
     const registros = listarFeatures(pasta).map(caminho => ({
         caminho, conteudo: readFileSync(caminho, 'utf8'),
     }));
-    assert.equal(registros.length, 12);
+    assert.equal(registros.length, 15);
     const ids = registros.map(({ caminho, conteudo }) => {
         assert.match(conteudo, /@nova-licenca/);
         assert.match(conteudo, /^Funcionalidade: Monitor de Contratos - Nova licença - /m);
@@ -95,7 +95,7 @@ test('Nova licença mantém nomenclatura do Monitor e códigos MONITOR-CT12 a MO
         assert.ok(id, 'A feature deve identificar a tela real: ' + caminho);
         return id;
     }).sort((a, b) => Number(a.split('CT')[1]) - Number(b.split('CT')[1]));
-    const esperado = Array.from({ length: 12 },
+    const esperado = Array.from({ length: 15 },
         (_, indice) => 'MONITOR-CT' + String(indice + 12).padStart(2, '0'));
     assert.deepEqual(ids, esperado);
 });

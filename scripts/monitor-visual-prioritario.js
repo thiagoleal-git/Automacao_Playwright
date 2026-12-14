@@ -1,5 +1,5 @@
 // [DESCOberta] Seleciona os CTs do Monitor de Contratos / Nova licença pelos códigos e pelas tags BDD.
-// [VALIDAÇÃO] Executa novos CTs de preenchimento ANTES dos 15 casos existentes, em duas rodadas.
+// [VALIDAÇÃO] Executa novos CTs de preenchimento ANTES dos 15 casos existentes, em três rodadas.
 // [EVIDÊNCIAS ESPERADAS] Preserva resumo, HTML, traces e prints de cada fase separadamente.
 'use strict';
 
@@ -13,13 +13,19 @@ const pastaResultados = path.join(raiz, 'test-results');
 function montarPlanos() {
     return [
         {
-            titulo: '1/2 - NOVOS CENÁRIOS DE PREENCHIMENTO (8 CTs)',
-            comando: 'npm run test:gconf:regressao -- --grep "@preenchimento-prioritario" --headed --output=test-results/monitor-preenchimento',
-            resumo: 'resumo-monitor-preenchimento.md',
-            html: 'html-monitor-preenchimento',
+            titulo: '1/3 - PREENCHIMENTO INTEGRAL DA NOVA LICENÇA (2 CTs)',
+            comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT24|MONITOR-CT25" --headed --output=test-results/monitor-preenchimento-total',
+            resumo: 'resumo-monitor-preenchimento-total.md',
+            html: 'html-monitor-preenchimento-total',
         },
         {
-            titulo: '2/2 - CENÁRIOS ANTERIORES DO MONITOR (15 CTs)',
+            titulo: '2/3 - DEMAIS CENÁRIOS PRIORITÁRIOS (9 CTs)',
+            comando: 'npm run test:gconf:regressao -- --grep "@preenchimento-prioritario" --grep-invert "MONITOR-CT24|MONITOR-CT25" --headed --output=test-results/monitor-preenchimento-complementar',
+            resumo: 'resumo-monitor-preenchimento-complementar.md',
+            html: 'html-monitor-preenchimento-complementar',
+        },
+        {
+            titulo: '3/3 - CENÁRIOS ORIGINAIS DO MONITOR (15 CTs)',
             comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT" --grep-invert "@preenchimento-prioritario" --headed --output=test-results/monitor-demais',
             resumo: 'resumo-monitor-demais.md',
             html: 'html-monitor-demais',
@@ -56,8 +62,8 @@ function executar() {
     const status = [];
     console.log('Monitor de Contratos - Execução visual prioritária');
     console.log('Velocidade entre ações Playwright: ' + ambiente.GCONF_SLOW_MO + ' ms');
-    console.log('Total previsto: 23 CTs selecionados (8 novos + 15 anteriores).');
-    console.log('A ação Nova licença não executa salvamentos nos novos CTs.');
+    console.log('Total previsto: 26 CTs selecionados (2 integrais + 9 complementares + 15 anteriores).');
+    console.log('Os CTs 24-26 não executam salvamentos; os demais preservam suas autorizações.');
 
     for (const plano of planos) {
         console.log('\n========== ' + plano.titulo + ' ==========');

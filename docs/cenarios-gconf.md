@@ -1,6 +1,6 @@
 # Catálogo de cenários do GCONF
 
-**Versão em desenvolvimento:** 68 CTs GCONF (60 anteriores + 8 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
+**Versão em desenvolvimento:** 71 CTs GCONF (60 anteriores + 11 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
 
 O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Nova licença é uma ação dentro da tela Monitor de Contratos, não um módulo independente. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
@@ -76,10 +76,13 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT21](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct21_nova_licenca_datas_e_faturamento.feature) | — | Nova licença — Preenche três calendários, dia de faturamento e Prime sem salvar licença. |
 | [MONITOR-CT22](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct22_nova_licenca_campo_monetario.feature) | — | Nova licença — Audita cabeçalho financeiro, edita valor temporário e cancela, sem salvar licença. |
 | [MONITOR-CT23](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct23_nova_licenca_preenchimento_geral_datas_valores.feature) | — | Nova licença — Preenchimento integrado de campos mapeados, datas, faturamento e valor, com cancelamento e sem Salvar. |
+| [MONITOR-CT24](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct24_nova_licenca_preenchimento_total_a.feature) | — | Nova licença — Preenche e confere todos os 13 campos habilitados identificados no inventário, sem salvar. |
+| [MONITOR-CT25](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct25_nova_licenca_preenchimento_total_b_e_datas.feature) | — | Nova licença — Segunda variação dos 13 campos habilitados e verificação dos calendários, sem salvar. |
+| [MONITOR-CT26](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct26_nova_licenca_campos_bloqueados.feature) | — | Nova licença — Confere 15 controles desabilitados, inclusive valores informativos e datas bloqueadas. |
 
 ## Cobertura atual
 
-O catálogo contém **68 cenários GCONF**, sendo 23 de Monitor de Contratos e Licenças. Os oito novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **71 cenários GCONF**, sendo 26 do Monitor de Contratos (incluindo Nova licença). Os onze novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
@@ -99,4 +102,4 @@ Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos
 
 ## Identificação das funcionalidades na tela
 
-**Tela do GCONFIG:** Monitor de Contratos. **Ação dentro da tela:** Nova licença. Todos os cenários usam o prefixo `MONITOR-CT` para corresponder ao menu real. Os IDs antigos `LICENCA-CT01` até `LICENCA-CT12` foram preservados na [tabela de equivalência](migracao-nomenclatura-monitor-nova-licenca.md) para localizar evidências históricas.
+**Tela do GCONFIG:** Monitor de Contratos. **Ação dentro da tela:** Nova licença. Todos os cenários dessa tela usam o prefixo `MONITOR-CT` para corresponder ao menu real. Os IDs antigos `LICENCA-CT01` até `LICENCA-CT12` foram preservados na [tabela de equivalência](migracao-nomenclatura-monitor-nova-licenca.md) para localizar evidências históricas.
