@@ -79,14 +79,18 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT24](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct24_nova_licenca_preenchimento_total_a.feature) | — | Nova licença — Preenche e confere todos os 13 campos habilitados identificados no inventário, sem salvar. |
 | [MONITOR-CT25](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct25_nova_licenca_preenchimento_total_b_e_datas.feature) | — | Nova licença — Segunda variação dos 13 campos habilitados e verificação dos calendários, sem salvar. |
 | [MONITOR-CT26](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct26_nova_licenca_campos_bloqueados.feature) | — | Nova licença — Confere 15 controles desabilitados, inclusive valores informativos e datas bloqueadas. |
+| [MONITOR-CT27](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct27_nova_licenca_auditoria_demonstracao.feature) | — | Nova licença — Auditoria de campos condicionais para Demonstração / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
+| [MONITOR-CT28](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct28_nova_licenca_auditoria_locacao.feature) | — | Nova licença — Auditoria de campos condicionais para Locação / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
+| [MONITOR-CT29](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct29_nova_licenca_auditoria_venda.feature) | — | Nova licença — Auditoria de campos condicionais para Venda / Data center ACOM e próprio, Prime marcado/desmarcado, sem salvar. |
+| [MONITOR-CT30](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct30_nova_licenca_auditoria_servicos.feature) | — | Nova licença — Auditoria de campos condicionais para Serviços / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
 
 ## Cobertura atual
 
-O catálogo contém **71 cenários GCONF**, sendo 26 do Monitor de Contratos (incluindo Nova licença). Os onze novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **75 cenários GCONF**, sendo 30 do Monitor de Contratos (incluindo Nova licença). Os quinze cenários prioritários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/NovaLicenca/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/NovaLicenca/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 11 CTs da grade estão em `Feature/MonitorContratos/` e os 19 CTs de Nova licença estão em `Feature/MonitorContratos/NovaLicenca/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/NovaLicenca/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 

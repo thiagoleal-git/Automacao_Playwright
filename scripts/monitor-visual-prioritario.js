@@ -1,5 +1,5 @@
 // [DESCOberta] Seleciona os CTs do Monitor de Contratos / Nova licença pelos códigos e pelas tags BDD.
-// [VALIDAÇÃO] Executa novos CTs de preenchimento ANTES dos 15 casos existentes, em três rodadas.
+// [VALIDAÇÃO] Executa novos CTs de preenchimento ANTES dos 15 casos existentes, em quatro rodadas.
 // [EVIDÊNCIAS ESPERADAS] Preserva resumo, HTML, traces e prints de cada fase separadamente.
 'use strict';
 
@@ -13,19 +13,25 @@ const pastaResultados = path.join(raiz, 'test-results');
 function montarPlanos() {
     return [
         {
-            titulo: '1/3 - PREENCHIMENTO INTEGRAL DA NOVA LICENÇA (2 CTs)',
+            titulo: '1/4 - AUDITORIA DE REGRAS CONDICIONAIS (4 CTs)',
+            comando: 'npm run test:gconf:regressao -- --grep "@auditoria-condicional" --headed --output=test-results/monitor-auditoria-condicional',
+            resumo: 'resumo-monitor-auditoria-condicional.md',
+            html: 'html-monitor-auditoria-condicional',
+        },
+        {
+            titulo: '2/4 - PREENCHIMENTO INTEGRAL DA NOVA LICENÇA (2 CTs)',
             comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT24|MONITOR-CT25" --headed --output=test-results/monitor-preenchimento-total',
             resumo: 'resumo-monitor-preenchimento-total.md',
             html: 'html-monitor-preenchimento-total',
         },
         {
-            titulo: '2/3 - DEMAIS CENÁRIOS PRIORITÁRIOS (9 CTs)',
-            comando: 'npm run test:gconf:regressao -- --grep "@preenchimento-prioritario" --grep-invert "MONITOR-CT24|MONITOR-CT25" --headed --output=test-results/monitor-preenchimento-complementar',
+            titulo: '3/4 - DEMAIS CENÁRIOS PRIORITÁRIOS (9 CTs)',
+            comando: 'npm run test:gconf:regressao -- --grep "@preenchimento-prioritario" --grep-invert "MONITOR-CT24|MONITOR-CT25|@auditoria-condicional" --headed --output=test-results/monitor-preenchimento-complementar',
             resumo: 'resumo-monitor-preenchimento-complementar.md',
             html: 'html-monitor-preenchimento-complementar',
         },
         {
-            titulo: '3/3 - CENÁRIOS ORIGINAIS DO MONITOR (15 CTs)',
+            titulo: '4/4 - CENÁRIOS ORIGINAIS DO MONITOR (15 CTs)',
             comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT" --grep-invert "@preenchimento-prioritario" --headed --output=test-results/monitor-demais',
             resumo: 'resumo-monitor-demais.md',
             html: 'html-monitor-demais',
@@ -62,8 +68,8 @@ function executar() {
     const status = [];
     console.log('Monitor de Contratos - Execução visual prioritária');
     console.log('Velocidade entre ações Playwright: ' + ambiente.GCONF_SLOW_MO + ' ms');
-    console.log('Total previsto: 26 CTs selecionados (2 integrais + 9 complementares + 15 anteriores).');
-    console.log('Os CTs 24-26 não executam salvamentos; os demais preservam suas autorizações.');
+    console.log('Total previsto: 30 CTs selecionados (4 auditorias + 2 integrais + 9 complementares + 15 anteriores).');
+    console.log('Os CTs 24-30 não executam salvamentos; os demais preservam suas autorizações.');
 
     for (const plano of planos) {
         console.log('\n========== ' + plano.titulo + ' ==========');

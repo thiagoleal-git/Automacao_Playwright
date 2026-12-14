@@ -20,6 +20,10 @@ const arquivos = [
     'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct24_nova_licenca_preenchimento_total_a.feature',
     'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct25_nova_licenca_preenchimento_total_b_e_datas.feature',
     'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct26_nova_licenca_campos_bloqueados.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct27_nova_licenca_auditoria_demonstracao.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct28_nova_licenca_auditoria_locacao.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct29_nova_licenca_auditoria_venda.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct30_nova_licenca_auditoria_servicos.feature',
 ];
 
 test('novos CTs têm códigos únicos e prioridade explícita', () => {
@@ -37,20 +41,21 @@ test('novos CTs têm códigos únicos e prioridade explícita', () => {
         'MONITOR-CT18', 'MONITOR-CT19', 'MONITOR-CT20',
         'MONITOR-CT21', 'MONITOR-CT22', 'MONITOR-CT23', 'MONITOR-CT10', 'MONITOR-CT11',
         'MONITOR-CT24', 'MONITOR-CT25', 'MONITOR-CT26',
+        'MONITOR-CT27', 'MONITOR-CT28', 'MONITOR-CT29', 'MONITOR-CT30',
     ]);
     assert.equal(new Set(codigos).size, arquivos.length);
 });
 
-test('executor visual executa preenchimento integral primeiro e preserva relatórios de cada fase', () => {
+test('executor visual executa auditoria antes do preenchimento e preserva quatro relatórios', () => {
     const planos = montarPlanos();
-    assert.equal(planos.length, 3);
-    assert.match(planos[0].comando, /--grep "MONITOR-CT24\|MONITOR-CT25"/);
-    assert.match(planos[0].comando, /--headed/);
-    assert.match(planos[1].comando, /--grep "@preenchimento-prioritario"/);
-    assert.match(planos[1].comando, /--grep-invert "MONITOR-CT24\|MONITOR-CT25"/);
-    assert.match(planos[2].comando, /--grep "MONITOR-CT"/);
-    assert.match(planos[2].comando, /--grep-invert "@preenchimento-prioritario"/);
+    assert.equal(planos.length, 4);
+    assert.match(planos[0].comando, /--grep "@auditoria-condicional"/);
+    assert.match(planos[1].comando, /--grep "MONITOR-CT24\|MONITOR-CT25"/);
+    assert.match(planos[2].comando, /--grep "@preenchimento-prioritario"/);
+    assert.match(planos[2].comando, /--grep-invert "MONITOR-CT24\|MONITOR-CT25\|@auditoria-condicional"/);
+    assert.match(planos[3].comando, /--grep "MONITOR-CT"/);
+    assert.match(planos[3].comando, /--grep-invert "@preenchimento-prioritario"/);
     assert.ok(planos.every(p => p.comando.includes('--headed')));
-    assert.equal(new Set(planos.map(p => p.resumo)).size, 3);
-    assert.equal(new Set(planos.map(p => p.html)).size, 3);
+    assert.equal(new Set(planos.map(p => p.resumo)).size, 4);
+    assert.equal(new Set(planos.map(p => p.html)).size, 4);
 });

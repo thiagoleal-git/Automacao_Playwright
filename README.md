@@ -1,3 +1,11 @@
+## Auditoria de regras condicionais — Monitor de Contratos / Nova licença
+
+A descoberta SQL no `GCONFWEB` mostrou **157 licenças**, sendo **2 Prime=S**, ambas com classificação, status e homologação informados; as **155 Prime=N** não têm essas três informações. Essa correlação **não prova** que Prime seja a regra de habilitação da UI.
+
+Foram criados `MONITOR-CT27`–`MONITOR-CT30` para registrar no **formulário novo**, sem Salvar, visibilidade, habilitação, somente leitura e obrigatoriedade antes/depois de Prime. Os CTs percorrem somente as combinações encontradas no banco: Demonstração/ACOM, Locação/ACOM, Venda/ACOM e próprio, Serviços/ACOM. Não capturam `.value` dos campos nem clientes/CNPJs.
+
+Execute **somente a auditoria**: `npm run test:gconf:monitor:auditoria`. Cada CT gera `test-results/auditoria-condicional-MONITOR-CT27.json` (até CT30), inclusive com resultados parciais em caso de falha. O executor visual completo agora tem **4 fases** e começa pela auditoria. A cobertura declarada passa a **75 CTs GCONF (30 do Monitor)**. A validação funcional no navegador ainda é necessária.
+
 ## Nova licença — preenchimento integral validável (inventário de 28 controles)
 
 O inventário real `MONITOR-CT18` encontrou **13 controles habilitados** e **15 controles desabilitados**. Entre os habilitados, cinco não estavam nos CTs anteriores: empresa (`lic_cd_empresa`), classificação (`lic_tp_classificacao`), Prime (`lic_fl_prime`), mês de reajuste (`lic_cd_mes_reajuste`) e dia de faturamento (`lic_dd_faturamento`).

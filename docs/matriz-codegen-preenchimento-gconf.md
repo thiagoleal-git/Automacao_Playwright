@@ -76,3 +76,15 @@ O arquivo `inventario-monitor-nova-licenca.json` confirmou precisamente **28 IDs
 **Novos cenários:** `MONITOR-CT24` (13 habilitados), `MONITOR-CT25` (13 + calendários) e `MONITOR-CT26` (15 bloqueados). As variantes A e B usam números diferentes; opções `A`, `Janeiro`, `7` vieram da gravação original. A empresa pode vir de `GCONF_LICENCA_EMPRESA` ou de uma opção exibida pela interface. Não salvar.
 
 **Resultado aguardado:** ainda não há execução de CT24–CT26 em homologação. Não considerar preenchimento integral da tela aprovado sem o reteste e sem eventuais ajustes de localizadores que a UI real revelar.
+
+## [DESCOBERTA] Banco GCONFWEB e validação de condições (14/12/2026)
+
+O SQL Server contém 157 licenças: Prime=S em 2, ambas com status, classificação e homologação preenchidos; Prime=N em 155, nenhuma com esses três campos preenchidos. A correlação não comprova a lógica de habilitação. Tipos e hospedagens observados: Demonstração/ACOM, Locação/ACOM, Venda/ACOM e próprio, Serviços/ACOM.
+
+## [VALIDAÇÃO] Auditoria de interface sem gravação
+
+Os CTs `MONITOR-CT27` a `MONITOR-CT30` alternam tipo, hospedagem e Prime no formulário Novo e comparam estado de controles e calendários. Não presumem 13 habilitados/15 bloqueados sob todas as condições, não leem valores e não salvam. O inventário MONITOR-CT18 continua sendo apenas a fotografia do estado inicial.
+
+## [EVIDÊNCIAS ESPERADAS]
+
+`test-results/auditoria-condicional-MONITOR-CT27.json` até `CT30.json`, com diffs Prime N/S. A execução em homologação ainda não foi comprovada. Se o estado variar, adaptar CT24-CT26 somente após inspeção do resultado.
