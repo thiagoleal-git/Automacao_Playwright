@@ -17,6 +17,8 @@ Automacao/testes-api/resultados/
 !.env.example
 dados_acesso.json
 dados_acesso.local.json
+# Massa autorizada de homologação (não publicar CNPJ nem dados internos)
+dados_ciclo_contrato.local.json
 
 *.log
 *.tmp
