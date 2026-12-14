@@ -61,7 +61,7 @@ function rotuloSeguro(texto, limite = 45) {
         .replace(/^-|-$/g, '').slice(0, limite) || 'nao-identificado';
 }
 function nomeUnicoDoErro(teste, resultado, etapa) {
-    const fluxo = rotuloSeguro(fluxoDoCenario(teste), 24);
+    const fluxo = rotuloSeguro(fluxoDoCenario(teste), 40);
     const codigo = rotuloSeguro(codigoDoCenario(teste.title) || 'SEM-CT', 25);
     const tentativa = String(resultado.retry + 1).padStart(2, '0');
     const instante = new Date().toISOString().replace(/\D/g, '').slice(0, 17);
