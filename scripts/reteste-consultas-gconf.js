@@ -1,4 +1,4 @@
-// [DESCOBERTA] Executa somente consultas de Licenças que não clicam em Salvar.
+// [DESCOBERTA] Executa somente consultas do Monitor de Contratos - Nova licença que não clicam em Salvar.
 // [VALIDAÇÃO] Acompanha os dois CTs com progresso no console sem navegador visível.
 // [EVIDÊNCIAS ESPERADAS] Grava log completo e diferencia passou/falhou/ignorado.
 'use strict';
@@ -16,7 +16,7 @@ let parcial = '';
 let falhaAoIniciar = null;
 
 const semCor = texto => String(texto).replace(/\x1b\[[0-9;]*m/g, '');
-const comando = 'npm run test:gconf:regressao -- --grep "LICENCA-CT01|LICENCA-CT03"';
+const comando = 'npm run test:gconf:regressao -- --grep "MONITOR-CT12|MONITOR-CT14"';
 
 function registrarTrecho(texto) {
     parcial += semCor(texto);
@@ -43,8 +43,8 @@ function progresso() {
 const saida = fs.createWriteStream(destino, { flags: 'w' });
 const ambiente = { ...process.env, GCONF_SLOW_MO: '0', FORCE_COLOR: '0' };
 
-console.log('Regressão GCONF — consultas de Licenças (sem salvar dados)');
-console.log('CTs: LICENCA-CT01 e LICENCA-CT03. Log: ' + destino);
+console.log('Regressão GCONF — consultas do Monitor de Contratos - Nova licença (sem salvar dados)');
+console.log('CTs: MONITOR-CT12 e MONITOR-CT14. Log: ' + destino);
 console.log('Credenciais são lidas somente de variáveis ou configurações locais.');
 
 const filho = spawn(comando, {

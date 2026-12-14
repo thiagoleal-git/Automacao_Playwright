@@ -9,12 +9,12 @@ const { montarPlanos } = require('../../../scripts/monitor-visual-prioritario');
 
 const raiz = path.resolve(__dirname, '../../..');
 const arquivos = [
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct07_auditar_campos_licenca.feature',
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct08_preencher_campos_gerais.feature',
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct09_variar_preenchimento.feature',
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct10_datas_e_faturamento.feature',
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct11_campo_monetario.feature',
-    'Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct12_preenchimento_geral_datas_valores.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct18_nova_licenca_auditar_campos_licenca.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct19_nova_licenca_preencher_campos_gerais.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct20_nova_licenca_variar_preenchimento.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct21_nova_licenca_datas_e_faturamento.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct22_nova_licenca_campo_monetario.feature',
+    'Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct23_nova_licenca_preenchimento_geral_datas_valores.feature',
     'Automacao/GCONF/Feature/MonitorContratos/monitor_ct10_auditar_preencher_filtros.feature',
     'Automacao/GCONF/Feature/MonitorContratos/monitor_ct11_preencher_todos_filtros.feature',
 ];
@@ -26,13 +26,13 @@ test('novos CTs têm códigos únicos e prioridade explícita', () => {
         assert.match(texto, /@preenchimento-prioritario/);
         assert.match(texto, /@sem-escrita/);
         assert.doesNotMatch(texto, /^\s*(?:E|Quando)\s+.*\bsalvo\b/gim);
-        const codigo = texto.match(/Cenário:\s+((?:LICENCA|MONITOR)-CT\d+)/);
+        const codigo = texto.match(/Cenário:\s+(MONITOR-CT\d+)/);
         assert.ok(codigo, 'CT precisa de código único: ' + arquivo);
         codigos.push(codigo[1]);
     }
     assert.deepEqual(codigos, [
-        'LICENCA-CT07', 'LICENCA-CT08', 'LICENCA-CT09',
-        'LICENCA-CT10', 'LICENCA-CT11', 'LICENCA-CT12', 'MONITOR-CT10', 'MONITOR-CT11',
+        'MONITOR-CT18', 'MONITOR-CT19', 'MONITOR-CT20',
+        'MONITOR-CT21', 'MONITOR-CT22', 'MONITOR-CT23', 'MONITOR-CT10', 'MONITOR-CT11',
     ]);
     assert.equal(new Set(codigos).size, arquivos.length);
 });
@@ -43,7 +43,7 @@ test('executor visual roda preenchimentos antes dos CTs anteriores e preserva ev
     assert.match(planos[0].comando, /--grep "@preenchimento-prioritario"/);
     assert.match(planos[0].comando, /--headed/);
     assert.doesNotMatch(planos[0].comando, /--grep-invert/);
-    assert.match(planos[1].comando, /MONITOR-CT\|LICENCA-CT/);
+    assert.match(planos[1].comando, /--grep "MONITOR-CT"/);
     assert.match(planos[1].comando, /--grep-invert "@preenchimento-prioritario"/);
     assert.match(planos[1].comando, /--headed/);
     assert.notEqual(planos[0].resumo, planos[1].resumo);

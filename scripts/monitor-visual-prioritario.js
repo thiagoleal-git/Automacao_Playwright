@@ -1,4 +1,4 @@
-// [DESCOberta] Seleciona os CTs do Monitor/Licenças pelos códigos e pelas tags BDD.
+// [DESCOberta] Seleciona os CTs do Monitor de Contratos / Nova licença pelos códigos e pelas tags BDD.
 // [VALIDAÇÃO] Executa novos CTs de preenchimento ANTES dos 15 casos existentes, em duas rodadas.
 // [EVIDÊNCIAS ESPERADAS] Preserva resumo, HTML, traces e prints de cada fase separadamente.
 'use strict';
@@ -20,7 +20,7 @@ function montarPlanos() {
         },
         {
             titulo: '2/2 - CENÁRIOS ANTERIORES DO MONITOR (15 CTs)',
-            comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT|LICENCA-CT" --grep-invert "@preenchimento-prioritario" --headed --output=test-results/monitor-demais',
+            comando: 'npm run test:gconf:regressao -- --grep "MONITOR-CT" --grep-invert "@preenchimento-prioritario" --headed --output=test-results/monitor-demais',
             resumo: 'resumo-monitor-demais.md',
             html: 'html-monitor-demais',
         },
@@ -57,7 +57,7 @@ function executar() {
     console.log('Monitor de Contratos - Execução visual prioritária');
     console.log('Velocidade entre ações Playwright: ' + ambiente.GCONF_SLOW_MO + ' ms');
     console.log('Total previsto: 23 CTs selecionados (8 novos + 15 anteriores).');
-    console.log('Licenças não são gravadas automaticamente pelos novos CTs.');
+    console.log('A ação Nova licença não executa salvamentos nos novos CTs.');
 
     for (const plano of planos) {
         console.log('\n========== ' + plano.titulo + ' ==========');

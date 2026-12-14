@@ -52,7 +52,7 @@ function fluxoDoCenario(teste) {
     const arquivo = (teste.location?.file || '').replaceAll('\\', '/');
     const partes = (arquivo.split('/Feature/')[1] || '').split('/');
     if (partes[0] === 'Cadastro') return partes[1] || 'Cadastro';
-    if (partes[0] === 'MonitorContratos' && partes[1] === 'Licencas') return 'Licencas';
+    if (partes[0] === 'MonitorContratos' && partes[1] === 'NovaLicenca') return 'MonitorContratos-NovaLicenca';
     return partes[0] || 'GCONF';
 }
 function rotuloSeguro(texto, limite = 45) {
@@ -154,7 +154,7 @@ function motivoDoSkip(teste) {
 
 function categoriaDoSkip(motivo) {
     if (/GCONF_PERMITIR_GRAVACAO_LICENCA|cria[cç][aã]o\/edi[cç][aã]o de licen[cç]as/i.test(motivo)) {
-        return 'Autorização de licenças';
+        return 'Autorização para Nova licença';
     }
     if (/GCONF_PERMITIR_GRAVACAO_NOVOS|Cadastros novos exigem/i.test(motivo)) {
         return 'Autorização de cadastros';

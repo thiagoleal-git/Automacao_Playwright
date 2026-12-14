@@ -32,29 +32,30 @@ test('Sistemas, Aplicativos, Tipos de Serviço e Serviços são submenus de Cada
     }
 });
 
-test('Monitor e Licenças ficam fora de Cadastro e possuem os 23 cenários', () => {
+test('Monitor de Contratos e a ação Nova licença ficam fora de Cadastro e possuem os 23 cenários', () => {
     const monitor = join(features, 'MonitorContratos');
-    const licencas = join(monitor, 'Licencas');
+    const novaLicenca = join(monitor, 'NovaLicenca');
     assert.ok(existsSync(monitor), 'Pasta do Monitor não encontrada');
-    assert.ok(existsSync(licencas), 'Pasta de Licenças não encontrada');
+    assert.ok(existsSync(novaLicenca), 'Pasta da ação Nova licença não encontrada');
+    assert.equal(existsSync(join(monitor, 'Licencas')), false, 'A antiga pasta não deve continuar duplicada');
     assert.equal(listarFeatures(monitor).length, 23);
-    assert.equal(listarFeatures(licencas).length, 12);
-    assert.equal(listarFeatures(monitor).length - listarFeatures(licencas).length, 11);
+    assert.equal(listarFeatures(novaLicenca).length, 12);
+    assert.equal(listarFeatures(monitor).length - listarFeatures(novaLicenca).length, 11);
     assert.equal(existsSync(join(features, 'Cadastro', 'MonitorContratos')), false);
-    assert.equal(existsSync(join(features, 'Cadastro', 'Licencas')), false);
+    assert.equal(existsSync(join(features, 'Cadastro', 'NovaLicenca')), false);
 });
 
 test('Passos navegam pelo menu principal e não usam entrarNoCadastro', () => {
     for (const caminho of [
         join(steps, 'MonitorContratos', 'monitor_contratos.steps.js'),
-        join(steps, 'MonitorContratos', 'Licencas', 'licencas.steps.js'),
+        join(steps, 'MonitorContratos', 'NovaLicenca', 'nova_licenca.steps.js'),
     ]) {
         const conteudo = readFileSync(caminho, 'utf8');
         assert.match(conteudo, /entrarNoMenu\(page,\s*'Monitor de Contratos'\)/);
         assert.doesNotMatch(conteudo, /entrarNoCadastro\(page,\s*'Monitor de Contratos'\)/);
     }
     assert.equal(existsSync(join(steps, 'Cadastro', 'MonitorContratos')), false);
-    assert.equal(existsSync(join(steps, 'Cadastro', 'Licencas')), false);
+    assert.equal(existsSync(join(steps, 'Cadastro', 'NovaLicenca')), false);
 });
 
 test('GCONF mantém 68 CTs únicos com Gherkin e catálogo sincronizado', () => {
