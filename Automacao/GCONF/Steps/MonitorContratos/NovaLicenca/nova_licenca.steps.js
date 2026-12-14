@@ -10,12 +10,12 @@ async function escolher(page,id,nome){
  await expect(op.first()).toBeVisible();await op.first().click();
 }
 // A navegação não grava licenças: pesquisas podem ser executadas em modo leitura.
-Given('que acesso a gestão de licenças pelo Monitor de Contratos',async ({page})=>{
+Given('que acesso o Monitor de Contratos para abrir Nova licença',async ({page})=>{
  await entrarNoMenu(page,'Monitor de Contratos');
  await expect(page.getByRole('button',{name:'Nova licença'})).toBeVisible();
 });
 // Apenas abre o formulário. A permissão de gravação é checada no ato de Salvar.
-When('inicio uma nova licença de homologação',async ({page})=>{
+When('abro o formulário Nova licença',async ({page})=>{
  await page.getByRole('button',{name:'Nova licença'}).click();
  await expect(c(page,'lic_at_tipo_licenca')).toBeVisible();
 });

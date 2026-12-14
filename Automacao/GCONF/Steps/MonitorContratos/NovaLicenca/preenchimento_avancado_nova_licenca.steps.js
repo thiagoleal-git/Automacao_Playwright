@@ -48,7 +48,7 @@ When('preencho os três componentes de data registrados no Playwright com datas 
             mes: await grupos.mes.count(),
             ano: await grupos.ano.count(),
         };
-        console.log('[GCONF-LICENCA] DatePicker: ' + JSON.stringify(contagens));
+        console.log('[MONITOR-NOVA-LICENCA] DatePicker: ' + JSON.stringify(contagens));
         // A gravação identificou três seletores; não escolher componentes por adivinhação.
         for (const [tipo, quantidade] of Object.entries(contagens)) {
             expect(quantidade, 'Esperados 3 segmentos de ' + tipo + ' no formulário Nova Licença')

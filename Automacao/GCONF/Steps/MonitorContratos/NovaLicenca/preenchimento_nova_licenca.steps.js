@@ -37,7 +37,7 @@ async function registrarInventario(page) {
     const ids = [...new Set(campos.map(item => item.id))];
     const naoMapeados = ids.filter(id => !camposMapeados.includes(id));
     const ausentes = camposMapeados.filter(id => !ids.includes(id));
-    console.log('[GCONF-LICENCA] Inventário: ' + ids.length
+    console.log('[MONITOR-NOVA-LICENCA] Inventário: ' + ids.length
         + ' controles visíveis; conhecidos=' + camposMapeados.length
         + '; não mapeados=' + naoMapeados.join(', ')
         + '; ausentes=' + ausentes.join(', '));
@@ -78,7 +78,7 @@ async function selecionarOpcaoVisivel(page, id, nome) {
         expect(opcao, 'Não foi encontrada opção selecionável em ' + id).toBeTruthy();
     }
     await opcao.click();
-    console.log('[GCONF-LICENCA] Seleção concluída no controle ' + id
+    console.log('[MONITOR-NOVA-LICENCA] Seleção concluída no controle ' + id
         + ' (nome da entidade omitido do log).');
 }
 
