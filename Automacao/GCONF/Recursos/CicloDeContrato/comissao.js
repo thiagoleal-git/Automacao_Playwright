@@ -238,4 +238,4 @@ async function comissionarContrato(page, massa, dados) {
     });
 }
 
-module.exports = { comissionarContrato };
+module.exports = { comissionarContrato, configurarComissao, preencherMoldeContrato };

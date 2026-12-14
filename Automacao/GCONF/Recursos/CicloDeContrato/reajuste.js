@@ -285,4 +285,4 @@ async function reajustarContrato(page, massa, dados) {
     registrarNoCenario(`Reajuste confirmado em 1 licença | acréscimo de ${percentualAcrescimo}% | ${antes} → ${esperado} centavos`);
 }
 
-module.exports = { reajustarContrato };
+module.exports = { reajustarContrato, validarMassa, lerCentavos, reajustarCentavos };
