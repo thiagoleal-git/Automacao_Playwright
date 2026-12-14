@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @preenchimento-prioritario @preenchimento-total-primeiro @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - Nova licença - preenchimento integral e calendários
 

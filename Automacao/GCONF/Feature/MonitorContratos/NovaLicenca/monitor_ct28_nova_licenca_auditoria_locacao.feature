@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @nova-licenca @auditoria-condicional @preenchimento-prioritario @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - Nova licença - auditoria condicional Locação
 

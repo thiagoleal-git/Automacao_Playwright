@@ -1,4 +1,5 @@
 # language: pt
+@negativo @validacao-negativa
 @nova-licenca @preenchimento-prioritario @auditoria @sem-escrita @p1
 Funcionalidade: Monitor de Contratos - Nova licença - proteção dos campos calculados e informativos
 
