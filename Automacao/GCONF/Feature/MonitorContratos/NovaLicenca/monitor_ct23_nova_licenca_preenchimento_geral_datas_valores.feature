@@ -1,10 +1,10 @@
 # language: pt
-@licencas @preenchimento-prioritario @preenchimento-amplo @sem-escrita @p0
-Funcionalidade: Nova Licença - preenchimento integrado de campos gerais, datas, faturamento e valores
+@nova-licenca @preenchimento-prioritario @preenchimento-amplo @sem-escrita @p0
+Funcionalidade: Monitor de Contratos - Nova licença - preenchimento integrado de campos gerais, datas, faturamento e valores
 
-  Cenário: LICENCA-CT12 - Preencher campos gerais, datas, faturamento e valor sem salvar
-    Dado que acesso a gestão de licenças pelo Monitor de Contratos
-    Quando inicio uma nova licença de homologação
+  Cenário: MONITOR-CT23 - Nova licença - Preencher campos gerais, datas, faturamento e valor sem salvar
+    Dado que acesso o Monitor de Contratos para abrir Nova licença
+    Quando abro o formulário Nova licença
     E preencho todos os campos gerais mapeados da licença na variação "A"
     E preencho os três componentes de data registrados no Playwright com datas válidas
     E seleciono o dia de faturamento "7" no formulário Nova Licença
