@@ -97,7 +97,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 
 ## Cobertura das áreas da gravação
 
-Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas e Aplicativos. Esses casos foram mantidos. Os 37 novos casos elevam a suíte a 52 cenários.
+Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas e Aplicativos. Esses casos foram mantidos. A ampliação original adicionou 37 casos, chegando a 52; após a consolidação do cenário redundante de agenda, essa etapa possui 36 casos e 51 cenários no total antes do CT19.
 
 | Nova área | O que é comparado no teste | O que ainda exige validação |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas 
 
 Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos **CT09**, **CT11** e **CT12** correspondem agora a **CADASTRO-CT07**, **CADASTRO-CT09** e **CADASTRO-CT10**. Esse resultado pertence à versão executada naquela rodada. A troca de nomes preserva o significado e as verificações de cada caso. Uma nova execução em homologação é necessária para afirmar o estado da rodada atual.
 
-Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte a 53 cenários e ainda precisa da primeira execução em homologação.
+Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte consolidada a 52 cenários e ainda precisa da primeira execução em homologação.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
 
@@ -120,3 +120,5 @@ Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oi
 Foram revisadas as 53 especificações Gherkin do GCONF. O antigo `CADASTRO-CT28` (`ct28_configurar_agenda_no_rascunho.feature`) repetia a verificação de dias úteis e horários já realizada no último passo do antigo `CADASTRO-CT29`. A cobertura foi consolidada no cenário mais abrangente, renumerado como `CADASTRO-CT28`.
 
 Após a consolidação, são **52 cenários**: 28 de Cadastro, 19 de Monitor de Contratos, 3 de Dashboard e 2 de Login. O prefixo identifica a sequência própria de cada fluxo. Casos com a mesma preparação foram mantidos quando verificam resultados distintos. Os testes de rascunho não comprovam persistência. A auditoria estática não equivale à execução integral em homologação.
+
+Os filtros de data do Monitor (CT07, CT08 e CT09) foram reforçados para não registrar aprovação sem linhas e coluna de data comparáveis: quando não há evidência suficiente, o Playwright sinaliza o teste como ignorado, não aprovado. O mesmo cuidado é necessário ao interpretar filtros de situação sem registros.
