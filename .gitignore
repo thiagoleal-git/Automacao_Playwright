@@ -17,6 +17,7 @@ Automacao/testes-api/resultados/
 !.env.example
 dados_acesso.json
 dados_acesso.local.json
+dados_ciclo_contrato.local.json
 
 *.log
 *.tmp

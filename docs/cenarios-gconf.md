@@ -84,6 +84,12 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 | [MONITOR-CONTRATOS-CT16](../Automacao/GCONF/Feature/MonitorDeContratos/Licencas/ct16_voltar_e_descartar_rascunho.feature) | Confere que Voltar preserva a quantidade no rascunho e que Descartar elimina esse valor ao abrir um novo. |
 | [MONITOR-CONTRATOS-CT17](../Automacao/GCONF/Feature/MonitorDeContratos/Licencas/ct17_alternar_segmento_e_prime.feature) | Alterna Food, Serviços e Distribuição e verifica o segmento final com Prime marcado. |
 
+### Ciclo completo de contrato
+
+| Caso | O que verifica |
+| --- | --- |
+| [MONITOR-CONTRATOS-CT19](../Automacao/GCONF/Feature/MonitorDeContratos/CicloDeContrato/ct19_criar_editar_publicar_reajustar_e_comissionar.feature) | Cria uma licença com contrato sintético, consulta pelo ID gerado, edita e confere os usuários, aplica e confere o reajuste, publica e confirma a situação Ativo, salva a comissão e a verifica após recarregar. Exige a [massa configurada para homologação](ciclo-contrato-gconf.md). |
+
 ## Condições dos testes
 
 - **Documentos.** A verificação de ausência e exclusão usa a grade completa. Rode o caso sem outra execução simultânea do mesmo fluxo. O cenário usa apenas os documentos criados naquela execução nas ações de exclusão.
@@ -106,6 +112,6 @@ Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas 
 
 Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos **CT09**, **CT11** e **CT12** correspondem agora a **CADASTRO-CT07**, **CADASTRO-CT09** e **CADASTRO-CT10**. Esse resultado pertence à versão executada naquela rodada. A troca de nomes preserva o significado e as verificações de cada caso. Uma nova execução em homologação é necessária para afirmar o estado da rodada atual.
 
-Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. A listagem do Playwright encontrou todos os 52 cenários. A execução dos novos casos em homologação ainda precisa ser confirmada.
+Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte a 53 cenários e ainda precisa da primeira execução em homologação.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>

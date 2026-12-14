@@ -12,7 +12,7 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | [Automacao/GCONF/Feature/Login/](Automacao/GCONF/Feature/Login) | Um arquivo Gherkin por caso de login |
 | [Automacao/GCONF/Feature/Dashboard/](Automacao/GCONF/Feature/Dashboard) | Um arquivo Gherkin por caso de Dashboard |
 | [Automacao/GCONF/Feature/Cadastro/](Automacao/GCONF/Feature/Cadastro) | Um arquivo Gherkin por caso de Documentos, Sistemas, Aplicativos, Tipos de Serviço ou Serviços |
-| [Automacao/GCONF/Feature/MonitorDeContratos/](Automacao/GCONF/Feature/MonitorDeContratos) | Um arquivo Gherkin por caso de Consulta ou Licenças no Monitor de Contratos |
+| [Automacao/GCONF/Feature/MonitorDeContratos/](Automacao/GCONF/Feature/MonitorDeContratos) | Casos de Consulta, Licenças e ciclo completo de contrato |
 | [Automacao/GCONF/Steps/](Automacao/GCONF/Steps) | Implementações JavaScript compartilhadas pelos passos de cada funcionalidade |
 | [Automacao/GCONF/Recursos/](Automacao/GCONF/Recursos) | Login, localizadores e rotinas reutilizadas no GCONF |
 | [Automacao/Everloja/](Automacao/Everloja) | Estrutura inicial do produto |
@@ -48,7 +48,7 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | `npm run test:gconf:regressao -- --grep "@tipos-de-servico"` | Executa apenas Tipos de Serviço |
 | `npm run test:gconf:regressao -- --grep "@servicos"` | Executa apenas Serviços |
 | `npm run test:gconf:regressao -- --grep "@dashboard"` | Executa apenas os casos do Dashboard |
-| `npm run test:gconf:regressao -- --grep "@monitor-contratos"` | Executa os casos de Consulta e Licenças do Monitor de Contratos |
+| `npm run test:gconf:regressao -- --grep "@monitor-contratos"` | Seleciona os casos de Consulta, Licenças e ciclo de contrato |
 | `npm run test:gconf:regressao -- --grep "@consulta-contratos"` | Executa apenas as consultas do Monitor |
 | `npm run test:gconf:regressao -- --grep "@licencas"` | Executa apenas as verificações do formulário de Licenças no Monitor |
 
@@ -58,7 +58,7 @@ Para rodar as consultas da API, configure `QA_API_URL`, `QA_API_USUARIO` e `QA_A
 
 ## Conferir os novos fluxos
 
-Os 37 casos novos ampliam a suíte de 15 para 52 cenários. Eles cobrem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos e Licenças.
+A suíte tem 53 cenários. As últimas ampliações incluem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos, Licenças e o ciclo completo de contrato.
 
 Use `npm run test:gconf:regressao -- --list` para confirmar que o Playwright encontra os casos. Depois selecione a área pelo filtro da tabela e execute os casos em homologação. Os comandos de listagem verificam a descoberta dos cenários e a ligação com os passos. A confirmação dos resultados de negócio vem da execução na aplicação.
 
@@ -76,7 +76,7 @@ Para `DASHBOARD-CT03`, configure `GCONF_DASHBOARD_BUSCA_LICENCA` com um termo de
 
 - `GCONF_MONITOR_LICENCA_TESTE` habilita `MONITOR-CONTRATOS-CT02`. Informe o número de uma licença sintética existente em homologação para verificar seu retorno exato. Quando a variável faltar, o CT02 fica ignorado. O `MONITOR-CONTRATOS-CT18` gera um número sintético para testar a grade vazia.
 - `GCONF_MONITOR_EMPRESA_TESTE` é opcional para as consultas por licença e para os filtros por data. Se usada, informe o nome exibido para uma empresa sintética do ambiente. Para testar a consulta positiva por licença, use uma licença da empresa escolhida.
-- Os testes de **Licenças** cobrem preenchimento, pesquisa, campos obrigatórios e descarte do rascunho. Uma execução desses casos não valida a emissão, a ativação ou a gravação de uma licença completa.
+- Os casos com a tag `@licencas` cobrem preenchimento, pesquisa, campos obrigatórios e descarte do rascunho. O `MONITOR-CONTRATOS-CT19` segue da criação à publicação, reajuste e comissão usando a licença criada no próprio teste. Ele só executa com a massa de homologação e a ativação explícita descritas no [guia do ciclo completo](docs/ciclo-contrato-gconf.md).
 
 ## Revisar uma regressão
 

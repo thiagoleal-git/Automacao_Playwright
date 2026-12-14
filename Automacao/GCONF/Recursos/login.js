@@ -36,4 +36,4 @@ async function loginInvalido(page, usuario, senha) {
     await preencherLogin(page, dadosGCONF().url, usuario, senha);
 }
 
-module.exports = { loginGCONF, loginInvalido };
+module.exports = { dadosGCONF, loginGCONF, loginInvalido };

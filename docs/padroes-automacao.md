@@ -18,7 +18,7 @@ Por exemplo, [LOGIN-CT01](../Automacao/GCONF/Feature/Login/ct01_acessar_gconf_co
 | Login | `Automacao/GCONF/Feature/Login/` | Sequência de Login. Por exemplo, `LOGIN-CT01`. |
 | Cadastro | `Automacao/GCONF/Feature/Cadastro/` | Uma única sequência entre Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. Por exemplo, `CADASTRO-CT01`. |
 | Dashboard | `Automacao/GCONF/Feature/Dashboard/` | Sequência do Dashboard. Por exemplo, `DASHBOARD-CT01`. |
-| Monitor de Contratos | `Automacao/GCONF/Feature/MonitorDeContratos/` | Uma única sequência de Monitor de Contratos entre Consulta e Licenças. Por exemplo, `MONITOR-CONTRATOS-CT01`. |
+| Monitor de Contratos | `Automacao/GCONF/Feature/MonitorDeContratos/` | Uma única sequência entre Consulta, Licenças e CicloDeContrato. Por exemplo, `MONITOR-CONTRATOS-CT01`. |
 
 1. Crie **um arquivo `.feature` por caso**. Use o número e o comportamento como nome de arquivo em minúsculas, sem acentos, separados por sublinhados. Um exemplo é `ct01_cadastrar_e_excluir_documentos.feature`.
 2. Comece o título do cenário com sua chave completa. Use o código do fluxo em maiúsculas, um hífen e o CT com pelo menos dois dígitos. O título correspondente seria `Cenário: CADASTRO-CT01 - Cadastrar três documentos e excluir os dois primeiros`.
