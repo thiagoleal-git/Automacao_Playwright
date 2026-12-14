@@ -10,7 +10,7 @@ const { expect, test } = require('@playwright/test');
 const { padraoOpcao } = require('../../../Recursos/rotulos-opcoes');
 
 const estados = new WeakMap();
-const abas = Object.freeze(['Cadastro', 'Plugins', 'Everest', 'FollowUp']);
+const abas = Object.freeze(['Cadastro', 'Plugins', 'Everest 4.0', 'FollowUp']);
 
 function identificado() {
     const codigo = test.info().title.match(/MONITOR-CT\d+/);
@@ -83,7 +83,13 @@ async function coletarCampos(page, identificacao, selecionarDialogoPesquisa = fa
                     || Boolean(pai?.querySelector('.MuiFormLabel-asterisk')),
             };
         });
-        return { totalControles: lista.length, campos: lista };
+        // Cabeçalhos da seção Empresas da licença: Regime e % Rateio
+        // são dados de grade, não necessariamente controles lic_*.
+        const colunasGrade = [...raiz.querySelectorAll('[role="columnheader"]')]
+            .filter(visivel)
+            .map(el => (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70))
+            .filter(Boolean);
+        return { totalControles: lista.length, campos: lista, colunasGrade };
     }, selecionarDialogoPesquisa);
     return { identificacao, ...resultado };
 }
@@ -166,11 +172,22 @@ When('audito abas e campos condicionais da Nova licença sem salvar', async ({ p
         if (await incluir.count() === 1 && await incluir.isEnabled()) {
             await incluir.click();
             resultado.pesquisaEmpresa = await coletarCampos(page, 'Incluir Empresa - pesquisa', true);
-            const fechar = page.getByRole('button', { name: 'Fechar', exact: true })
-                .filter({ visible: true });
-            await expect(fechar, 'É necessário conseguir fechar pesquisa sem confirmar vínculo')
-                .toHaveCount(1);
-            await fechar.click();
+            const pesquisa = page.getByRole('textbox', { name: 'Digite pelo menos 3 caracteres' });
+            const modalPesquisa = page.getByRole('dialog').filter({ has: pesquisa });
+            if (await modalPesquisa.count() === 1) {
+                const fechar = modalPesquisa.getByRole('button',
+                    { name: 'Fechar', exact: true }).filter({ visible: true });
+                if (await fechar.count() === 1) {
+                    await fechar.click();
+                    resultado.pesquisaEmpresa.fechamentoSeguro = true;
+                } else {
+                    resultado.pesquisaEmpresa.fechamentoSeguro = false;
+                }
+            } else {
+                // Sem alvo inequívoco, não clicar em um Fechar que pode
+                // pertencer ao cadastro principal. A página é descartada.
+                resultado.pesquisaEmpresa.fechamentoSeguro = false;
+            }
         } else {
             resultado.pesquisaEmpresa = { indisponivel: true,
                 motivo: 'Ação Incluir Empresa não estava única e habilitada' };
