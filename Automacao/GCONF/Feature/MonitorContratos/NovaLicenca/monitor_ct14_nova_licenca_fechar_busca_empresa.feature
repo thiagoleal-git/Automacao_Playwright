@@ -1,5 +1,6 @@
 # language: pt
-@nova-licenca @positivo @consulta
+@positivo @consulta-positiva
+@nova-licenca @consulta
 Funcionalidade: Monitor de Contratos - Nova licença - Fechar busca de empresas sem inclusão
 
   Cenário: MONITOR-CT14 - Nova licença - Fechar busca de empresas sem inclusão

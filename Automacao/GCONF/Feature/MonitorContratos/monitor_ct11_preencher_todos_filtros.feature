@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @monitor @preenchimento-prioritario @preenchimento-amplo @sem-escrita @p0
 Funcionalidade: Monitor de Contratos - preenchimento integrado dos filtros principais
 

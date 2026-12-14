@@ -1,5 +1,6 @@
 # language: pt
-@monitor @positivo @leitura
+@positivo @consulta-positiva
+@monitor @leitura
 Funcionalidade: Monitor de Contratos - Consultar contratos na situação Pendente
 
   Cenário: MONITOR-CT05 - Consultar contratos na situação Pendente

@@ -1,5 +1,6 @@
 # language: pt
-@monitor @positivo @leitura
+@positivo @consulta-positiva
+@monitor @leitura
 Funcionalidade: Monitor de Contratos - Limpar filtros avançados do monitor
 
   Cenário: MONITOR-CT08 - Limpar filtros avançados do monitor

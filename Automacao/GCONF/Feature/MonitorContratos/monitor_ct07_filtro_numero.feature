@@ -1,5 +1,6 @@
 # language: pt
-@monitor @positivo @leitura
+@positivo @consulta-positiva
+@monitor @leitura
 Funcionalidade: Monitor de Contratos - Consultar monitor com número provavelmente inexistente
 
   Cenário: MONITOR-CT07 - Consultar monitor com número provavelmente inexistente

@@ -1,5 +1,6 @@
 # language: pt
-@monitor @negativo @exploratorio
+@negativo @validacao-negativa
+@monitor
 Funcionalidade: Monitor de Contratos - Validar intervalo de datas invertido
 
   Cenário: MONITOR-CT09 - Validar intervalo de datas invertido

@@ -1,5 +1,6 @@
 # language: pt
-@nova-licenca @negativo @exploratorio
+@negativo @exploratorio
+@nova-licenca
 Funcionalidade: Monitor de Contratos - Nova licença - Pesquisar empresa com apenas um caractere
 
   Cenário: MONITOR-CT13 - Nova licença - Pesquisar empresa com apenas um caractere

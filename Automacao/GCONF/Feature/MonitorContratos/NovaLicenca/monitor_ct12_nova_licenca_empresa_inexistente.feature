@@ -1,5 +1,6 @@
 # language: pt
-@nova-licenca @positivo @leitura @consulta
+@negativo @validacao-negativa
+@nova-licenca @leitura @consulta
 Funcionalidade: Monitor de Contratos - Nova licença - Pesquisar empresa inexistente na nova licença
 
   Cenário: MONITOR-CT12 - Nova licença - Pesquisar empresa inexistente na nova licença

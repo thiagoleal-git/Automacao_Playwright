@@ -1,4 +1,5 @@
 # language: pt
+@negativo @exploratorio
 @monitor @preenchimento-prioritario @consulta @sem-escrita @p0
 Funcionalidade: Inventariar filtros e exercitar preenchimento do Monitor de Contratos
 

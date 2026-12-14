@@ -1,5 +1,6 @@
 # language: pt
-@monitor @positivo @leitura
+@positivo @consulta-positiva
+@monitor @leitura
 Funcionalidade: Monitor de Contratos - Consultar monitor por empresa de homologação
 
   Cenário: MONITOR-CT06 - Consultar monitor por empresa de homologação
