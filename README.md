@@ -1,3 +1,5 @@
+**Catálogos separados:** [36 CTs Positivos](docs/casos-positivos-gconf.md) e [39 CTs Negativos](docs/casos-negativos-gconf.md). Veja também o [guia de categorização](docs/categorias-positivos-negativos-gconf.md).
+
 ## Organização atual — duas categorias GCONF
 
 Os **75 casos GCONF** estão separados por etiquetas BDD em **Positivos (36)** e **Negativos (39)**, sem mover os arquivos dos módulos nem duplicar testes. Entre os positivos, **21 são cadastros com geração de registros** e **15 são consultas/login/navegação** (sem criação). Entre os negativos estão entradas inválidas, rejeições, bloqueios e diagnósticos exploratórios.

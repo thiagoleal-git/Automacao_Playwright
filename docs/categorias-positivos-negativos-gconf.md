@@ -1,5 +1,7 @@
 # Categorias de teste GCONF — Positivos e Negativos
 
+[Ver os 36 casos positivos](casos-positivos-gconf.md) · [Ver os 39 casos negativos](casos-negativos-gconf.md)
+
 ## Positivos (36 cenários)
 
 Caminhos válidos que precisam terminar com evidência funcional. São **21 cadastros**

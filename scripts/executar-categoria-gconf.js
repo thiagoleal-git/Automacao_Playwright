@@ -49,8 +49,11 @@ function executar(chave) {
         const conteudo = readFileSync(resumoGlobal, 'utf8');
         const selecionados = Number(conteudo.match(/Casos selecionados:\s*(\d+)/)?.[1] ?? 0);
         if (!selecionados) console.error('[SUITE] ATENÇÃO: nenhum cenário selecionado.');
-        const motivosSkip = conteudo.match(/^- Ignorado:\s*\d+$/gm) || [];
-        if (motivosSkip.length) console.log('[SUITE] Consulte motivos de ignorados no resumo.');
+        const resultados = conteudo.match(/^- (?:Passou|Falhou|Ignorado|Com falhas|Inesperado|Flaky):\s*\d+$/gm) || [];
+        for (const linha of resultados) console.log('[SUITE] ' + linha.slice(2));
+        if (/^- Ignorado:\s*[1-9]\d*$/m.test(conteudo)) {
+            console.log('[SUITE] Atenção: CTs ignorados NÃO estão validados. Motivos no resumo.');
+        }
     } else {
         console.error('[SUITE] Resumo não gerado; não considerar como execução validada.');
     }
