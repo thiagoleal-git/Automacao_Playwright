@@ -93,9 +93,11 @@ test('CT31 é exploratório e mapeia abas sem salvar contrato', () => {
     assert.match(novo, /audito abas e campos condicionais/);
     const steps = readFileSync(path.join(__dirname, '../Steps/MonitorContratos/NovaLicenca',
         'mapa_abas_cadastro_licenca.steps.js'), 'utf8');
-    for (const aba of ['Cadastro', 'Plugins', 'Everest', 'FollowUp']) {
+    for (const aba of ['Cadastro', 'Plugins', 'Everest 4.0', 'FollowUp']) {
         assert.ok(steps.includes("'" + aba + "'"));
     }
     assert.doesNotMatch(steps, /getByRole\('button',\s*\{\s*name:\s*'Salvar'/);
     assert.doesNotMatch(steps, /\.fill\(/);
+    assert.match(steps, /colunasGrade/);
+    assert.match(steps, /modalPesquisa/);
 });

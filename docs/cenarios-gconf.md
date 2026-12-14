@@ -83,7 +83,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [MONITOR-CT28](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct28_nova_licenca_auditoria_locacao.feature) | — | Nova licença — Auditoria de campos condicionais para Locação / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
 | [MONITOR-CT29](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct29_nova_licenca_auditoria_venda.feature) | — | Nova licença — Auditoria de campos condicionais para Venda / Data center ACOM e próprio, Prime marcado/desmarcado, sem salvar. |
 | [MONITOR-CT30](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct30_nova_licenca_auditoria_servicos.feature) | — | Nova licença — Auditoria de campos condicionais para Serviços / Data center ACOM, Prime marcado/desmarcado, sem salvar. |
-| [MONITOR-CT31](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct31_nova_licenca_auditar_abas_prime.feature) | — | Nova licença — Inventaria Cadastro, Plugins, Everest, FollowUp e Incluir Empresa em Prime N/S, sem salvar. |
+| [MONITOR-CT31](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct31_nova_licenca_auditar_abas_prime.feature) | — | Nova licença — Inventaria Cadastro, Plugins, Everest 4.0, FollowUp, colunas Regime/% Rateio e Incluir Empresa em Prime N/S, sem salvar. |
 
 ## Categorias de execução
 

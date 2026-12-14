@@ -63,3 +63,7 @@ o cadastro de Aplicativos será reforçado com validação explícita da mensage
 O objetivo de preenchimento integral depende de comparar o inventário
 real de cada tela com seus passos; campos obrigatórios não podem ser assumidos
 com base apenas no nome de uma coluna SQL.
+
+## Mapeamento da Nova licença para preenchimento integral
+
+O `MONITOR-CT31` registra campos de todas as abas **Cadastro / Plugins / Everest 4.0 / FollowUp**, estados em Prime N e S, e cabeçalhos de grade como Regime e % Rateio. Também abre a pesquisa **Incluir Empresa** sem confirmar vínculo ou salvar. Execute `npm run test:gconf:monitor:mapa-abas` e analise `test-results/auditoria-abas-MONITOR-CT31.json` antes de criar cenários positivos de licença.

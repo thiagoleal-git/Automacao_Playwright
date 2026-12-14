@@ -1,6 +1,6 @@
 ## Preparação do cadastro positivo integral — Nova licença (MONITOR-CT31)
 
-A gravação demonstrou que Salvar pode exigir **regime tributário do CNPJ**; o banco GCONFWEB comprova o campo obrigatório, mas ainda não a regra completa da interface. O CT31 mapeia **Cadastro, Plugins, Everest e FollowUp**, em Prime=N e Prime=S, incluindo a pesquisa **Incluir Empresa**, sem confirmar vínculos e sem salvar. Evidência: `test-results/auditoria-abas-MONITOR-CT31.json`. Execute `npm run test:gconf:monitor:mapa-abas`.
+A gravação demonstrou que Salvar pode exigir **regime tributário do CNPJ**; o banco GCONFWEB comprova o campo obrigatório, mas ainda não a regra completa da interface. O CT31 mapeia **Cadastro, Plugins, Everest 4.0 e FollowUp**, em Prime=N e Prime=S, incluindo a pesquisa **Incluir Empresa**, sem confirmar vínculos e sem salvar. Evidência: `test-results/auditoria-abas-MONITOR-CT31.json`. Execute `npm run test:gconf:monitor:mapa-abas`.
 
 A etapa seguinte será implementar e validar um cenário **positivo de criação completa** com campos aplicáveis, datas, regime, rateio, confirmação e reconsulta. **Ainda não existe evidência de cadastro positivo integral concluído**, portanto não será tratado como aprovado até a execução no navegador.
 
