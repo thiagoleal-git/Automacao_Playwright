@@ -39,7 +39,7 @@ Os 11 cenários históricos `MONITOR-CT01` a `MONITOR-CT11` permanecem com seus 
 ## [EVIDÊNCIAS ESPERADAS] Filtros de execução atualizados
 
 ```cmd
-cd /d "%USERPROFILE%\\Automacao_Playwright" && npm run test:unit && npm run test:gconf -- --list
+cd /d "%USERPROFILE%\Automacao_Playwright" && npm run test:unit && npm run test:gconf -- --list
 ```
 
 ```cmd
