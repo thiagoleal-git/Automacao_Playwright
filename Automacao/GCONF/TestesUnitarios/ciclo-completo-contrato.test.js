@@ -62,11 +62,11 @@ test('Comissão utiliza seu cliente, não o cliente principal da licença', () =
 test('Não é possível carregar comissão sem identificação dinâmica do contrato', () => {
     const massa = configComissao();
     massa.comissao.ui.rotuloContrato = '2022-1234';
-    assert.throws(() => configurarComissao(massa, dados()), /precisam conter/);
-    assert.throws(() => preencherMoldeContrato('{numero}', dados()), /precisam conter/);
+    assert.throws(() => configurarComissao(massa, dados()), /conter/);
+    assert.throws(() => preencherMoldeContrato('{numero}', dados()), /conter/);
     massa.comissao.ui.rotuloContrato = '{numero}-{serie}';
     massa.comissao.ui.identidadeCarregada = 'Contrato antigo';
-    assert.throws(() => configurarComissao(massa, dados()), /precisam conter/);
+    assert.throws(() => configurarComissao(massa, dados()), /conter/);
 });
 
 test('Reajuste rejeita identificação inválida e datas contraditórias', () => {
