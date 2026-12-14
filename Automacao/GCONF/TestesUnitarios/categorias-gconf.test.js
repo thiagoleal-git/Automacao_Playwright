@@ -1,6 +1,6 @@
 // [DESCOBERTA] Lê todas as features do GCONF, sem executar navegação ou gravação.
 // [VALIDAÇÃO] Impede CT simultaneamente positivo/negativo, sem categoria ou sem subtipo.
-// [EVIDÊNCIAS ESPERADAS] 75 CTs, IDs únicos, 36 positivos e 39 negativos.
+// [EVIDÊNCIAS ESPERADAS] 76 CTs, IDs únicos, 36 positivos e 40 negativos.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -19,7 +19,7 @@ function listar(dir) {
 
 test('GCONF possui somente as duas categorias principais, sem sobreposição', () => {
     const arquivos = listar(raiz);
-    assert.equal(arquivos.length, 75);
+    assert.equal(arquivos.length, 76);
     const ids = new Set();
     const counts = { positivo: 0, negativo: 0, cadastro: 0, consulta: 0 };
     for (const file of arquivos) {
@@ -43,7 +43,7 @@ test('GCONF possui somente as duas categorias principais, sem sobreposição', (
                 'Negativo sem qualificação: ' + id);
         }
     }
-    assert.deepEqual(counts, { positivo: 36, negativo: 39, cadastro: 21, consulta: 15 });
+    assert.deepEqual(counts, { positivo: 36, negativo: 40, cadastro: 21, consulta: 15 });
 });
 
 test('duas suítes isolam relatórios e permitem focar somente em cadastro', () => {
@@ -82,4 +82,20 @@ test('cadastro positivo mantém ordem fixa; negativo mantém ordem reprodutível
     assert.deepEqual(pos, Object.keys(campos));
     assert.deepEqual(negA, negB);
     assert.deepEqual([...negA].sort(), Object.keys(campos).sort());
+});
+
+test('CT31 é exploratório e mapeia abas sem salvar contrato', () => {
+    const novo = readFileSync(path.join(raiz, 'MonitorContratos', 'NovaLicenca',
+        'monitor_ct31_nova_licenca_auditar_abas_prime.feature'), 'utf8');
+    assert.match(novo, /@negativo\b/);
+    assert.match(novo, /@exploratorio\b/);
+    assert.match(novo, /@sem-escrita\b/);
+    assert.match(novo, /audito abas e campos condicionais/);
+    const steps = readFileSync(path.join(__dirname, '../Steps/MonitorContratos/NovaLicenca',
+        'mapa_abas_cadastro_licenca.steps.js'), 'utf8');
+    for (const aba of ['Cadastro', 'Plugins', 'Everest', 'FollowUp']) {
+        assert.ok(steps.includes("'" + aba + "'"));
+    }
+    assert.doesNotMatch(steps, /getByRole\('button',\s*\{\s*name:\s*'Salvar'/);
+    assert.doesNotMatch(steps, /\.fill\(/);
 });

@@ -2,7 +2,7 @@
 
 Cenários inválidos, rejeições, bloqueios e exploração diagnóstica. Um negativo passa quando o comportamento esperado é comprovado.
 
-**Total: 39 cenários.** Execute `npm run test:gconf:negativos`.
+**Total: 40 cenários.** Execute `npm run test:gconf:negativos`.
 
 | Funcionalidade | CT | Arquivo Gherkin |
 |---|---|---|
@@ -45,3 +45,4 @@ Cenários inválidos, rejeições, bloqueios e exploração diagnóstica. Um neg
 | Monitor / Nova licença | MONITOR-CT28 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct28_nova_licenca_auditoria_locacao.feature) |
 | Monitor / Nova licença | MONITOR-CT29 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct29_nova_licenca_auditoria_venda.feature) |
 | Monitor / Nova licença | MONITOR-CT30 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct30_nova_licenca_auditoria_servicos.feature) |
+| Monitor / Nova licença | MONITOR-CT31 | [Abrir caso](../Automacao/GCONF/Feature/MonitorContratos/NovaLicenca/monitor_ct31_nova_licenca_auditar_abas_prime.feature) |

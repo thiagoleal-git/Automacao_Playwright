@@ -16,7 +16,8 @@
     "test:gconf:positivos": "node scripts/executar-categoria-gconf.js positivos",
     "test:gconf:negativos": "node scripts/executar-categoria-gconf.js negativos",
     "test:gconf:positivos:cadastro": "node scripts/executar-categoria-gconf.js positivos-cadastro",
-    "test:gconf:positivos:consulta": "node scripts/executar-categoria-gconf.js positivos-consulta"
+    "test:gconf:positivos:consulta": "node scripts/executar-categoria-gconf.js positivos-consulta",
+    "test:gconf:monitor:mapa-abas": "npm run test:gconf:regressao -- --grep \"MONITOR-CT31\" --headed"
   },
   "keywords": [],
   "author": "",

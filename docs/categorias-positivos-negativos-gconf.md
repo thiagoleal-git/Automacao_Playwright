@@ -1,6 +1,6 @@
 # Categorias de teste GCONF — Positivos e Negativos
 
-[Ver os 36 casos positivos](casos-positivos-gconf.md) · [Ver os 39 casos negativos](casos-negativos-gconf.md)
+[Ver os 36 casos positivos](casos-positivos-gconf.md) · [Ver os 40 casos negativos](casos-negativos-gconf.md)
 
 ## Positivos (36 cenários)
 
@@ -19,7 +19,7 @@ cobertura integral e a persistência precisam constar em evidências da execuç�
 As implementações legadas que ainda não comprovam todas essas verificações precisam
 ser ampliadas; não afirmar cobertura completa somente por estarem categorizadas.
 
-## Negativos (39 cenários)
+## Negativos (40 cenários)
 
 Erros de preenchimento, entradas inválidas, bloqueio de ações, pesquisa inexistente,
 validação de rejeições e cenários `@exploratorio` de alternância, dados aleatórios

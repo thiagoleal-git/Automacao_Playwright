@@ -1,8 +1,14 @@
-**Catálogos separados:** [36 CTs Positivos](docs/casos-positivos-gconf.md) e [39 CTs Negativos](docs/casos-negativos-gconf.md). Veja também o [guia de categorização](docs/categorias-positivos-negativos-gconf.md).
+## Preparação do cadastro positivo integral — Nova licença (MONITOR-CT31)
+
+A gravação demonstrou que Salvar pode exigir **regime tributário do CNPJ**; o banco GCONFWEB comprova o campo obrigatório, mas ainda não a regra completa da interface. O CT31 mapeia **Cadastro, Plugins, Everest e FollowUp**, em Prime=N e Prime=S, incluindo a pesquisa **Incluir Empresa**, sem confirmar vínculos e sem salvar. Evidência: `test-results/auditoria-abas-MONITOR-CT31.json`. Execute `npm run test:gconf:monitor:mapa-abas`.
+
+A etapa seguinte será implementar e validar um cenário **positivo de criação completa** com campos aplicáveis, datas, regime, rateio, confirmação e reconsulta. **Ainda não existe evidência de cadastro positivo integral concluído**, portanto não será tratado como aprovado até a execução no navegador.
+
+**Catálogos separados:** [36 CTs Positivos](docs/casos-positivos-gconf.md) e [40 CTs Negativos](docs/casos-negativos-gconf.md). Veja também o [guia de categorização](docs/categorias-positivos-negativos-gconf.md).
 
 ## Organização atual — duas categorias GCONF
 
-Os **75 casos GCONF** estão separados por etiquetas BDD em **Positivos (36)** e **Negativos (39)**, sem mover os arquivos dos módulos nem duplicar testes. Entre os positivos, **21 são cadastros com geração de registros** e **15 são consultas/login/navegação** (sem criação). Entre os negativos estão entradas inválidas, rejeições, bloqueios e diagnósticos exploratórios.
+Os **76 casos GCONF** estão separados por etiquetas BDD em **Positivos (36)** e **Negativos (40)**, sem mover os arquivos dos módulos nem duplicar testes. Entre os positivos, **21 são cadastros com geração de registros** e **15 são consultas/login/navegação** (sem criação). Entre os negativos estão entradas inválidas, rejeições, bloqueios e diagnósticos exploratórios.
 
 **Comandos principais:** `npm run test:gconf:positivos`, `npm run test:gconf:positivos:cadastro`, `npm run test:gconf:positivos:consulta` e `npm run test:gconf:negativos`. Os resultados são separados em `test-results/Positivos/` e `test-results/Negativos/`, inclusive os motivos de ignorados e os diagnósticos de falha.
 
