@@ -1,5 +1,6 @@
 # language: pt
-@servicos @positivo @escrita
+@positivo @cadastro-positivo
+@servicos @escrita
 Funcionalidade: Cadastro - Servicos - Cadastrar banco vinculado a serviço criado no teste
 
   Cenário: CADASTRO-CT25 - Cadastrar banco vinculado a serviço criado no teste

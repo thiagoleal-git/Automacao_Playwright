@@ -1,5 +1,6 @@
 # language: pt
-@servicos @negativo @exploratorio
+@negativo @validacao-negativa
+@servicos
 Funcionalidade: Cadastro - Servicos - Validar obrigatoriedade da descrição de serviço
 
   Cenário: CADASTRO-CT26 - Validar obrigatoriedade da descrição de serviço

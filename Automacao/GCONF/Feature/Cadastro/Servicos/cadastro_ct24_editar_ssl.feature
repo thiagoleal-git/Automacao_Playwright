@@ -1,5 +1,6 @@
 # language: pt
-@servicos @positivo @escrita
+@positivo @cadastro-positivo
+@servicos @escrita
 Funcionalidade: Cadastro - Servicos - Editar SSL do serviço e conferir persistência
 
   Cenário: CADASTRO-CT24 - Editar SSL do serviço e conferir persistência

@@ -1,5 +1,6 @@
 # language: pt
-@servicos @negativo @exploratorio
+@negativo @validacao-negativa
+@servicos
 Funcionalidade: Cadastro - Servicos - Rejeitar intervalo de controle negativo
 
   Cenário: CADASTRO-CT27 - Rejeitar intervalo de controle negativo

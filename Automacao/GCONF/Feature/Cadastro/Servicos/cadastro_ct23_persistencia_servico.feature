@@ -1,5 +1,6 @@
 # language: pt
-@servicos @positivo @escrita
+@positivo @cadastro-positivo
+@servicos @escrita
 Funcionalidade: Cadastro - Servicos - Reabrir serviço e conferir campos gerais
 
   Cenário: CADASTRO-CT23 - Reabrir serviço e conferir campos gerais

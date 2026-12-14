@@ -1,5 +1,6 @@
 # language: pt
-@servicos @positivo @escrita
+@positivo @cadastro-positivo
+@servicos @escrita
 Funcionalidade: Cadastro - Servicos - Cadastrar serviço com dados dinâmicos e log
 
   Cenário: CADASTRO-CT22 - Cadastrar serviço com dados dinâmicos e log
