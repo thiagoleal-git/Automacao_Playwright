@@ -1,4 +1,5 @@
 # language: pt
+@consulta-positiva 
 @dashboard @positivo
 Funcionalidade: Dashboard - Consultar detalhes de licença encontrada
 

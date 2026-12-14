@@ -1,4 +1,5 @@
 # language: pt
+@consulta-positiva 
 @dashboard @positivo @consulta @p0
 Funcionalidade: Pesquisa por licença com referência conhecida
 

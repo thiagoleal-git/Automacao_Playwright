@@ -1,4 +1,5 @@
 # language: pt
+@consulta-positiva 
 @monitor @positivo @leitura
 Funcionalidade: Monitor de Contratos - Consultar contratos na situação Cancelado
 

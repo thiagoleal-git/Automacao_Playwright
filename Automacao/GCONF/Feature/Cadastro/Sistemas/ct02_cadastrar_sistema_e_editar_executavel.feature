@@ -1,4 +1,5 @@
 # language: pt
+@positivo @cadastro-positivo 
 Funcionalidade: Cadastro de Sistemas
 
   Cenário: CADASTRO-CT02 - Cadastrar um sistema e editar seu executável

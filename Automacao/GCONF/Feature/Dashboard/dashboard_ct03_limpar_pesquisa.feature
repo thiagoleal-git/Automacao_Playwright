@@ -1,4 +1,5 @@
 # language: pt
+@consulta-positiva 
 @dashboard @positivo
 Funcionalidade: Dashboard - Limpar pesquisa de licenças
 

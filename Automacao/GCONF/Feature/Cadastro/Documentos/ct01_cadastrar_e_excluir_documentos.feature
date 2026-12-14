@@ -1,4 +1,5 @@
 # language: pt
+@positivo @cadastro-positivo 
 Funcionalidade: Cadastro de Documentos
 
   Cenário: CADASTRO-CT01 - Cadastrar três documentos e excluir os dois primeiros
