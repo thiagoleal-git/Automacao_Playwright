@@ -1,3 +1,11 @@
+## Organização atual — duas categorias GCONF
+
+Os **75 casos GCONF** estão separados por etiquetas BDD em **Positivos (36)** e **Negativos (39)**, sem mover os arquivos dos módulos nem duplicar testes. Entre os positivos, **21 são cadastros com geração de registros** e **15 são consultas/login/navegação** (sem criação). Entre os negativos estão entradas inválidas, rejeições, bloqueios e diagnósticos exploratórios.
+
+**Comandos principais:** `npm run test:gconf:positivos`, `npm run test:gconf:positivos:cadastro`, `npm run test:gconf:positivos:consulta` e `npm run test:gconf:negativos`. Os resultados são separados em `test-results/Positivos/` e `test-results/Negativos/`, inclusive os motivos de ignorados e os diagnósticos de falha.
+
+**Critério de aceite para um cadastro positivo:** registro único por execução, campos visíveis/habilitados aplicáveis (incluindo opcionais), confirmação de sucesso e conferência após reabrir. Os CTs legados que não possuem toda essa evidência ainda exigem complementação; a etiqueta positiva **não significa cobertura integral aprovada**. Nova licença continua em descoberta das regras de regime do CNPJ e campos condicionais. Veja [classificação e pendências](docs/categorias-positivos-negativos-gconf.md).
+
 ## Auditoria de regras condicionais — Monitor de Contratos / Nova licença
 
 A descoberta SQL no `GCONFWEB` mostrou **157 licenças**, sendo **2 Prime=S**, ambas com classificação, status e homologação informados; as **155 Prime=N** não têm essas três informações. Essa correlação **não prova** que Prime seja a regra de habilitação da UI.

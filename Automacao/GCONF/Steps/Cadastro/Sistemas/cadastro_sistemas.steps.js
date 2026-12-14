@@ -1,4 +1,4 @@
-const { randomInt } = require('node:crypto');
+const { randomInt, randomUUID } = require('node:crypto');
 const { expect } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login');
@@ -59,7 +59,7 @@ Given('que estou logado no GCONF e abro o cadastro de sistemas', async ({ page }
 });
 
 When('cadastro um sistema com dados dinâmicos', async ({ page }) => {
-    const sufixo = randomInt(100_000, 1_000_000);
+    const sufixo = randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
     const sistema = {
         nome: `Auto Teste ${sufixo}`,
         numero: String(randomInt(10, 100)),

@@ -236,12 +236,17 @@ async function abrirAplicativo(page, descricao) {
     });
 }
 
-async function salvar(page, descricao) {
+async function salvar(page, descricao, mensagemEsperada = null) {
     await test.step(`Salvar "${descricao}"`, async () => {
         const formulario = page.getByRole('dialog').filter({ has: dadosGerais(page) });
         const observador = observarEscritas(page);
         try {
             await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
+            if (mensagemEsperada) {
+                await expect(page.getByText(mensagemEsperada),
+                    'Cadastro positivo deve exibir mensagem explícita de conclusão')
+                    .toBeVisible({ timeout: 10000 });
+            }
             await expect(formulario, 'O diálogo do aplicativo deve fechar após clicar em Salvar').toBeHidden();
             // O fechamento visual pode ocorrer antes da segunda gravação POST terminar.
             // Esperar requestfinished e um breve período sem novas escritas evita reabrir dados antigos.
@@ -397,7 +402,7 @@ async function prepararCadastro(page, tipo, situacao, publicacao, perfil) {
 
 When('cadastro um aplicativo de tipo {string}, situação {string} e publicação {string} no perfil {string}', async ({ page }, tipo, situacao, publicacao, perfil) => {
     const dados = await prepararCadastro(page, tipo, situacao, publicacao, perfil);
-    await salvar(page, dados.descricao);
+    await salvar(page, dados.descricao, /Aplicativo cadastrado com sucesso/i);
     await encontrarAplicativoSalvo(page, dados.descricao);
     aplicativos.set(page, dados);
 });

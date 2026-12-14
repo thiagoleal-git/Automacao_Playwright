@@ -1,6 +1,6 @@
 // Utilitários compartilhados para os fluxos gravados em 11/12/2026.
 // Os testes usam exclusivamente homologação e não incorporam senhas da gravação.
-const { randomInt } = require('node:crypto');
+const { randomInt, randomUUID } = require('node:crypto');
 const { expect, test } = require('@playwright/test');
 const { loginGCONF } = require('./login');
 const { registrarNoCenario } = require('./identificar-cenario');
@@ -33,7 +33,8 @@ function habilitarExploratorios() {
 }
 
 function nomeUnico(prefixo) {
-    return (prefixo + ' ' + randomInt(100000, 1000000)).toUpperCase();
+    // Identificador por execução: instante + UUID, sem depender apenas de 6 dígitos randômicos.
+    return (prefixo + ' ' + Date.now().toString(36) + randomUUID().replaceAll('-', '').slice(0, 8)).toUpperCase();
 }
 
 function inteiroAleatorio(min, max) {

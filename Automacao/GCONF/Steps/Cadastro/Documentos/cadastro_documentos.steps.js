@@ -1,4 +1,4 @@
-const { randomInt } = require('node:crypto');
+const { randomInt, randomUUID } = require('node:crypto');
 const { expect, test } = require('@playwright/test');
 const { createBdd } = require('playwright-bdd');
 const { loginGCONF } = require('../../../Recursos/login.js');
@@ -233,27 +233,27 @@ async function aguardarDocumentoPersistido(page, descricao) {
 }
 
 function gerarDocumento(nomesExistentes) {
-    let numero;
-    let descricao;
+    // Dados do caminho feliz: cada documento recebe um UUID próprio por execução.
+    // O valor continua variado em centavos para respeitar a máscara monetária.
+    let descricao, sigla;
     do {
-        numero = randomInt(1, 1_000_000);
-        descricao = `NOVO DOCUMENTO ${numero}`;
+        const id = randomUUID().replaceAll('-', '').slice(0, 10).toUpperCase();
+        descricao = 'NOVO DOCUMENTO ' + id;
+        sigla = id.slice(0, 8);
     } while (nomesExistentes.has(descricao));
     nomesExistentes.add(descricao);
-    // Calcula em centavos e formata com vírgula para a máscara do GCONF.
-    const preco = ((10000 + (numero % 1000) * 37) / 100).toFixed(2).replace('.', ',');
-
-    return { descricao, preco };
+    const preco = (randomInt(10000, 49999) / 100).toFixed(2).replace('.', ',');
+    return { descricao, sigla, preco };
 }
 
-async function cadastrarDocumento(page, { descricao, preco }, numeroDocumento) {
+async function cadastrarDocumento(page, { descricao, sigla, preco }, numeroDocumento) {
     registrarNoCenario(`Documento ${numeroDocumento} para cadastro | ${descricao} | preço ${preco}`);
     await page.locator(pesquisa.botao_novo).click();
     const campoDescricao = page.locator(cadastro.campo_descricao);
     await expect(campoDescricao).toBeVisible();
     await preencherCamposEmOrdemVariada(`Documento ${numeroDocumento}`, {
         Descrição: () => campoDescricao.fill(descricao),
-        Sigla: () => page.locator(cadastro.campo_sigla).fill('TESTE'),
+        Sigla: () => page.locator(cadastro.campo_sigla).fill(sigla),
         Preço: () => page.locator(cadastro.campo_preco).fill(preco),
     });
     await page.locator(cadastro.botao_salvar).click();
