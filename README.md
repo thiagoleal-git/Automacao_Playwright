@@ -203,3 +203,15 @@ start "Consultas GCONF" /min cmd /c "npm run test:gconf:consultas"
 ```
 
 O Playwright usa credenciais locais já configuradas no GCONF. Sem acesso de homologação nesse computador, os CTs falharão por falta de credenciais ou conectividade. O comando não faz validação funcional por si só até que a execução real retorne seus resultados.
+
+## Monitor de Contratos — preenchimento prioritário e modo visual
+
+O comando abaixo executa **primeiro quatro CTs novos** de inventário/preenchimento dos campos da Nova Licença e filtros do Monitor; depois executa os **15 CTs anteriores**, mesmo que ocorra alguma falha na primeira etapa. O navegador fica visível, a execução é sequencial e a pausa padrão é de três segundos por ação.
+
+```cmd
+npm run test:gconf:monitor:visual
+```
+
+O executor respeita `GCONF_SLOW_MO` quando definido (0–5000 ms). Não ativa autorizações de gravação: os novos CTs **não clicam em Salvar**. Os oito campos gerais conhecidos são preenchidos e auditados; campos/abas ainda não mapeados são reportados, não considerados aprovados por suposição. Os testes antigos continuam sujeitos aos pré-requisitos existentes.
+
+As duas fases preservam relatórios separados em `test-results/resumo-monitor-preenchimento.md` e `test-results/resumo-monitor-demais.md`, além de HTMLs independentes. Leia a [matriz de execução prioritária](docs/monitor-preenchimento-prioritario.md).
