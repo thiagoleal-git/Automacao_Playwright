@@ -1,0 +1,71 @@
+// [DESCOBERTA] Lê todas as features do GCONF, sem executar navegação ou gravação.
+// [VALIDAÇÃO] Impede CT simultaneamente positivo/negativo, sem categoria ou sem subtipo.
+// [EVIDÊNCIAS ESPERADAS] 75 CTs, IDs únicos, 36 positivos e 39 negativos.
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readdirSync, readFileSync } = require('node:fs');
+const path = require('node:path');
+const { obterPlano } = require('../../../scripts/executar-categoria-gconf');
+
+const raiz = path.resolve(__dirname, '../Feature');
+function listar(dir) {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entrada => {
+        const p = path.join(dir, entrada.name);
+        return entrada.isDirectory() ? listar(p) : entrada.isFile() && p.endsWith('.feature') ? [p] : [];
+    });
+}
+
+test('GCONF possui somente as duas categorias principais, sem sobreposição', () => {
+    const arquivos = listar(raiz);
+    assert.equal(arquivos.length, 75);
+    const ids = new Set();
+    const counts = { positivo: 0, negativo: 0, cadastro: 0, consulta: 0 };
+    for (const file of arquivos) {
+        const src = readFileSync(file, 'utf8');
+        const tags = src.slice(0, src.indexOf('Funcionalidade:'));
+        const pos = /@positivo\b/.test(tags);
+        const neg = /@negativo\b/.test(tags);
+        assert.notEqual(pos, neg, 'CT sem categoria ou com categorias conflitantes: ' + file);
+        const id = src.match(/Cenário:\s+([A-Z]+-CT\d+)/)?.[1];
+        assert.ok(id, 'CT sem ID: ' + file);
+        assert.equal(ids.has(id), false, 'ID duplicado: ' + id);
+        ids.add(id);
+        counts[pos ? 'positivo' : 'negativo']++;
+        if (pos) {
+            const cad = /@cadastro-positivo\b/.test(tags);
+            const con = /@consulta-positiva\b/.test(tags);
+            assert.notEqual(cad, con, 'Positivo sem subtipo único: ' + id);
+            counts[cad ? 'cadastro' : 'consulta']++;
+        } else {
+            assert.ok(/@validacao-negativa\b|@exploratorio\b/.test(tags),
+                'Negativo sem qualificação: ' + id);
+        }
+    }
+    assert.deepEqual(counts, { positivo: 36, negativo: 39, cadastro: 21, consulta: 15 });
+});
+
+test('duas suítes isolam relatórios e permitem focar somente em cadastro', () => {
+    const a = obterPlano('positivos');
+    const b = obterPlano('negativos');
+    const c = obterPlano('positivos-cadastro');
+    assert.equal(a.tag, '@positivo');
+    assert.equal(b.tag, '@negativo');
+    assert.equal(c.tag, '@cadastro-positivo');
+    assert.notEqual(a.arquivoResumo, b.arquivoResumo);
+    assert.notEqual(a.destinoExecucao, b.destinoExecucao);
+    assert.match(c.pasta, /Positivos[/\\]Cadastros$/);
+    assert.throws(() => obterPlano('nao-existe'), /Categoria inválida/);
+});
+
+test('pesquisa inexistente é negativa e fechar pesquisa é fluxo positivo de consulta', () => {
+    const folder = path.join(raiz, 'MonitorContratos', 'NovaLicenca');
+    const a = readFileSync(path.join(folder,
+        'monitor_ct12_nova_licenca_empresa_inexistente.feature'), 'utf8');
+    const b = readFileSync(path.join(folder,
+        'monitor_ct14_nova_licenca_fechar_busca_empresa.feature'), 'utf8');
+    assert.match(a, /@negativo\b/);
+    assert.doesNotMatch(a, /@positivo\b/);
+    assert.match(b, /@positivo\b/);
+    assert.doesNotMatch(b, /@negativo\b/);
+});
