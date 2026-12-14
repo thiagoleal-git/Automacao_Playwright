@@ -1,6 +1,7 @@
 # language: pt
+@positivo @consulta-positiva
 
-@login @positivo @sessao @p1
+@login @sessao @p1
 Funcionalidade: Continuidade de sessão autenticada
 
   Cenário: LOGIN-CT17 - Preservar a sessão ao atualizar a página

@@ -1,6 +1,7 @@
 # language: pt
+@negativo @validacao-negativa
 
-@login @negativo
+@login
 Funcionalidade: Validação negativa de login no GCONF
 
   Cenário: LOGIN-CT04 - Bloquear autenticação com senha vazia

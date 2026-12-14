@@ -1,6 +1,7 @@
 # language: pt
+@positivo @consulta-positiva
 
-@login @positivo @teclado @p0
+@login @teclado @p0
 Funcionalidade: Login no GCONF com navegação por teclado
 
   Cenário: LOGIN-CT09 - Autenticar com Enter usando credenciais válidas

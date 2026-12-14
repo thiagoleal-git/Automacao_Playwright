@@ -1,6 +1,7 @@
 # language: pt
+@negativo @validacao-negativa
 
-@login @negativo
+@login
 Funcionalidade: Validação negativa de login no GCONF
 
   Cenário: LOGIN-CT08 - Bloquear autenticação inválida acionada por Enter

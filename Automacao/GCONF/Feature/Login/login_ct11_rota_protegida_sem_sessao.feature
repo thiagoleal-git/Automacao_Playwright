@@ -1,6 +1,7 @@
 # language: pt
+@negativo @validacao-negativa
 
-@login @negativo @seguranca @p0
+@login @seguranca @p0
 Funcionalidade: Proteção de páginas autenticadas
 
   Cenário: LOGIN-CT11 - Bloquear acesso direto sem sessão
