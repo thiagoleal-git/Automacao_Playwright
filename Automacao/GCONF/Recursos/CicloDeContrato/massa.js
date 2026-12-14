@@ -20,7 +20,7 @@ function lerMassa() {
         return JSON.parse(readFileSync(caminhoMassa, 'utf8'));
     } catch (erro) {
         if (erro.code === 'ENOENT') {
-            throw new Error('Crie dados_ciclo_contrato.local.json a partir do arquivo de exemplo antes de habilitar o CT19.');
+            throw new Error('Crie dados_ciclo_contrato.local.json a partir do arquivo de exemplo antes de habilitar MONITOR-CT32.');
         }
         if (erro instanceof SyntaxError) {
             throw new Error('dados_ciclo_contrato.local.json contém JSON inválido.');
@@ -34,11 +34,13 @@ function textoValido(valor) {
 }
 
 function validarTexto(massa) {
-    for (const caminho of camposTexto) {
+    const pendentes = camposTexto.filter(caminho => {
         const valor = caminho.split('.').reduce((objeto, chave) => objeto?.[chave], massa);
-        if (!textoValido(valor)) {
-            throw new Error(`Preencha "${caminho}" na massa local do CT19.`);
-        }
+        return !textoValido(valor);
+    });
+    if (pendentes.length) {
+        throw new Error('Campos sem configuração válida para MONITOR-CT32: '
+            + pendentes.join(', ') + '. Preencha os rótulos após conferência na interface.');
     }
 }
 
