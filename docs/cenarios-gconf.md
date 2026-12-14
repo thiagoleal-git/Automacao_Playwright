@@ -1,6 +1,6 @@
 # Catálogo de cenários do GCONF
 
-**Versão em desenvolvimento:** 64 CTs GCONF (60 anteriores + 4 novos cenários prioritários de Monitor/Licenças). Código criado não significa aprovação no navegador.
+**Versão em desenvolvimento:** 67 CTs GCONF (60 anteriores + 7 cenários prioritários de inventário e preenchimento de Monitor/Licenças). Código criado não significa aprovação no navegador.
 
 O prefixo no título identifica o fluxo e o número do teste. **Login** tem sua própria sequência. **Cadastros** contém Documentos, Sistemas, Aplicativos, Tipos de Serviço e Serviços. **Monitor de Contratos** é um menu principal separado; Licenças são gerenciadas pelo fluxo do Monitor. Assim, `LOGIN-CT01` e `CADASTRO-CT01` são casos diferentes.
 
@@ -72,14 +72,17 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. A coluna **C�
 | [LICENCA-CT07](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct07_auditar_campos_licenca.feature) | — | Inventaria campos gerais visíveis do formulário Nova Licença; registra lacunas sem salvar. |
 | [LICENCA-CT08](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct08_preencher_campos_gerais.feature) | — | Preenche oito campos conhecidos com dados variáveis e confere os valores, sem salvar licença. |
 | [LICENCA-CT09](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct09_variar_preenchimento.feature) | — | Varia a ordem e os dados de preenchimento dos campos gerais, sem salvar licença. |
+| [LICENCA-CT10](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct10_datas_e_faturamento.feature) | — | Preenche três calendários, dia de faturamento e Prime sem salvar licença. |
+| [LICENCA-CT11](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct11_campo_monetario.feature) | — | Audita cabeçalho financeiro, edita valor temporário e cancela, sem salvar licença. |
+| [LICENCA-CT12](../Automacao/GCONF/Feature/MonitorContratos/Licencas/licenca_ct12_preenchimento_geral_datas_valores.feature) | — | Preenchimento integrado de campos mapeados, datas, faturamento e valor, com cancelamento e sem Salvar. |
 
 ## Cobertura atual
 
-O catálogo contém **64 cenários GCONF**, sendo 19 de Monitor de Contratos e Licenças. Os quatro novos cenários cobrem inventário e preenchimento sem salvar registros. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
+O catálogo contém **67 cenários GCONF**, sendo 22 de Monitor de Contratos e Licenças. Os sete novos cenários cobrem inventário e preenchimento de campos gerais, datas e possíveis valores financeiros sem salvar registros. A gravação comprova interações, mas a semântica de células numéricas e os controles sem identificadores estáveis requerem inspeção no ambiente. Os códigos anteriores permanecem preservados. A listagem Gherkin não comprova sucesso funcional. Consulte a [auditoria de regressão e o protocolo de evidências](auditoria-regressao-gconf-2026-12-12.md) antes de liberar alterações.
 
 ## Hierarquia da interface e organização dos testes
 
-O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 10 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 9 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
+O menu principal **Monitor de Contratos** não pertence a **Cadastros**. Os 10 casos `MONITOR-CTxx` estão em `Feature/MonitorContratos/` e os 12 casos `LICENCA-CTxx` em `Feature/MonitorContratos/Licencas/`. Os passos correspondentes estão em `Steps/MonitorContratos/` e `Steps/MonitorContratos/Licencas/`. O acesso é feito pelo menu principal, sem expandir Cadastros.
 
 ## Condições dos testes
 
