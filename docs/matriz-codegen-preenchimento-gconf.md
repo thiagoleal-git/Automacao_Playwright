@@ -50,3 +50,16 @@ Os novos CTs ficam na primeira fase e devem gerar inventários e traces em caso 
 ### Padronização de nomes do fluxo
 
 Os cenários da ação **Nova licença** da tela **Monitor de Contratos** usam agora IDs `MONITOR-CT12` a `MONITOR-CT23`, na pasta `MonitorContratos/NovaLicenca`. Esta alteração não modifica a validação funcional; veja [mapeamento de IDs antigos](migracao-nomenclatura-monitor-nova-licenca.md).
+
+
+## [EVIDÊNCIA DE HOMOLOGAÇÃO] Inventário da execução 14/12/2026
+
+O log da fase prioritária registrou **28 controles visíveis** no formulário **Monitor de Contratos → Nova licença**, sendo **8 já mapeados** e **20 IDs adicionais**. Foram aprovados os três primeiros cenários de inventário e preenchimento; o quarto, de filtro do Monitor, falhou no oráculo de grade vazia. Esses resultados pertencem à versão anterior à renomeação; não equivalem à validação da branch atual.
+
+**Controles adicionais comprovados no DOM:** `lic_id_licenca`, `lic_cd_empresa`, `lic_tp_classificacao`, `lic_fl_prime`, `lic_contato_principal`, `lic_telefone`, `lic_email`, `lic_entidade`, `lic_cd_mes_reajuste`, `lic_dd_faturamento`, `lic_vl_everest`, `lic_vl_datacenter`, `lic_vl_adicional`, `lic_vl_desconto`, `lic_vl_acrescimo`, `lic_vl_total`, `lic_chave`, `lic_dh_criacao`, `lic_dh_liberacao`, `lic_at_situacao`.
+
+Os controles de valor `lic_vl_everest`, `lic_vl_datacenter`, `lic_vl_adicional`, `lic_vl_desconto`, `lic_vl_acrescimo` e `lic_vl_total` são **candidatos financeiros pelo nome do ID**, mas seu tipo, máscara e permissão de edição ainda não foram demonstrados pelo log. Os IDs `lic_dh_criacao` e `lic_dh_liberacao` são candidatos de data, sem prova de editabilidade. Os demais podem ser select, check, entrada de texto ou somente leitura; não supor.
+
+A automação agora exporta `test-results/inventario-monitor-nova-licenca.json`, contendo ID, tipo, tag, nome, marcador obrigatório, desabilitado e somente leitura, **sem valores reais de clientes nem credenciais**. Esse arquivo deve ser inspecionado antes de implementar preenchimento automático de todos os 28 controles. **Não preencher ID de licença, chave ou campos calculados por suposição.**
+
+A falha de `MONITOR-CT02` a `CT05` foi consistente no log: após consulta sem linhas visíveis, o oráculo exigiu texto `Nenhuma linha|Nenhum registro` e não o encontrou. Esse log isolado não prova defeito do GCONFIG; são necessárias evidências da grade ou trace para definir o estado vazio correto.
