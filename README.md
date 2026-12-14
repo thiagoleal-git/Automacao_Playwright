@@ -206,12 +206,19 @@ O Playwright usa credenciais locais já configuradas no GCONF. Sem acesso de hom
 
 ## Monitor de Contratos — preenchimento prioritário e modo visual
 
-O comando abaixo executa **primeiro quatro CTs novos** de inventário/preenchimento dos campos da Nova Licença e filtros do Monitor; depois executa os **15 CTs anteriores**, mesmo que ocorra alguma falha na primeira etapa. O navegador fica visível, a execução é sequencial e a pausa padrão é de três segundos por ação.
+O comando abaixo executa **primeiro oito CTs novos** de inventário/preenchimento dos campos da Nova Licença e filtros do Monitor; depois executa os **15 CTs anteriores**, mesmo que ocorra alguma falha na primeira etapa. O navegador fica visível, a execução é sequencial e a pausa padrão é de três segundos por ação.
 
 ```cmd
 npm run test:gconf:monitor:visual
 ```
 
-O executor respeita `GCONF_SLOW_MO` quando definido (0–5000 ms). Não ativa autorizações de gravação: os novos CTs **não clicam em Salvar**. Os oito campos gerais conhecidos são preenchidos e auditados; campos/abas ainda não mapeados são reportados, não considerados aprovados por suposição. Os testes antigos continuam sujeitos aos pré-requisitos existentes.
+O executor respeita `GCONF_SLOW_MO` quando definido (0–5000 ms). Não ativa autorizações de gravação: os novos CTs **não clicam em Salvar**. Oito campos gerais conhecidos, três calendários, faturamento, opção Prime e células financeiras com cabeçalho inequívoco são exercitados; campos/abas ainda não mapeados são reportados, não considerados aprovados por suposição. Os testes antigos continuam sujeitos aos pré-requisitos existentes.
 
 As duas fases preservam relatórios separados em `test-results/resumo-monitor-preenchimento.md` e `test-results/resumo-monitor-demais.md`, além de HTMLs independentes. Leia a [matriz de execução prioritária](docs/monitor-preenchimento-prioritario.md).
+
+
+### Ampliação baseada na gravação original do Playwright
+
+A branch `qa/monitor-campos-datas-valores-codegen` acrescenta **LICENCA-CT10, CT11, CT12 e MONITOR-CT11**, totalizando **23 CTs Monitor/Licenças e 68 GCONF**. Os quatro novos casos desta etapa são incluídos na fase prioritária do mesmo comando `npm run test:gconf:monitor:visual` (8 novos antes dos 15 antigos).
+
+A gravação registra três calendários de Licenças, dia de faturamento, Prime, seleções de mês, empresa, regime tributário e edição de célula formatada como `100,00000`. O último valor **não foi comprovado monetário**; o teste só o edita se o cabeçalho mostrar natureza financeira e se o editor for inequívoco. Caso contrário, falha com inventário em vez de editar dado incerto. Veja [matriz auditada do codegen](docs/matriz-codegen-preenchimento-gconf.md). O codegen original não deve ser commitado porque contém campos sensíveis.
