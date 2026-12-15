@@ -6,12 +6,15 @@ const { dadosGCONF } = require('../login');
 const caminhoMassa = join(__dirname, '../../../Config_Geral/Variaveis/dados_ciclo_contrato.local.json');
 const camposTexto = [
     'origemHomologacao', 'empresa', 'clientePrincipal', 'cnpj',
-    'licenca.tipo', 'licenca.classificacao', 'licenca.regime', 'licenca.campoRegime',
-    'licenca.campoData', 'licenca.campoMes', 'licenca.mes',
-    'reajuste.situacao', 'reajuste.campoDataInicio', 'reajuste.campoDataFim', 'reajuste.colunaValor',
-    'comissao.clienteComissao', 'comissao.tipo', 'comissao.participante', 'comissao.ui.cliente', 'comissao.ui.contrato',
-    'comissao.ui.tipo', 'comissao.ui.participante', 'comissao.ui.parcelas',
-    'comissao.ui.grade', 'comissao.ui.percentual', 'comissao.ui.beneficiario',
+    'licenca.tipo', 'licenca.classificacao', 'licenca.regime', 'licenca.mes',
+    'reajuste.situacao', 'reajuste.colunaValor',
+    'comissao.clienteComissao', 'comissao.tipo', 'comissao.participante',
+];
+const rotulosOpcionais = [
+    'licenca.campoRegime', 'licenca.campoData', 'licenca.campoMes',
+    'reajuste.campoDataInicio', 'reajuste.campoDataFim',
+    'comissao.ui.cliente', 'comissao.ui.contrato', 'comissao.ui.tipo', 'comissao.ui.participante',
+    'comissao.ui.parcelas', 'comissao.ui.grade', 'comissao.ui.percentual', 'comissao.ui.beneficiario',
     'comissao.ui.rotuloContrato', 'comissao.ui.contratoCarregado', 'comissao.ui.identidadeCarregada',
 ];
 
@@ -34,8 +37,11 @@ function textoValido(valor) {
 }
 
 function validarTexto(massa) {
-    for (const caminho of camposTexto) {
+    for (const caminho of [...camposTexto, ...rotulosOpcionais]) {
         const valor = caminho.split('.').reduce((objeto, chave) => objeto?.[chave], massa);
+        if (valor === undefined && rotulosOpcionais.includes(caminho)) {
+            continue;
+        }
         if (!textoValido(valor)) {
             throw new Error(`Preencha "${caminho}" na massa local do CT19.`);
         }
@@ -82,22 +88,33 @@ function carregarMassaDoCiclo() {
     if (!Number.isInteger(licenca.diaFaturamento) || licenca.diaFaturamento < 1 || licenca.diaFaturamento > 31) {
         throw new Error('licenca.diaFaturamento deve ser um dia inteiro de 1 a 31.');
     }
+    if (licenca.usuarios !== undefined && (!Number.isSafeInteger(licenca.usuarios) || licenca.usuarios < 1)) {
+        throw new Error('Quando informado, licenca.usuarios deve ser um número inteiro positivo.');
+    }
     if (!['Pendente', 'Ativo'].includes(reajuste.situacao)) {
         throw new Error('reajuste.situacao deve ser Pendente ou Ativo, conforme a regra da homologação.');
     }
-    if (reajuste.campoDataInicio === reajuste.campoDataFim) {
-        throw new Error('Informe rótulos distintos para as datas inicial e final do Reajuste.');
+    const { campoDataInicio, campoDataFim } = reajuste;
+    if (Boolean(campoDataInicio) !== Boolean(campoDataFim) || (campoDataInicio && campoDataInicio === campoDataFim)) {
+        throw new Error('Se configurar os controles de data do Reajuste, informe ambos com rótulos distintos.');
     }
     if (!Number.isSafeInteger(reajuste.percentualAcrescimo) || reajuste.percentualAcrescimo <= 0
         || !Number.isSafeInteger(comissao.percentual) || comissao.percentual <= 0 || comissao.percentual > 100
         || !Number.isSafeInteger(comissao.parcelas) || comissao.parcelas <= 0) {
         throw new Error('Informe acréscimo e comissão em percentuais inteiros positivos e quantidade de parcelas maior que zero.');
     }
-    const colunasComissao = [comissao.ui.percentual, comissao.ui.parcelas, comissao.ui.beneficiario];
-    if (new Set(colunasComissao).size !== colunasComissao.length || /R\$|valor fixo/i.test(comissao.ui.percentual)) {
+    const ui = comissao.ui ?? {};
+    if (typeof ui !== 'object' || Array.isArray(ui)) {
+        throw new Error('Quando informado, comissao.ui deve ser um objeto de seletores e rótulos.');
+    }
+    const colunasComissao = [ui.percentual, ui.parcelas, ui.beneficiario].filter(Boolean);
+    if (new Set(colunasComissao).size !== colunasComissao.length || /R\$|valor fixo/i.test(ui.percentual ?? '')) {
         throw new Error('Use colunas distintas para percentual, parcelas e beneficiário no formulário de Comissão.');
     }
-    for (const molde of [comissao.ui.rotuloContrato, comissao.ui.identidadeCarregada]) {
+    if (Boolean(ui.contratoCarregado) !== Boolean(ui.identidadeCarregada)) {
+        throw new Error('Configure juntos o seletor e o texto da confirmação de contrato carregado na Comissão.');
+    }
+    for (const molde of [ui.rotuloContrato, ui.identidadeCarregada].filter(Boolean)) {
         if (!molde.includes('{numero}') || !molde.includes('{serie}')) {
             throw new Error('Os dois moldes de identificação de contrato da Comissão precisam incluir {numero} e {serie}.');
         }
@@ -105,8 +122,8 @@ function carregarMassaDoCiclo() {
     return massa;
 }
 
-function gerarDadosDoCiclo() {
-    const usuarios = randomInt(20, 90);
+function gerarDadosDoCiclo(massa) {
+    const usuarios = massa.licenca.usuarios ?? randomInt(20, 90);
     return {
         numero: String(randomInt(10_000_000, 100_000_000)),
         serie: String(randomInt(10_000, 100_000)),

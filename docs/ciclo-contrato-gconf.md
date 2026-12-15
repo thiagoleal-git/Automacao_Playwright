@@ -4,18 +4,23 @@ O `MONITOR-CONTRATOS-CT19` acompanha uma licença de homologação desde a cria�
 
 ## Massa de homologação
 
-Use uma empresa, um cliente principal, um cliente da Comissão (que pode ser diferente), um CNPJ e um beneficiário autorizados no GCONF de homologação. Use a configuração de acesso do [README](../README.md#configurar-o-gconf) e copie [dados_ciclo_contrato.example.json](../Automacao/Config_Geral/Variaveis/dados_ciclo_contrato.example.json) para `dados_ciclo_contrato.local.json` na mesma pasta. O Git ignora o arquivo local. Ajuste os campos ao ambiente antes de habilitar o caso.
+Use uma empresa, um cliente principal, um cliente da Comissão, um CNPJ e um beneficiário autorizados no GCONF de homologação. Use a configuração de acesso do [README](../README.md#configurar-o-gconf) e copie [dados_ciclo_contrato.example.json](../Automacao/Config_Geral/Variaveis/dados_ciclo_contrato.example.json) para `dados_ciclo_contrato.local.json` na mesma pasta. O Git ignora o arquivo local. Ajuste os campos ao ambiente antes de habilitar o caso.
 
 | Campo | O que preencher |
 | --- | --- |
 | `origemHomologacao` | Esquema, host e porta, quando houver, da URL de homologação. O teste compara essa origem com a configuração de acesso e com a página aberta antes de criar a licença. |
-| `empresa`, `clientePrincipal`, `cnpj` | Opções exatas exibidas pelos seletores e CNPJ da linha de teste. |
-| `licenca` | Tipo elegível ao ciclo, classificação, regime e cabeçalho da coluna de regime. Informe os rótulos precisos dos controles de data e mês, a data no formato `AAAA-MM-DD`, o mês e o dia de faturamento. |
-| `reajuste` | Situação elegível, acréscimo percentual inteiro, rótulos precisos dos dois campos de data, datas em `AAAA-MM-DD` e cabeçalho da coluna que reflete o valor reajustado. Confirme com o responsável qual valor serve de base. |
-| `comissao` | Configure `clienteComissao` conforme o seletor de cliente da Comissão, separadamente do `clientePrincipal` da licença; informe tipo, beneficiário, percentual inteiro e parcelas. O contrato deve ter número e série criados no cenário. |
-| `comissao.ui` | Nomes acessíveis dos seletores, cabeçalhos da grade e seletores estáveis das regiões. Preencha `rotuloContrato` com o texto da opção e `identidadeCarregada` com o texto de confirmação após **Carregar Contrato**, ambos com os marcadores `{numero}` e `{serie}`. |
+| `empresa`, `clientePrincipal`, `cnpj` | Opções exatas exibidas pelos seletores e CNPJ da linha de teste. Para reutilizar a gravação, pegue o cliente principal da tentativa que gerou a licença e a empresa usada na consulta dessa licença. |
+| `licenca` | Tipo elegível ao ciclo, classificação, regime, data no formato `AAAA-MM-DD`, mês e dia de faturamento. O modelo já traz Demonstração, classificação B, Lucro Presumido, dezembro, dia 31 e 28 usuários observados no cadastro. |
+| `reajuste` | Situação elegível, acréscimo percentual inteiro, duas datas em `AAAA-MM-DD` e cabeçalho da coluna que reflete o valor reajustado. O modelo usa Pendente, a situação selecionada na gravação. |
+| `comissao` | Configure `clienteComissao` com o cliente exibido na Comissão, `participante` com o beneficiário e informe tipo, percentual e parcelas. O `clientePrincipal` da licença tem seu próprio campo. |
 
-Os campos entre `<>` no exemplo precisam ser substituídos. A gravação registra algumas interações de data, regime, reajuste e comissão por posição. Use os rótulos e cabeçalhos da versão disponível em homologação para vincular os controles aos campos corretos. O tipo da licença e a massa escolhida precisam produzir uma base positiva na coluna de reajuste. O cenário interrompe a etapa antes de aplicar se o acréscimo não alterar o valor.
+Os campos entre `<>` no exemplo precisam ser substituídos. A gravação mostra os dias escolhidos nos calendários e os valores digitados no Reajuste, mas os rótulos das datas, a coluna monetária e o cálculo combinado de desconto e acréscimo precisam de confirmação. O CT19 confere separadamente um acréscimo sobre uma base positiva. O cenário interrompe a etapa antes de aplicar se o acréscimo não alterar o valor.
+
+### Quando a tela precisar de um rótulo explícito
+
+- Para a licença, `licenca.campoData`, `licenca.campoMes` e `licenca.campoRegime` permitem identificar os controles quando houver mais de uma correspondência. Use o rótulo acessível do campo ou o cabeçalho exibido na grade do CNPJ.
+- Para o reajuste, informe `reajuste.campoDataInicio` e `reajuste.campoDataFim` juntos se os calendários do formulário não puderem ser identificados pelo par de controles gravado.
+- Para a comissão, o bloco `comissao.ui` é opcional. Informe apenas os controles que exigirem indicação explícita na sua tela. `cliente`, `contrato`, `tipo` e `participante` são nomes acessíveis. `percentual`, `parcelas` e `beneficiario` são cabeçalhos de coluna. `grade` é o seletor estável da grade. `rotuloContrato` aceita um molde exato contendo `{numero}` e `{serie}`. Quando a grade já estiver visível antes de carregar, configure também `contratoCarregado` e `identidadeCarregada` para verificar o contrato carregado fora dos filtros.
 
 ## Executar
 
@@ -37,6 +42,6 @@ Com a variável desativada, o Playwright registra o caso como ignorado. Para exe
 4. A Comissão carrega o contrato ativo da mesma execução, grava percentual e parcelas para o beneficiário de teste e recarrega para conferir a linha persistida.
 5. A verificação final retorna ao Monitor e localiza a licença ativa criada no caso.
 
-Na primeira execução em homologação, confirme a identificação das linhas, os nomes dos controles de data, a coluna monetária e o contrato carregado na Comissão. Etapas que gravam dados devem ser retomadas a partir do relatório e do ID registrado se houver uma falha durante a rodada.
+Na primeira execução em homologação, confirme a identificação das linhas, a coluna monetária e o contrato carregado na Comissão. Se ocorrer uma falha depois de gravar, use o relatório e o ID registrado para consultar o estado da licença.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>

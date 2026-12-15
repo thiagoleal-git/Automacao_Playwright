@@ -58,7 +58,7 @@ Para rodar as consultas da API, configure `QA_API_URL`, `QA_API_USUARIO` e `QA_A
 
 ## Conferir os novos fluxos
 
-A suíte tem 53 cenários. As últimas ampliações incluem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos, Licenças e o ciclo completo de contrato.
+A suíte tem 52 cenários. As últimas ampliações incluem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos, Licenças e o ciclo completo de contrato.
 
 Use `npm run test:gconf:regressao -- --list` para confirmar que o Playwright encontra os casos. Depois selecione a área pelo filtro da tabela e execute os casos em homologação. Os comandos de listagem verificam a descoberta dos cenários e a ligação com os passos. A confirmação dos resultados de negócio vem da execução na aplicação.
 

@@ -1,6 +1,8 @@
 const { expect } = require('@playwright/test');
 const { registrarNoCenario } = require('../identificar-cenario');
 
+const nomeBotaoData = /^Choose date(?:,|$)/i;
+
 function literalEmRegExp(texto) {
     return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -46,13 +48,16 @@ function partesDeData(data) {
 function validarMassa(config, dados) {
     const { situacao, campoDataInicio, campoDataFim, dataInicio, dataFim, colunaValor, percentualAcrescimo } = config;
     const { id, numero, serie } = dados;
-    for (const valor of [situacao, campoDataInicio, campoDataFim, colunaValor]) {
+    for (const valor of [situacao, colunaValor]) {
         if (typeof valor !== 'string' || !valor.trim()) {
-            throw new Error('Configure a situação e os rótulos exatos das datas e da coluna financeira do Reajuste.');
+            throw new Error('Configure a situação e o rótulo exato da coluna financeira do Reajuste.');
         }
     }
-    if (campoDataInicio === campoDataFim) {
-        throw new Error('Os rótulos de início e fim do Reajuste devem identificar controles diferentes.');
+    if (campoDataInicio !== undefined || campoDataFim !== undefined) {
+        if (![campoDataInicio, campoDataFim].every(valor => typeof valor === 'string' && valor.trim())
+            || campoDataInicio.trim() === campoDataFim.trim()) {
+            throw new Error('Informe ambos os rótulos de data do Reajuste, diferentes entre si, ou omita os dois.');
+        }
     }
     partesDeData(dataInicio);
     partesDeData(dataFim);
@@ -79,21 +84,44 @@ function segmentosData(campo, data) {
     }));
 }
 
-async function identificarCampoData(page, rotulo) {
-    const campo = page.getByLabel(rotulo, { exact: true })
-        .or(page.getByRole('group', { name: rotulo, exact: true }))
-        .filter({ visible: true });
-    await expect(campo, 'O rótulo configurado deve identificar exatamente um controle de data').toHaveCount(1);
-    const ehGrupo = await campo.getByRole('spinbutton', { name: 'Day', exact: true }).count() === 1;
+async function identificarCampoData(campo) {
+    await expect(campo, 'Deve existir exatamente um controle para esta data do Reajuste').toHaveCount(1);
+    const segmentos = ['Day', 'Month', 'Year'].map(nome => campo.getByRole('spinbutton', { name: nome, exact: true }));
+    const quantidades = await Promise.all(segmentos.map(segmento => segmento.count()));
+    const ehGrupo = quantidades.every(quantidade => quantidade === 1);
     if (ehGrupo) {
         return { campo, ehGrupo };
     }
 
     const tipo = await campo.evaluate(elemento => elemento instanceof HTMLInputElement ? elemento.type : null);
     if (!['date', 'text'].includes(tipo)) {
-        throw new Error('O controle de data do Reajuste não é uma entrada identificável por rótulo.');
+        throw new Error('O controle de data do Reajuste precisa expor uma entrada ou os três segmentos de data.');
     }
     return { campo, ehGrupo, nativo: tipo === 'date' };
+}
+
+async function identificarDataPeloCalendario(botao) {
+    const controle = botao.locator('xpath=ancestor::*[.//*[@role="spinbutton"] or .//input[@type="date"]][1]');
+    await expect(controle, 'O botão de calendário deve pertencer a um controle de data identificável').toHaveCount(1);
+    await expect(controle.getByRole('button', { name: nomeBotaoData }),
+        'O controle de data deve conter apenas o próprio calendário').toHaveCount(1);
+
+    const entradaNativa = controle.locator('input[type="date"]').filter({ visible: true });
+    return identificarCampoData(await entradaNativa.count() ? entradaNativa : controle);
+}
+
+async function identificarDatas(page, { campoDataInicio, campoDataFim }) {
+    if (campoDataInicio !== undefined) {
+        const campoPeloRotulo = rotulo => page.getByLabel(rotulo, { exact: true })
+            .or(page.getByRole('group', { name: rotulo, exact: true }))
+            .filter({ visible: true });
+        return Promise.all([campoDataInicio, campoDataFim].map(rotulo => identificarCampoData(campoPeloRotulo(rotulo))));
+    }
+
+    // Na gravação, os dois calendários são usados em ordem: início e fim.
+    const calendarios = page.getByRole('button', { name: nomeBotaoData }).filter({ visible: true });
+    await expect(calendarios, 'O Reajuste deve exibir exatamente os dois calendários da gravação').toHaveCount(2);
+    return Promise.all([calendarios.first(), calendarios.last()].map(identificarDataPeloCalendario));
 }
 
 function valorDaData(data, nativo) {
@@ -241,7 +269,7 @@ async function reajustarContrato(page, massa, dados) {
     };
     validarMassa(config, contrato);
 
-    const { situacao, percentualAcrescimo, campoDataInicio, campoDataFim, dataInicio, dataFim } = config;
+    const { situacao, percentualAcrescimo, dataInicio, dataFim } = config;
     await page.getByRole('button', { name: 'Reajuste de Contrato', exact: true }).click();
     await aplicarFiltros(page, contrato.numero, situacao);
     const { grade, linha, valor } = await localizarLicenca(page, config, contrato);
@@ -249,8 +277,7 @@ async function reajustarContrato(page, massa, dados) {
     const esperado = reajustarCentavos(antes, percentualAcrescimo);
     expect(esperado > antes, 'O acréscimo deve produzir um valor monetário diferente antes da gravação').toBe(true);
 
-    const inicio = await identificarCampoData(page, campoDataInicio);
-    const fim = await identificarCampoData(page, campoDataFim);
+    const [inicio, fim] = await identificarDatas(page, config);
     const desconto = page.locator('#pr_desconto');
     const acrescimo = page.locator('#pr_acrescimo');
     const checkboxDaLicenca = linha.getByRole('checkbox', { name: 'Selecionar linha', exact: true });

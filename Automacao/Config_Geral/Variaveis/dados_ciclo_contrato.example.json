@@ -7,40 +7,23 @@
     "tipo": "Demonstração",
     "classificacao": "B",
     "regime": "Lucro Presumido",
-    "campoRegime": "<cabeçalho exato da coluna de regime>",
-    "campoData": "<rótulo acessível da data do contrato>",
     "data": "<data válida em AAAA-MM-DD>",
-    "campoMes": "<rótulo acessível do seletor de mês>",
-    "mes": "<mês selecionável>",
-    "diaFaturamento": 15
+    "mes": "Dezembro",
+    "diaFaturamento": 31,
+    "usuarios": 28
   },
   "reajuste": {
-    "situacao": "<Pendente ou Ativo, conforme a regra da homologação>",
+    "situacao": "Pendente",
     "percentualAcrescimo": 10,
-    "campoDataInicio": "<rótulo acessível da data inicial>",
-    "campoDataFim": "<rótulo acessível da data final>",
     "dataInicio": "<data válida em AAAA-MM-DD>",
     "dataFim": "<data válida em AAAA-MM-DD>",
     "colunaValor": "<cabeçalho exato da coluna monetária>"
   },
   "comissao": {
-    "clienteComissao": "<cliente exibido na tela de Comissão para o contrato criado>",
+    "clienteComissao": "<opção exata exibida em Cliente na Comissão de Contrato>",
     "tipo": "PARCEIRO",
     "participante": "<beneficiário sintético exibido na tela>",
     "percentual": 10,
-    "parcelas": 2,
-    "ui": {
-      "cliente": "<nome acessível do seletor de cliente>",
-      "contrato": "<nome acessível do seletor de contrato>",
-      "tipo": "<nome acessível do seletor de tipo>",
-      "participante": "<nome acessível do seletor de participante>",
-      "grade": "<seletor estável da grade de comissões>",
-      "parcelas": "<cabeçalho exato da coluna de parcelas>",
-      "percentual": "<cabeçalho exato da coluna percentual>",
-      "beneficiario": "<cabeçalho exato da coluna do indicador ou beneficiário>",
-      "rotuloContrato": "<texto exato da opção com {numero} e {serie}>",
-      "contratoCarregado": "<seletor estável da confirmação fora dos filtros>",
-      "identidadeCarregada": "<texto exato da confirmação com {numero} e {serie}>"
-    }
+    "parcelas": 2
   }
 }

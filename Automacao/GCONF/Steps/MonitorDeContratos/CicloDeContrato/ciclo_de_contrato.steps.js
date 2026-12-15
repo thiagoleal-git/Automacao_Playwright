@@ -14,7 +14,8 @@ Given('que o ciclo de contrato está habilitado com dados de homologação', asy
     test.skip(process.env.GCONF_CONTRATOS_E2E !== '1',
         'Configure a massa de homologação e habilite GCONF_CONTRATOS_E2E=1 para executar o ciclo com gravações.');
     test.setTimeout(180_000);
-    ciclos.set(page, { massa: carregarMassaDoCiclo(), dados: gerarDadosDoCiclo() });
+    const massa = carregarMassaDoCiclo();
+    ciclos.set(page, { massa, dados: gerarDadosDoCiclo(massa) });
 });
 
 Given('que acesso o Monitor de Contratos para executar o ciclo completo', async ({ page }) => {

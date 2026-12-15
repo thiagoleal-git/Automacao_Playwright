@@ -49,29 +49,48 @@ async function conferirEscolha(controle, nome, campo) {
     }).toBe(true);
 }
 
-async function escolher(page, controle, nome, campo) {
+async function escolher(page, controle, nome, campo, conferirLista) {
     await expect(controle, 'Controle único para ' + campo).toHaveCount(1);
-    if (!await contemEscolha(controle, nome)) {
+    const escolhido = await contemEscolha(controle, nome);
+    if (!escolhido || conferirLista) {
         await controle.click();
         const lista = page.getByRole('listbox').filter({ visible: true });
-        const opcao = lista.getByRole('option', { name: nome, exact: true });
-        const rotulo = lista.getByLabel(nome, { exact: true });
-        await expect(opcao.or(rotulo).first(), 'Opção disponível em ' + campo).toBeVisible();
-        await (await opcao.count() ? opcao : rotulo).click();
+        if (conferirLista) {
+            await conferirLista(lista);
+        }
+        if (escolhido) {
+            await controle.press('Escape');
+        } else {
+            const opcao = lista.getByRole('option', { name: nome, exact: true });
+            const rotulo = lista.getByLabel(nome, { exact: true });
+            await expect(opcao.or(rotulo).first(), 'Opção disponível em ' + campo).toBeVisible();
+            await (await opcao.count() ? opcao : rotulo).click();
+        }
         await expect(lista).toBeHidden();
     }
     await conferirEscolha(controle, nome, campo);
 }
 
+async function grupoDaDataGravada(formulario) {
+    // O calendário usado na gravação é o segundo dentre os dois do formulário.
+    const calendarios = formulario.getByRole('button', { name: /^Choose date\b/i }).filter({ visible: true });
+    await expect(calendarios, 'Identificar os dois calendários do formulário gravado').toHaveCount(2);
+    return calendarios.nth(1).locator('xpath=ancestor::*[.//*[@role="spinbutton"]][1]');
+}
+
 async function preencherData(formulario, rotulo, iso) {
     const [ano, mes, dia] = iso.split('-');
-    const grupo = campoConfigurado(formulario, rotulo, 'group');
+    const grupo = rotulo ? campoConfigurado(formulario, rotulo, 'group') : await grupoDaDataGravada(formulario);
     const segmentos = [
         ['Day', dia],
         ['Month', mes],
         ['Year', ano],
     ];
-    await expect(grupo, 'Grupo de data configurado na massa').toHaveCount(1);
+    await expect(grupo, 'Identificar o grupo da data de licença').toHaveCount(1);
+    for (const [nome] of segmentos) {
+        await expect(grupo.getByRole('spinbutton', { name: nome, exact: true }),
+            'Identificar o segmento da data de licença: ' + nome).toHaveCount(1);
+    }
     for (const [nome, valor] of segmentos) {
         await grupo.getByRole('spinbutton', { name: nome, exact: true }).fill(valor);
     }
@@ -83,6 +102,33 @@ async function preencherData(formulario, rotulo, iso) {
             message: 'Conferir segmento da data de licença: ' + nome,
         }).toBe(Number(valor));
     }
+}
+
+async function campoMesGravado(formulario) {
+    const rotuloMes = formulario.getByRole('combobox', { name: /^M[eê]s(?:\s|\*|$)/i }).filter({ visible: true });
+    if (await rotuloMes.count()) {
+        await expect(rotuloMes, 'Identificar o mês de faturamento sem ambiguidade').toHaveCount(1);
+        return rotuloMes;
+    }
+
+    // A gravação seleciona o mês no controle que precede o dia de faturamento.
+    const dia = formulario.locator(seletores.diaFaturamento);
+    await expect(dia).toBeVisible();
+    const grupo = dia.locator('xpath=ancestor::*[count(.//*[@role="combobox"]) > 1][1]');
+    const campos = grupo.getByRole('combobox').filter({ visible: true });
+    const ids = await campos.evaluateAll(elementos => elementos.map(elemento => elemento.id));
+    const posicaoDia = ids.indexOf(seletores.diaFaturamento.slice(1));
+    expect(posicaoDia, 'Identificar o controle que antecede o dia de faturamento').toBeGreaterThan(0);
+    return campos.nth(posicaoDia - 1);
+}
+
+async function conferirOpcoesDeMes(lista) {
+    const meses = /^(?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$/i;
+    await expect(lista, 'A lista de meses precisa estar aberta').toHaveCount(1);
+    await expect.poll(async () => {
+        const opcoes = await lista.getByRole('option').allTextContents();
+        return new Set(opcoes.map(texto => texto.trim().toLowerCase()).filter(texto => meses.test(texto))).size;
+    }, { message: 'O controle localizado deve oferecer meses de faturamento' }).toBeGreaterThan(1);
 }
 
 function correspondenciaCnpj(cnpj) {
@@ -105,8 +151,21 @@ async function regimeDoCnpj(page, formulario, massa) {
     const linha = grade.getByRole('row').filter({ has: celulaCnpj });
     await expect(linha, 'Identificar unicamente o CNPJ sintético da licença').toHaveCount(1);
 
-    const campoRegime = new RegExp('^' + escapar(massa.licenca.campoRegime) + '(?:\\s|$)', 'i');
-    return linha.locator(await seletorColuna(grade, campoRegime, 'regime do CNPJ'));
+    const campoRegime = massa.licenca.campoRegime;
+    const cabecalho = campoRegime
+        ? new RegExp('^' + escapar(campoRegime) + '(?:\\s|$)', 'i')
+        : /^Regime(?:\s|$)/i;
+    if (campoRegime || await grade.getByRole('columnheader', { name: cabecalho }).count()) {
+        return linha.locator(await seletorColuna(grade, cabecalho, 'regime do CNPJ'));
+    }
+
+    // A terceira célula da gravação só é uma referência segura na grade do próprio CNPJ, com uma linha.
+    const linhas = grade.getByRole('row').filter({ has: page.getByRole('gridcell') });
+    await expect(linhas, 'Confirmar uma única linha para localizar a célula de regime gravada').toHaveCount(1);
+    const celula = linha.getByRole('gridcell').nth(2);
+    await expect(celula, 'Terceira célula na linha do CNPJ').toBeVisible();
+    await expect(celula.and(celulaCnpj), 'A célula de regime deve ser distinta da célula de CNPJ').toHaveCount(0);
+    return celula;
 }
 
 async function preencherRegime(page, formulario, massa) {
@@ -143,7 +202,9 @@ async function criarLicenca(page, massa, dados) {
         'Série do contrato': () => formulario.locator(seletores.serie).fill(String(dados.serie)),
     });
     await preencherData(formulario, massa.licenca.campoData, massa.licenca.data);
-    await escolher(page, campoConfigurado(formulario, massa.licenca.campoMes, 'combobox'), massa.licenca.mes, 'mês');
+    const rotuloMes = massa.licenca.campoMes;
+    const mes = rotuloMes ? campoConfigurado(formulario, rotuloMes, 'combobox') : await campoMesGravado(formulario);
+    await escolher(page, mes, massa.licenca.mes, 'mês', rotuloMes ? undefined : conferirOpcoesDeMes);
     await escolher(page, formulario.locator(seletores.diaFaturamento), String(massa.licenca.diaFaturamento), 'dia de faturamento');
 
     await preencherRegime(page, formulario, massa);
