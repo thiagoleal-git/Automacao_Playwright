@@ -22,6 +22,20 @@ Os campos entre `<>` no exemplo precisam ser substituídos. A gravação mostra 
 - Para o reajuste, informe `reajuste.campoDataInicio` e `reajuste.campoDataFim` juntos se os calendários do formulário não puderem ser identificados pelo par de controles gravado.
 - Para a comissão, o bloco `comissao.ui` é opcional. Informe apenas os controles que exigirem indicação explícita na sua tela. `cliente`, `contrato`, `tipo` e `participante` são nomes acessíveis. `percentual`, `parcelas` e `beneficiario` são cabeçalhos de coluna. `grade` é o seletor estável da grade. `rotuloContrato` aceita um molde exato contendo `{numero}` e `{serie}`. Quando a grade já estiver visível antes de carregar, configure também `contratoCarregado` e `identidadeCarregada` para verificar o contrato carregado fora dos filtros.
 
+## Diagnóstico de regras dos formulários
+
+Antes de habilitar o ciclo, configure a origem, empresa, cliente principal (o **nome completo** exibido na sugestão de pesquisa) e CNPJ vinculado na massa local. O preenchimento de cliente pesquisa pelo texto, aguarda e seleciona uma sugestão única com o nome completo, e confere o CNPJ carregado na grade. Não basta apenas digitar o nome.
+
+Na raiz do projeto, execute:
+
+```cmd
+node Automacao/GCONF/Recursos/CicloDeContrato/diagnostico-regras.js
+```
+
+O diagnóstico utiliza a mesma função de vínculo do CT19, inventaria os controles por tipo de licença, hospedagem e estado de Prime (quando habilitado), lista opções dos principais seletores e inspeciona Reajuste e Comissão. As evidências JSON são gravadas em `test-results/`, pasta ignorada pelo Git; envie o arquivo para análise antes de definir os valores e datas do ciclo. O diagnóstico não salva, publica, aplica reajuste nem registra comissão. Os estados observados são evidências da interface, e não validação completa das regras de negócio ou da persistência.
+
+Para executar sem abrir a janela do navegador, acrescente `--headless`.
+
 ## Executar
 
 No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência.

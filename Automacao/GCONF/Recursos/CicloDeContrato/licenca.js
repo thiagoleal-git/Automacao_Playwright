@@ -178,9 +178,49 @@ async function preencherRegime(page, formulario, massa) {
         .toHaveText(massa.licenca.regime);
 }
 
+async function escolherClientePrincipal(page, controle, nome) {
+    await expect(controle, 'Identificar unicamente o campo de pesquisa de cliente').toHaveCount(1);
+    await expect(controle, 'O campo de pesquisa de cliente deve estar editável').toBeEditable();
+
+    // O autocomplete filtra durante a digitação. A pesquisa parcial não é
+    // uma seleção: só aceitamos a opção cujo texto completo coincide com a massa.
+    const sugestoes = page.locator('[role=option], [role=listbox] li, .MuiAutocomplete-option')
+        .filter({ visible: true });
+    const rotuloExato = new RegExp('^\\s*' + escapar(nome) + '\\s*$', 'u');
+    const opcao = sugestoes.filter({ hasText: rotuloExato });
+    const termo = nome.split(/\s+/)[0];
+
+    await controle.click();
+    await controle.fill(termo);
+    if (termo !== nome) {
+        try {
+            await expect(opcao, 'Aguardar sugestão exata na pesquisa parcial').toHaveCount(1, { timeout: 8000 });
+        } catch (erro) {
+            if (await opcao.count() > 1) {
+                throw new Error('A pesquisa encontrou clientes com o mesmo nome; use uma massa inequívoca.');
+            }
+            // Se o termo inicial gerar uma lista muito ampla, refina a pesquisa.
+            await controle.fill(nome);
+        }
+    }
+
+    await expect(opcao, 'A sugestão deve corresponder a um único cliente pelo nome completo')
+        .toHaveCount(1, { timeout: 15000 });
+    await expect(opcao, 'Aguardar a sugestão visível do cliente').toBeVisible();
+    await opcao.click();
+    await expect(sugestoes, 'A lista de sugestões deve fechar após selecionar o cliente').toHaveCount(0);
+    await conferirEscolha(controle, nome, 'cliente principal');
+}
+
 async function preencherVinculos(page, formulario, massa) {
     await escolher(page, formulario.locator(seletores.empresa), massa.empresa, 'empresa');
-    await escolher(page, formulario.locator(seletores.cliente), massa.clientePrincipal, 'cliente principal');
+    await escolherClientePrincipal(page, formulario.locator(seletores.cliente), massa.clientePrincipal);
+
+    // Confirma o vínculo real e não apenas o texto exibido no campo de pesquisa.
+    const cnpj = formulario.getByRole('gridcell', { name: correspondenciaCnpj(massa.cnpj) });
+    await expect(cnpj, 'O CNPJ da massa deve aparecer uma única vez após selecionar o cliente')
+        .toHaveCount(1, { timeout: 15000 });
+    await expect(cnpj, 'O vínculo do CNPJ deve estar visível').toBeVisible();
 }
 
 async function criarLicenca(page, massa, dados) {
@@ -320,4 +360,4 @@ async function publicarLicenca(page, dados) {
     return { antes: 'Pendente', depois: 'Ativo' };
 }
 
-module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca };
+module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca, preencherVinculos };
