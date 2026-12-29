@@ -8,6 +8,7 @@ const { expect } = require('@playwright/test');
 const { dadosGCONF, loginGCONF } = require('../login');
 const { formularioLicenca } = require('../formulario-licenca');
 const { preencherVinculos } = require('./licenca');
+const perfis = process.argv.includes('--pontual');
 
 const contrato = process.argv.find(a => a.startsWith('--contrato='))?.split('=')[1];
 const arquivo = path.resolve('test-results', 'diagnostico-detalhes-ct19-' + Date.now() + '.json');
@@ -151,7 +152,36 @@ async function executar() {
             console.log('SERIE_DIGITADA=12345 | RENDERIZADA=' + dados.serieSondagem.aposBlur);
             const prime = f.getByRole('checkbox', { name: 'Prime', exact: true });
             if (await prime.count() === 1 && await prime.isEnabled()) await prime.check();
-            await inventariar('Nova Licença | Dados de rascunho, sem datas e sem salvar', f);
+            if (perfis) {
+                dados.sondagensSerie = [];
+                for (const entrada of ['2864', '1234']) {
+                    await serie.fill(entrada);
+                    const antesBlur = await serie.inputValue();
+                    await serie.press('Tab');
+                    const aposBlur = await serie.inputValue();
+                    dados.sondagensSerie.push({ entrada, antesBlur, aposBlur });
+                    if (aposBlur !== entrada) {
+                        await serie.fill('');
+                        await serie.pressSequentially(entrada);
+                        const digitado = await serie.inputValue();
+                        await serie.press('Tab');
+                        dados.sondagensSerie.push({ entrada, metodo: 'teclado', antesBlur: digitado, aposBlur: await serie.inputValue() });
+                    }
+                }
+                const emissao = f.locator('xpath=.//*[@role="group"][ancestor::*[preceding-sibling::*[1][normalize-space(.)="D. Emissão *"]]]');
+                await expect(emissao).toHaveCount(1);
+                const hoje = new Date();
+                const partes = [['Day', String(hoje.getDate()).padStart(2, '0')],
+                    ['Month', String(hoje.getMonth() + 1).padStart(2, '0')],
+                    ['Year', String(hoje.getFullYear())]];
+                for (const [nome, valor] of partes) await emissao.getByRole('spinbutton', { name: nome, exact: true }).fill(valor);
+                await emissao.getByRole('spinbutton', { name: 'Year', exact: true }).press('Tab');
+                dados.sondagemEmissao = await emissao.getByRole('spinbutton').evaluateAll(es => es.map(e => ({
+                    nome: e.getAttribute('aria-label'), valor: e.getAttribute('aria-valuenow'), texto: e.innerText,
+                })));
+                gravar();
+            }
+            await inventariar('Nova Licença | Dados de rascunho, sem salvar', f);
             const segmento = f.locator('#lic_at_segmento');
             if (await segmento.isEnabled()) {
                 await segmento.click();
@@ -165,7 +195,27 @@ async function executar() {
 
         try {
             await abrir('Reajuste de Contrato');
+            if (perfis) {
+                const gradeInicial = p.getByRole('grid').filter({ has: p.getByRole('columnheader', { name: /^Contrato(?:\s|$)/i }) });
+                await expect(gradeInicial).toHaveCount(1);
+                const linhas = gradeInicial.getByRole('row').filter({ has: p.getByRole('gridcell') });
+                await expect(linhas.first()).toBeVisible({ timeout: 15000 });
+                dados.reajusteAmostra = await linhas.evaluateAll(es => es.slice(0, 3).map(e =>
+                    Array.from(e.querySelectorAll('[role=gridcell]')).filter(c => /^(id_licenca|nr_contrato|cd_serie|vl_|pr_|dt_)/.test(c.getAttribute('data-field') || '')).map(c => ({ campo: c.getAttribute('data-field'), texto: c.innerText.trim() }))));
+                const linhaAmostra = linhas.first();
+                const caixa = linhaAmostra.getByRole('checkbox', { name: 'Selecionar linha', exact: true });
+                await expect(caixa).toBeEnabled();
+                await caixa.check();
+                await inventariar('Reajuste | Uma linha de referência marcada, sem salvar', p.locator('body'));
+                await caixa.uncheck();
+                gravar();
+            }
             await p.locator('#nr_contrato').fill(contrato);
+            if (perfis) {
+                dados.buscaReajuste = { antes: await p.locator('#nr_contrato').inputValue() };
+                await p.locator('#nr_contrato').press('Tab');
+                dados.buscaReajuste.aposBlur = await p.locator('#nr_contrato').inputValue();
+            }
             await p.locator('#bt_buscar').click();
             const linha = p.getByRole('row').filter({ has: p.getByRole('gridcell', { name: contrato, exact: true }) });
             await linha.first().waitFor({ timeout: 10000 }).catch(() => {});
@@ -220,6 +270,23 @@ async function executar() {
                     await p.getByRole('button', { name: 'Carregar Contrato', exact: true }).click();
                     await p.getByRole('grid').first().waitFor({ timeout: 12000 }).catch(() => {});
                     await inventariar('Comissão | Contrato conhecido carregado, sem salvar', p.locator('body'));
+                    if (perfis) {
+                        registro.opcoesEditores = [];
+                        const grade = p.getByRole('grid');
+                        const seletores = [
+                            ['comissionado', grade.getByRole('combobox').filter({ visible: true })],
+                            ['indicador', p.locator('#partnerIndicator').filter({ visible: true })],
+                        ];
+                        for (const [nome, controle] of seletores) {
+                            if (await controle.count() !== 1 || !await controle.isEnabled()) continue;
+                            await controle.click();
+                            const lista = p.getByRole('option').filter({ visible: true });
+                            await lista.first().waitFor({ timeout: 5000 }).catch(() => {});
+                            registro.opcoesEditores.push({ nome, opcoes: (await lista.allTextContents()).slice(0, 30) });
+                            await p.keyboard.press('Escape');
+                        }
+                        gravar();
+                    }
                 }
                 gravar();
             } catch (e) { erro('Comissão | ' + cliente, e); }
@@ -233,3 +300,4 @@ executar().catch(e => erro('GERAL', e)).finally(() => {
     console.log('ARQUIVO=' + arquivo);
     if (dados.erros.length) process.exitCode = 1;
 });
+

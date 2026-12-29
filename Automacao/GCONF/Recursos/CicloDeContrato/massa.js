@@ -126,10 +126,11 @@ function gerarDadosDoCiclo(massa) {
     const usuarios = massa.licenca.usuarios ?? randomInt(20, 90);
     return {
         numero: String(randomInt(10_000_000, 100_000_000)),
-        serie: String(randomInt(10_000, 100_000)),
+        serie: String(randomInt(1_000, 10_000)),
         usuarios: String(usuarios),
         usuariosEditados: String(usuarios + randomInt(1, 11)),
     };
 }
 
 module.exports = { carregarMassaDoCiclo, gerarDadosDoCiclo };
+

@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const { registrarNoCenario } = require('../identificar-cenario');
+const { consultarLicenca } = require('./licenca');
 
 const nomeBotaoData = /^Choose date(?:,|$)/i;
 
@@ -155,29 +156,12 @@ async function conferirData(controle, data) {
     }
 }
 
-async function aplicarFiltros(page, numero, situacao) {
-    const consulta = page.getByRole('textbox', { name: 'Todos', exact: true });
-    const situacoes = page.getByRole('combobox', { name: 'Todas', exact: true });
-    const buscar = page.getByRole('button', { name: 'Buscar', exact: true });
-
+async function aplicarFiltros(page, numero) {
+    const consulta = page.locator('#nr_contrato');
+    const buscar = page.locator('#bt_buscar');
     await expect(consulta).toBeVisible();
     await consulta.fill(numero);
     await expect(consulta).toHaveValue(numero);
-
-    const situacaoSelecionada = () => situacoes.evaluate((campo, esperado) => {
-        if (campo.value?.trim() === esperado || campo.textContent.trim() === esperado) {
-            return true;
-        }
-        const autocomplete = campo.closest('.MuiAutocomplete-root');
-        return Boolean(autocomplete && Array.from(autocomplete.querySelectorAll('.MuiChip-label,[aria-label]'))
-            .some(item => item.textContent.trim() === esperado || item.getAttribute('aria-label') === esperado));
-    }, situacao);
-
-    if (!await situacaoSelecionada()) {
-        await situacoes.click();
-        await page.getByRole('option', { name: situacao, exact: true }).click();
-    }
-    await expect.poll(situacaoSelecionada, { message: 'O filtro deve manter a situação configurada' }).toBe(true);
     await buscar.click();
 }
 
@@ -210,19 +194,11 @@ async function localizarLicenca(page, config, dados) {
     await expect(linha, 'ID da licença e número do contrato devem identificar uma única linha do Reajuste')
         .toHaveCount(1);
 
-    const colunaSituacao = grade.getByRole('columnheader', { name: nomeDeColuna('Situação') });
-    if (await colunaSituacao.count() === 1) {
-        const celula = await celulaPorColuna(linha, colunaSituacao);
-        await expect(celula).toHaveText(config.situacao);
-    } else {
-        await expect(linha.getByRole('gridcell', { name: config.situacao, exact: true }),
-            'A licença selecionada deve corresponder à situação configurada').toHaveCount(1);
-    }
-
+    // A situação é conferida no Monitor antes de entrar em Reajuste.
+    // A grade atual não possui coluna Situação; valide a identidade por série.
     const colunaSerie = grade.getByRole('columnheader', { name: nomeDeColuna('Série') });
-    if (await colunaSerie.count() === 1) {
-        await expect(await celulaPorColuna(linha, colunaSerie)).toHaveText(dados.serie);
-    }
+    await expect(colunaSerie).toHaveCount(1);
+    await expect(await celulaPorColuna(linha, colunaSerie)).toHaveText(dados.serie);
 
     const colunaValor = grade.getByRole('columnheader', { name: colunaPeloRotulo });
     await expect(colunaValor, 'O rótulo configurado deve identificar uma única coluna financeira').toHaveCount(1);
@@ -234,8 +210,8 @@ async function aplicarUmaVez(page) {
     const mensagem = page.getByText(confirmacao);
     const nomeConfirmar = /^(Aplicar|Confirmar)$/i;
     const dialogo = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: nomeConfirmar }) });
-    const aplicar = page.getByRole('button', { name: 'Aplicar', exact: true });
-    await expect(aplicar, 'Deve existir uma única ação inicial de Aplicar').toHaveCount(1);
+    const aplicar = page.locator('#bt_salvar');
+    await expect(aplicar, 'Deve existir uma única ação inicial de Salvar').toHaveCount(1);
     await expect(mensagem, 'A confirmação deve pertencer à aplicação atual').toBeHidden();
     await aplicar.click();
 
@@ -270,8 +246,9 @@ async function reajustarContrato(page, massa, dados) {
     validarMassa(config, contrato);
 
     const { situacao, percentualAcrescimo, dataInicio, dataFim } = config;
+    await consultarLicenca(page, contrato, situacao);
     await page.getByRole('button', { name: 'Reajuste de Contrato', exact: true }).click();
-    await aplicarFiltros(page, contrato.numero, situacao);
+    await aplicarFiltros(page, contrato.numero);
     const { grade, linha, valor } = await localizarLicenca(page, config, contrato);
     const antes = lerCentavos(await valor.innerText());
     const esperado = reajustarCentavos(antes, percentualAcrescimo);
@@ -289,7 +266,7 @@ async function reajustarContrato(page, massa, dados) {
     await acrescimo.fill(String(percentualAcrescimo));
     await preencherData(inicio, dataInicio);
     await preencherData(fim, dataFim);
-    await page.getByRole('button', { name: 'Aplicar', exact: true }).focus();
+    await page.locator('#bt_salvar').focus();
     await conferirData(inicio, dataInicio);
     await conferirData(fim, dataFim);
 
@@ -305,7 +282,7 @@ async function reajustarContrato(page, massa, dados) {
     await expect(licencasMarcadas, 'Somente a licença da execução pode receber o Reajuste').toHaveCount(1);
     await aplicarUmaVez(page);
 
-    await aplicarFiltros(page, contrato.numero, situacao);
+    await aplicarFiltros(page, contrato.numero);
     const recarregada = await localizarLicenca(page, config, contrato);
     await expect.poll(async () => lerCentavos(await recarregada.valor.innerText()),
         { message: 'A licença da execução deve manter o valor reajustado ao retornar ao mesmo filtro' }).toBe(esperado);
@@ -313,3 +290,4 @@ async function reajustarContrato(page, massa, dados) {
 }
 
 module.exports = { reajustarContrato };
+

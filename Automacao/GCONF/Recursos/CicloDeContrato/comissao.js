@@ -73,7 +73,7 @@ async function selecionarOpcao(page, controle, valor, busca) {
 
 async function localizarSeletor(page, ui, chave, valor, nomeSugerido) {
     // IDs confirmados no inventário da tela atual, sem tentativa nos demais filtros.
-    const idConfirmado = { cliente: '#client', contrato: '#contract' }[chave];
+    const idConfirmado = { cliente: '#client', contrato: '#contract', participante: '#partnerIndicator' }[chave];
     if (!ui[chave] && idConfirmado) {
         const controle = page.locator(idConfirmado).filter({ visible: true });
         await expect(controle, 'Identificar o seletor de ' + chave + ' por ID').toHaveCount(1);
@@ -249,7 +249,7 @@ async function colunaParcelas(page, grade, linha, ui, percentual) {
 }
 
 async function colunaBeneficiario(page, grade, linha, ui) {
-    const confirmada = await colunaDefinida(page, grade, 'beneficiário', ui.beneficiario, /benefici|indicador/i);
+    const confirmada = await colunaDefinida(page, grade, 'beneficiário', ui.beneficiario, /comissionado|benefici|indicador/i);
     if (confirmada) return confirmada;
     const celula = linha.getByRole('gridcell').filter({ has: page.getByPlaceholder('Selecione', { exact: true }) });
     await expect(celula, 'Identificar a célula que exibe Selecione após Save').toHaveCount(1);
@@ -361,3 +361,4 @@ async function comissionarContrato(page, massa, dados) {
 }
 
 module.exports = { comissionarContrato };
+

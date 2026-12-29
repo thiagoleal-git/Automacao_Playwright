@@ -69,16 +69,14 @@ async function escolher(page, controle, nome, campo, conferirLista) {
     await conferirEscolha(controle, nome, campo);
 }
 
-async function grupoDaDataGravada(formulario) {
-    // O calendário usado na gravação é o segundo dentre os dois do formulário.
-    const calendarios = formulario.getByRole('button', { name: /^Choose date\b/i }).filter({ visible: true });
-    await expect(calendarios, 'A gravação antiga tinha dois calendários; se a tela mudou, configure licenca.campoData pelo rótulo confirmado').toHaveCount(2);
-    return calendarios.nth(1).locator('xpath=ancestor::*[.//*[@role="spinbutton"]][1]');
+function grupoDaDataGravada(formulario) {
+    // O rótulo visível é externo ao grupo MUI e não é um nome ARIA.
+    return formulario.locator('xpath=.//*[@role="group"][ancestor::*[preceding-sibling::*[1][normalize-space(.)="D. Emissão *"]]]');
 }
 
 async function preencherData(formulario, rotulo, iso) {
     const [ano, mes, dia] = iso.split('-');
-    const grupo = rotulo ? campoConfigurado(formulario, rotulo, 'group') : await grupoDaDataGravada(formulario);
+    const grupo = rotulo ? campoConfigurado(formulario, rotulo, 'group') : grupoDaDataGravada(formulario);
     const segmentos = [
         ['Day', dia],
         ['Month', mes],
@@ -235,6 +233,10 @@ async function criarLicenca(page, massa, dados) {
     await escolher(page, formulario.locator(seletores.diaFaturamento), String(massa.licenca.diaFaturamento), 'dia de faturamento');
 
     await preencherRegime(page, formulario, massa);
+    // O controle pode rejeitar o texto ao perder o foco.
+    await expect(formulario.locator(seletores.numero)).toHaveValue(String(dados.numero));
+    await expect(formulario.locator(seletores.serie),
+        'A série deve manter os quatro dígitos antes de salvar').toHaveValue(String(dados.serie));
     const confirmacao = page.getByText(mensagemCriacao);
     await expect(confirmacao, 'Nenhum aviso de criação anterior deve estar visível').toBeHidden();
     await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
@@ -348,3 +350,4 @@ async function publicarLicenca(page, dados) {
 }
 
 module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca, preencherVinculos };
+

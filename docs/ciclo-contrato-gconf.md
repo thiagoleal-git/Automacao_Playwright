@@ -52,6 +52,15 @@ node Automacao/GCONF/Recursos/CicloDeContrato/diagnostico-detalhes.js --contrato
 
 Use um contrato de referência de homologação que já exista. A sondagem não grava o novo rascunho, não salva reajustes e não altera comissões; quando o contrato aparece inequivocamente, apenas consulta/carrega seus dados. O JSON local fica em `test-results/`.
 
+## Diagnóstico complementar de 29/12/2026
+
+- O contrato de referência foi encontrado apenas na Comissão pelo cliente principal, no formato série-ano-número. A grade carregada apresentou `Comissionado *`, `% Comissão`, `V. Comissão (R$)` e `Q. Parcelas *`. O indicador utiliza `#partnerIndicator`.
+- A série digitada de cinco caracteres ficou vazia após perder o foco. O gerador passa a usar quatro caracteres, como no contrato observado, e exige o valor preservado antes de gravar. A aceitação de uma série nova ainda precisa ser executada.
+- A data obrigatória de emissão tem rótulo externo `D. Emissão *`; o localizador usa esse rótulo em vez da posição dos calendários.
+- Reajuste usa os IDs `#nr_contrato`, `#bt_buscar`, `#bt_salvar`. A situação é conferida no Monitor, pois não existe a coluna Situação na grade de Reajuste observada.
+- Não foi localizada nenhuma linha do contrato de referência na consulta de Reajuste. Os cabeçalhos financeiros foram identificados, mas a base do percentual, o valor persistido e a regra de elegibilidade continuam pendentes.
+- Para inspecionar uma série de quatro caracteres, emissão, linha de referência de Reajuste, e opções de Comissão sem salvar, acrescente `--pontual` ao diagnóstico complementar.
+
 ## Executar
 
 No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência.
@@ -75,3 +84,4 @@ Com a variável desativada, o Playwright registra o caso como ignorado. Para exe
 Na primeira execução em homologação, confirme a identificação das linhas, a coluna monetária e o contrato carregado na Comissão. Se ocorrer uma falha depois de gravar, use o relatório e o ID registrado para consultar o estado da licença.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+
