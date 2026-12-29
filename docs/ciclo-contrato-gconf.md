@@ -32,6 +32,8 @@ Na raiz do projeto, execute:
 node Automacao/GCONF/Recursos/CicloDeContrato/diagnostico-regras.js
 ```
 
+A tela Nova Licença não expõe `role=dialog`. O localizador compartilhado usa o ancestral mais próximo que reúne os IDs de empresa, cliente, tipo e contrato e a ação Salvar; não usa classes CSS geradas. O diagnóstico também captura o estado inicial e os botões de navegação para conferir o fechamento/volta do rascunho.
+
 O diagnóstico utiliza a mesma função de vínculo do CT19, inventaria os controles por tipo de licença, hospedagem e estado de Prime (quando habilitado), lista opções dos principais seletores e inspeciona Reajuste e Comissão. As evidências JSON são gravadas em `test-results/`, pasta ignorada pelo Git; envie o arquivo para análise antes de definir os valores e datas do ciclo. O diagnóstico não salva, publica, aplica reajuste nem registra comissão. Os estados observados são evidências da interface, e não validação completa das regras de negócio ou da persistência.
 
 Para executar sem abrir a janela do navegador, acrescente `--headless`.

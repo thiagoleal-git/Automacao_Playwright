@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const { preencherCamposEmOrdemVariada } = require('../preencher-campos');
+const { formularioLicenca } = require('../formulario-licenca');
 
 const seletores = {
     tipo: '#lic_at_tipo_licenca',
@@ -18,10 +19,6 @@ const massasPorCaso = new WeakMap();
 
 function escapar(texto) {
     return texto.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\$&');
-}
-
-function formularioLicenca(page) {
-    return page.getByRole('dialog').filter({ has: page.locator(seletores.tipo) });
 }
 
 function campoConfigurado(formulario, rotulo, papel) {

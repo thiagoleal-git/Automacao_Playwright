@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const { expect } = require('@playwright/test');
 const { dadosGCONF, loginGCONF } = require('../login');
 const { preencherVinculos } = require('./licenca');
+const { formularioLicenca } = require('../formulario-licenca');
 
 const seletores = {
     tipo: '#lic_at_tipo_licenca',
@@ -149,8 +150,23 @@ async function executar() {
         async function abrirNovaLicenca() {
             await abrirTela('Monitor de Contratos');
             await menu(page, 'Nova licença');
-            const form = page.getByRole('dialog').filter({ has: page.locator(seletores.tipo) });
+            const form = formularioLicenca(page);
+            await expect(form, 'Identificar um único formulário de licença aberto').toHaveCount(1, { timeout: 15000 });
             await expect(form).toBeVisible();
+            if (!resultado.navegacaoFormulario) {
+                // O cabeçalho pode conter botões de navegação fora do corpo dos campos.
+                // Inventaria nomes acessíveis/atributos sem clicar ou descartar o rascunho.
+                resultado.navegacaoFormulario = {
+                    botoes: await page.getByRole('button').filter({ visible: true }).evaluateAll(es => es.map(e => ({
+                        texto: e.innerText.trim(), ariaLabel: e.getAttribute('aria-label'),
+                        title: e.getAttribute('title'), id: e.id,
+                    }))),
+                    fecharNaPagina: await page.getByRole('button', { name: 'Fechar', exact: true }).filter({ visible: true }).count(),
+                    fecharNoFormulario: await form.getByRole('button', { name: 'Fechar', exact: true }).filter({ visible: true }).count(),
+                    voltarNaPagina: await page.getByRole('button', { name: 'Voltar', exact: true }).filter({ visible: true }).count(),
+                };
+                await capturar('Nova Licença | SEM PREENCHIMENTO', form);
+            }
             // Usa a mesma função do caso real, sem criar a licença.
             await preencherVinculos(page, form, massa);
             console.log('VINCULO_CLIENTE=CONFIRMADO');

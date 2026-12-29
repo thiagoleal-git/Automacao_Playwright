@@ -5,6 +5,7 @@ const { createBdd } = require('playwright-bdd');
 const { abrirMonitorDeContratos } = require('../../../Recursos/monitor-de-contratos');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
 const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
+const { formularioLicenca } = require('../../../Recursos/formulario-licenca');
 
 const { Given, When, Then } = createBdd();
 const estadoPorPagina = new WeakMap();
@@ -20,10 +21,6 @@ const campos = {
     serie: '#lic_cd_serie',
 };
 const metodosDeEscrita = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-
-function formularioLicenca(page) {
-    return page.getByRole('dialog').filter({ has: page.locator(campos.tipo) });
-}
 
 function campoLicenca(page, chave) {
     return formularioLicenca(page).locator(campos[chave]);
