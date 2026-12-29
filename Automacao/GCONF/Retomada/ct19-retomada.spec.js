@@ -23,7 +23,7 @@ test('Retomada CT19 após criação confirmada (não valida nova criação)', as
     await test.info().attach('Identificação da retomada', { body: JSON.stringify({ ...dados, etapa }), contentType: 'application/json' });
     await abrirMonitorDeContratos(page);
     expect(new URL(page.url()).origin).toBe(new URL(massa.origemHomologacao).origin);
-    await test.step('Consultar a licença pendente previamente criada', () => consultarLicenca(page, dados, 'Pendente'));
+    await test.step('Consultar a licença pendente previamente criada', () => consultarLicenca(page, dados, 'Pendente', massa));
     if (etapa === 'apos-edicao') {
         await test.step('Conferir edição já gravada, sem salvar novamente', () => conferirEdicaoLicenca(page, dados, massa));
     } else {

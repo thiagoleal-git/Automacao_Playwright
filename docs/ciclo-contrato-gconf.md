@@ -115,3 +115,5 @@ npx playwright test --config playwright.retomada-ct19.config.js
 
 Para uma edição já confirmada, troque a etapa por `apos-edicao` antes de executar. Se houver nova falha, especialmente após reajustar ou publicar, não repita a retomada automaticamente. Confira as evidências para definir o próximo ponto seguro.
 
+
+A execução seguinte voltou a retornar zero correspondências antes de editar ou reajustar. O filtro obrigatório Empresa agora é selecionado conforme a massa original, e o número é confirmado após sair do campo e após Buscar. Se a linha não for encontrada, a consulta é repetida uma única vez, sem gravação, com diagnóstico dos identificadores e da situação das linhas renderizadas. A identificação exata permanece obrigatória. A causa da intermitência ainda precisa ser confirmada em homologação.

@@ -249,7 +249,7 @@ async function criarLicenca(page, massa, dados) {
     return id;
 }
 
-async function consultarLicenca(page, dados, situacao) {
+async function consultarLicenca(page, dados, situacao, massa = massasPorCaso.get(dados)) {
     const id = String(dados.id ?? '');
     const numero = String(dados.numero ?? '');
     const serie = String(dados.serie ?? '');
@@ -258,6 +258,8 @@ async function consultarLicenca(page, dados, situacao) {
     expect(numero, 'A consulta deve usar o número de contrato do ciclo').toMatch(/^\d+$/);
     expect(situacao, 'A consulta do ciclo deve verificar a situação explicitamente')
         .toMatch(/^(Pendente|Ativo)$/);
+    expect(massa?.empresa, 'Informe a empresa da massa original para consultar a licença').toBeTruthy();
+    massasPorCaso.set(dados, massa);
     const grade = tabelaDoMonitor(page);
     if (!await grade.isVisible()) {
         const nome = 'Monitor de Contratos';
@@ -273,9 +275,24 @@ async function consultarLicenca(page, dados, situacao) {
     // Pesquisar pelo ID de licença retorna vazio; o ID é conferido na grade.
     await expect(formulario.getByText('Nº Contrato', { exact: true })).toBeVisible();
     await expect(busca, 'Identificar o campo Nº Contrato do Monitor').toHaveCount(1);
-    await busca.fill(numero);
-    await expect(busca, 'A busca deve aceitar o número completo do contrato').toHaveValue(numero);
-    await buscar(page);
+    // Empresa * é obrigatória e não deve depender do valor padrão carregado na tela.
+    // O diagnóstico mostra o rótulo e o combobox no mesmo contêiner, fora da grade.
+    const empresa = formulario.getByText(/^Empresa\s*\*$/).locator(
+        'xpath=ancestor::*[.//*[@role="combobox"]][1]'
+    ).getByRole('combobox');
+    await expect(empresa, 'Identificar o filtro obrigatório de empresa').toHaveCount(1);
+
+    async function executarBusca() {
+        await escolher(page, empresa, massa.empresa, 'empresa da consulta');
+        await busca.fill(numero);
+        await busca.press('Tab');
+        await expect(busca, 'A busca deve manter o número completo ao sair do campo').toHaveValue(numero);
+        await buscar(page);
+        await conferirEscolha(empresa, massa.empresa, 'empresa da consulta');
+        await expect(busca, 'O filtro de contrato deve permanecer aplicado').toHaveValue(numero);
+    }
+
+    await executarBusca();
 
     const colunaId = await seletorColuna(grade, /^Licença(?:\s|$)/i, 'Licença');
     const colunaSituacao = await seletorColuna(grade, /^Situação(?:\s|$)/i, 'Situação');
@@ -285,7 +302,42 @@ async function consultarLicenca(page, dados, situacao) {
     const contrato = page.locator(colunaContrato).and(page.getByRole('gridcell', { name: numero, exact: true }));
     const serieContrato = page.locator(colunaSerie).and(page.getByRole('gridcell', { name: serie, exact: true }));
     const linha = grade.getByRole('row').filter({ has: licenca }).filter({ has: contrato }).filter({ has: serieContrato });
-    await expect(linha, 'Identificar uma linha pelo ID, número e série do contrato criados no ciclo').toHaveCount(1, { timeout: 15000 });
+    // O mesmo contrato já foi localizado em homologação, mas houve consultas vazias
+    // intermitentes. Repetir apenas a leitura, uma vez, nunca a edição ou gravação.
+    const mensagem = 'Identificar uma linha pelo ID, número e série do contrato criados no ciclo';
+    const colunas = { id: colunaId, contrato: colunaContrato, serie: colunaSerie, situacao: colunaSituacao };
+    async function registrarDiagnostico(tentativa) {
+        const resultados = await grade.getByRole('row').evaluateAll((rows, campos) => rows
+            .filter(row => row.querySelector('[role="gridcell"]')).slice(0, 10)
+            .map(row => Object.fromEntries(Object.entries(campos).map(([nome, seletor]) => {
+                const celula = row.querySelector(seletor);
+                return [nome, celula ? celula.innerText.trim() || celula.getAttribute('aria-label')
+                    || celula.querySelector('[aria-label]')?.getAttribute('aria-label')
+                    || celula.querySelector('[title]')?.getAttribute('title') || '' : null];
+            }))), colunas);
+        console.log('CONSULTA_LICENCA | ' + JSON.stringify({
+            tentativa, empresa: massa.empresa, numeroFiltro: await busca.inputValue(),
+            id, numero, serie, situacaoEsperada: situacao,
+            totalLinhasRenderizadas: await grade.getByRole('row').filter({ has: page.getByRole('gridcell') }).count(),
+            gradeVazia: await grade.getByText('Nenhuma linha', { exact: true }).isVisible(),
+            correspondencias: await linha.count(), resultados,
+        }));
+    }
+
+    try {
+        await expect(linha, mensagem).toHaveCount(1, { timeout: 15000 });
+    } catch (erro) {
+        await registrarDiagnostico(1);
+        if (await linha.count() !== 0) throw erro;
+        console.log('CONSULTA_LICENCA | REPETINDO_APENAS_BUSCA');
+        await executarBusca();
+        try {
+            await expect(linha, mensagem).toHaveCount(1, { timeout: 15000 });
+        } catch (falha) {
+            await registrarDiagnostico(2);
+            throw falha;
+        }
+    }
     const celulaSituacao = linha.locator(colunaSituacao);
     await expect(celulaSituacao, 'A linha deve expor sua própria situação').toHaveCount(1);
     await expect.poll(() => celulaSituacao.evaluate(e =>
@@ -297,7 +349,7 @@ async function consultarLicenca(page, dados, situacao) {
 }
 
 async function abrirEdicao(page, dados, massa = massasPorCaso.get(dados)) {
-    const linha = await consultarLicenca(page, dados, 'Pendente');
+    const linha = await consultarLicenca(page, dados, 'Pendente', massa);
     const editar = linha.getByRole('menuitem', { name: 'Editar', exact: true })
         .or(linha.getByLabel('Editar', { exact: true }));
     await editar.click();
