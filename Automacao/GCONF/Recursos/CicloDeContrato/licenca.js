@@ -327,9 +327,14 @@ async function editarLicenca(page, dados, massa = massasPorCaso.get(dados)) {
     await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
     await expect(formulario).toBeHidden();
 
+    await conferirEdicaoLicenca(page, dados, massa);
+}
+
+// Confirma a edição persistida sem salvar novamente; também permite retomada segura.
+async function conferirEdicaoLicenca(page, dados, massa = massasPorCaso.get(dados)) {
     const reaberto = await abrirEdicao(page, dados, massa);
     await expect(reaberto.locator(seletores.usuarios), 'Conferir a alteração após reabrir a licença')
-        .toHaveValue(novo);
+        .toHaveValue(String(dados.usuariosEditados));
     await fecharFormularioLicenca(page).click();
     await expect(reaberto).toBeHidden();
 }
@@ -350,7 +355,7 @@ async function publicarLicenca(page, dados) {
     return { antes: 'Pendente', depois: 'Ativo' };
 }
 
-module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca, preencherVinculos };
+module.exports = { criarLicenca, consultarLicenca, editarLicenca, conferirEdicaoLicenca, publicarLicenca, preencherVinculos };
 
 
 

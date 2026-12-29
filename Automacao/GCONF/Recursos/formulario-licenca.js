@@ -12,9 +12,11 @@ function formularioLicenca(page) {
     );
 }
 
-// O botão Fechar fica no cabeçalho da tela, fora do ancestral dos campos.
+// O botão Fechar do formulário fica no cabeçalho de main, fora dos campos.
+// Não clicar no Fechar da notificação de sucesso, que pode coexistir com ele.
 function fecharFormularioLicenca(page) {
-    return page.getByRole('button', { name: 'Fechar', exact: true }).filter({ visible: true });
+    return page.getByRole('main').getByRole('button', { name: 'Fechar', exact: true })
+        .and(page.locator('button:not([role="alert"] *)')).filter({ visible: true });
 }
 
 module.exports = { formularioLicenca, fecharFormularioLicenca };

@@ -102,15 +102,16 @@ Na primeira execução em homologação, confirme a identificação das linhas, 
 
 ## Retomada após criação confirmada
 
-Em 29/12/2026 a execução de homologação confirmou a criação da licença. A consulta seguinte falhou no nome acessível do filtro de situação. O contexto da retomada mostrou que o rótulo real do campo Todos é Nº Contrato e a consulta pelo ID retornou zero registros. A consulta do ciclo usa o número de contrato e confirma as colunas Licença, Contrato, Série e Situação na mesma linha. Ainda é necessária uma execução positiva para confirmar a pesquisa. A edição também confere série e vínculo da massa antes de gravar. Os casos dedicados de filtros de situação permanecem na regressão.
+Em 29/12/2026 a execução de homologação confirmou a criação da licença. A consulta seguinte falhou no nome acessível do filtro de situação. O contexto da retomada mostrou que o rótulo real do campo Todos é Nº Contrato e a consulta pelo ID retornou zero registros. A consulta do ciclo usa o número de contrato e confirma as colunas Licença, Contrato, Série e Situação na mesma linha. A retomada seguinte confirmou a pesquisa e a edição persistida ao reabrir. A falha aconteceu somente no fechamento, por haver um segundo botão Fechar na notificação de sucesso. O localizador foi limitado ao cabeçalho da tela, excluindo alertas. A edição também confere série e vínculo da massa antes de gravar. Os casos dedicados de filtros de situação permanecem na regressão.
 
-Se a execução falhar **antes da primeira edição**, é possível retomar a licença já criada sem cadastrá-la novamente. Use os três identificadores do log da execução e preserve a massa original. A retomada exige situação Pendente e quantidade original de usuários; não serve para repetir etapas já gravadas. A execução isolada não conta como aprovação integral do CT19 e não acrescenta cenário à regressão.
+Se a execução falhar **antes da primeira edição**, selecione `apos-criacao`. Se a edição já tiver sido gravada e o reajuste ainda não tiver sido executado, selecione `apos-edicao`: a retomada reabre a licença, confirma a quantidade editada e fecha sem salvar novamente. Use os três identificadores do log da execução e preserve a massa original. Ambos os pontos exigem situação Pendente; a quantidade esperada depende da etapa. A execução isolada não conta como aprovação integral do CT19 e não acrescenta cenário à regressão.
 
 ```cmd
 set "GCONF_CONTRATOS_E2E=1"
 set "GCONF_CT19_RETOMADA=ID:NUMERO:SERIE"
-npx playwright test --config playwright.retomada-ct19.config.js --headed
+set "GCONF_CT19_RETOMADA_ETAPA=apos-criacao"
+npx playwright test --config playwright.retomada-ct19.config.js
 ```
 
-Se houver nova falha após editar, reajustar ou publicar, não repita a retomada automaticamente. Confira as evidências para definir o próximo ponto seguro.
+Para uma edição já confirmada, troque a etapa por `apos-edicao` antes de executar. Se houver nova falha, especialmente após reajustar ou publicar, não repita a retomada automaticamente. Confira as evidências para definir o próximo ponto seguro.
 
