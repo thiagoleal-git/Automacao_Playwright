@@ -252,6 +252,8 @@ async function criarLicenca(page, massa, dados) {
 async function consultarLicenca(page, dados, situacao) {
     const id = String(dados.id ?? '');
     const numero = String(dados.numero ?? '');
+    const serie = String(dados.serie ?? '');
+    expect(serie, 'O ciclo deve informar a série do contrato').toMatch(/^\d{4}$/);
     expect(id, 'O ciclo deve ter uma licença criada antes da consulta').toMatch(/^\d+$/);
     expect(numero, 'A consulta deve usar o número de contrato do ciclo').toMatch(/^\d+$/);
     expect(situacao, 'A consulta do ciclo deve verificar a situação explicitamente')
@@ -267,20 +269,23 @@ async function consultarLicenca(page, dados, situacao) {
 
     const formulario = formularioDoMonitor(page);
     const busca = formulario.getByRole('textbox', { name: 'Todos', exact: true });
-    // O CT18 comprova a pesquisa por ID da licença. O filtro de situação
-    // é multisseleção e não é requisito do ciclo: a situação é conferida na linha.
-    await expect(busca, 'Identificar a pesquisa global do Monitor').toHaveCount(1);
-    await busca.fill(id);
-    await expect(busca, 'A busca deve aceitar o identificador completo da licença').toHaveValue(id);
+    // Evidência do Monitor atual: placeholder Todos, rótulo Nº Contrato.
+    // Pesquisar pelo ID de licença retorna vazio; o ID é conferido na grade.
+    await expect(formulario.getByText('Nº Contrato', { exact: true })).toBeVisible();
+    await expect(busca, 'Identificar o campo Nº Contrato do Monitor').toHaveCount(1);
+    await busca.fill(numero);
+    await expect(busca, 'A busca deve aceitar o número completo do contrato').toHaveValue(numero);
     await buscar(page);
 
     const colunaId = await seletorColuna(grade, /^Licença(?:\s|$)/i, 'Licença');
     const colunaSituacao = await seletorColuna(grade, /^Situação(?:\s|$)/i, 'Situação');
+    const colunaContrato = await seletorColuna(grade, /^Contrato(?:\s|$)/i, 'Contrato');
+    const colunaSerie = await seletorColuna(grade, /^Série(?:\s|$)/i, 'Série');
     const licenca = page.locator(colunaId).and(page.getByRole('gridcell', { name: id, exact: true }));
-    const contrato = page.getByRole('gridcell', { name: numero, exact: true })
-        .and(page.locator('[role="gridcell"]:not(' + colunaId + ')'));
-    const linha = grade.getByRole('row').filter({ has: licenca }).filter({ has: contrato });
-    await expect(linha, 'Identificar uma linha com o ID e o número do contrato criados no ciclo').toHaveCount(1);
+    const contrato = page.locator(colunaContrato).and(page.getByRole('gridcell', { name: numero, exact: true }));
+    const serieContrato = page.locator(colunaSerie).and(page.getByRole('gridcell', { name: serie, exact: true }));
+    const linha = grade.getByRole('row').filter({ has: licenca }).filter({ has: contrato }).filter({ has: serieContrato });
+    await expect(linha, 'Identificar uma linha pelo ID, número e série do contrato criados no ciclo').toHaveCount(1, { timeout: 15000 });
     const celulaSituacao = linha.locator(colunaSituacao);
     await expect(celulaSituacao, 'A linha deve expor sua própria situação').toHaveCount(1);
     await expect.poll(() => celulaSituacao.evaluate(e =>
@@ -346,5 +351,6 @@ async function publicarLicenca(page, dados) {
 }
 
 module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca, preencherVinculos };
+
 
 

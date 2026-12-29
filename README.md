@@ -74,7 +74,7 @@ Para `DASHBOARD-CT03`, configure `GCONF_DASHBOARD_BUSCA_LICENCA` com um termo de
 
 ### Massa de teste do Monitor de Contratos
 
-- `GCONF_MONITOR_LICENCA_TESTE` habilita `MONITOR-CONTRATOS-CT02`. Informe o número de uma licença sintética existente em homologação para verificar seu retorno exato. Quando a variável faltar, o CT02 fica ignorado. O `MONITOR-CONTRATOS-CT18` gera um número sintético para testar a grade vazia.
+- `GCONF_MONITOR_CONTRATO_TESTE` (Nº Contrato) e `GCONF_MONITOR_LICENCA_TESTE` (ID da licença correspondente) habilitam `MONITOR-CONTRATOS-CT02`. O teste consulta pelo contrato e identifica a licença na grade; se faltar uma variável fica ignorado. O `MONITOR-CONTRATOS-CT18` gera um número sintético de contrato para testar a grade vazia.
 - `GCONF_MONITOR_EMPRESA_TESTE` é opcional para as consultas por licença e para os filtros por data. Se usada, informe o nome exibido para uma empresa sintética do ambiente. Para testar a consulta positiva por licença, use uma licença da empresa escolhida.
 - Os casos com a tag `@licencas` cobrem preenchimento, pesquisa, campos obrigatórios e descarte do rascunho. O `MONITOR-CONTRATOS-CT19` segue da criação à publicação, reajuste e comissão usando a licença criada no próprio teste. Ele só executa com a massa de homologação e a ativação explícita descritas no [guia do ciclo completo](docs/ciclo-contrato-gconf.md).
 
@@ -109,3 +109,4 @@ set "GCONF_SEMENTE_ORDEM="
 A semente reproduz a ordem usando a chave completa do cenário e o grupo de campos. Sementes obtidas antes da mudança para `LOGIN-` e `CADASTRO-` podem produzir outra ordem, pois os identificadores anteriores eram diferentes. Os dados livres, como nomes e preços, continuam sendo gerados a cada nova execução.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
+

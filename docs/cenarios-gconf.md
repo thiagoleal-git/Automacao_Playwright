@@ -60,7 +60,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 | Caso | O que verifica |
 | --- | --- |
 | [MONITOR-CONTRATOS-CT01](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct01_consultar_sem_restricoes.feature) | Executa a consulta sem restrições de empresa, licença ou situação e verifica o estado retornado pela grade. |
-| [MONITOR-CONTRATOS-CT02](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct02_buscar_por_licenca.feature) | Com massa configurada, exige o retorno da licença exata. O caso fica ignorado quando faltar a massa. |
+| [MONITOR-CONTRATOS-CT02](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct02_buscar_por_licenca.feature) | Com número de contrato e ID configurados, consulta o contrato e exige a licença correspondente na grade. O caso fica ignorado quando faltar a massa. |
 | [MONITOR-CONTRATOS-CT03](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct03_filtrar_situacao_bloqueado.feature) | Aplica Bloqueado e confere a situação das linhas retornadas, quando há resultados. |
 | [MONITOR-CONTRATOS-CT04](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct04_filtrar_situacao_cancelado.feature) | Aplica Cancelado e confere a situação das linhas retornadas, quando há resultados. |
 | [MONITOR-CONTRATOS-CT05](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct05_filtrar_situacao_pendente.feature) | Aplica Pendente e confere a situação das linhas retornadas, quando há resultados. |
@@ -68,7 +68,7 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 | [MONITOR-CONTRATOS-CT07](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct07_filtrar_data_liberacao.feature) | Aplica o período de liberação e compara as datas das linhas quando a grade expõe a coluna. |
 | [MONITOR-CONTRATOS-CT08](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct08_filtrar_data_vencimento.feature) | Aplica o período de vencimento e compara as datas das linhas quando a grade expõe a coluna. |
 | [MONITOR-CONTRATOS-CT09](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct09_filtrar_data_emissao.feature) | Aplica o período de emissão e compara as datas das linhas quando a grade expõe a coluna. |
-| [MONITOR-CONTRATOS-CT18](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct18_buscar_licenca_inexistente.feature) | Pesquisa pelo número sintético de uma licença ausente e verifica que a grade fica vazia. |
+| [MONITOR-CONTRATOS-CT18](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct18_buscar_licenca_inexistente.feature) | Pesquisa pelo número sintético de um contrato ausente e verifica que a grade fica vazia. |
 
 ## Monitor de Contratos — Licenças
 
@@ -122,3 +122,4 @@ Foram revisadas as 53 especificações Gherkin do GCONF. O antigo `CADASTRO-CT28
 Após a consolidação, são **52 cenários**: 28 de Cadastro, 19 de Monitor de Contratos, 3 de Dashboard e 2 de Login. O prefixo identifica a sequência própria de cada fluxo. Casos com a mesma preparação foram mantidos quando verificam resultados distintos. Os testes de rascunho não comprovam persistência. A auditoria estática não equivale à execução integral em homologação.
 
 Os filtros de data do Monitor (CT07, CT08 e CT09) foram reforçados para não registrar aprovação sem linhas e coluna de data comparáveis: quando não há evidência suficiente, o Playwright sinaliza o teste como ignorado, não aprovado. O mesmo cuidado é necessário ao interpretar filtros de situação sem registros.
+

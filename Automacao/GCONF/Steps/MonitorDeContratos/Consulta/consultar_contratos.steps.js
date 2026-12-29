@@ -149,11 +149,12 @@ Then('o monitor apresenta o resultado da consulta sem restrições', async ({ pa
     registrarNoCenario('Busca sem filtros concluída na grade do Monitor');
 });
 
-async function buscarPorLicenca(page, numero) {
+async function buscarPorContrato(page, numero) {
     const formulario = formularioDoMonitor(page);
     await escolherEmpresaDeTeste(page, formulario);
-    expect(/^\d+$/.test(numero), 'A licença de teste deve conter somente dígitos').toBe(true);
+    expect(/^\d+$/.test(numero), 'O número do contrato de teste deve conter somente dígitos').toBe(true);
     const campo = formulario.getByRole('textbox', { name: 'Todos', exact: true });
+    await expect(formulario.getByText('Nº Contrato', { exact: true })).toBeVisible();
     await campo.fill(numero);
     await expect.poll(async () => (await campo.inputValue()) === numero,
         { message: 'O campo deve aceitar o número completo da consulta' }).toBe(true);
@@ -161,28 +162,37 @@ async function buscarPorLicenca(page, numero) {
     consultas.set(page, { numero });
 }
 
-Given('que a licença sintética do Monitor está configurada', async () => {
-    test.skip(!process.env.GCONF_MONITOR_LICENCA_TESTE?.trim(),
-        'Configure GCONF_MONITOR_LICENCA_TESTE com uma licença sintética existente em homologação.');
+Given('que o contrato e a licença de teste do Monitor estão configurados', async () => {
+    test.skip(!process.env.GCONF_MONITOR_CONTRATO_TESTE?.trim() || !process.env.GCONF_MONITOR_LICENCA_TESTE?.trim(),
+        'Configure GCONF_MONITOR_CONTRATO_TESTE e GCONF_MONITOR_LICENCA_TESTE com o número do contrato e o ID da licença correspondente.');
 });
 
-When('busco pelo número configurado da licença de teste', async ({ page }) => {
-    await buscarPorLicenca(page, process.env.GCONF_MONITOR_LICENCA_TESTE.trim());
+When('busco pelo número configurado do contrato de teste', async ({ page }) => {
+    await buscarPorContrato(page, process.env.GCONF_MONITOR_CONTRATO_TESTE.trim());
 });
 
-Then('o monitor apresenta somente a licença de teste consultada', async ({ page }) => {
+Then('o monitor apresenta o contrato e a licença de teste consultados', async ({ page }) => {
     const { numero } = consultas.get(page);
     const tabela = tabelaDoMonitor(page);
-    await expect(linhasDeDados(tabela), 'A licença de teste configurada deve existir').toHaveCount(1);
-    const confereLicenca = await conferirColuna(tabela, /^Licença(?:\s|$)/i, valor => valor === numero);
-    expect(confereLicenca, 'A coluna Licença deve estar visível para validar a fixture').toBe(true);
-    registrarNoCenario('Consulta pela fixture de licença retornou somente o registro esperado');
+    const id = process.env.GCONF_MONITOR_LICENCA_TESTE.trim();
+    const linhas = linhasDeDados(tabela);
+    // O mesmo contrato pode ter mais de uma licença: não suponha cardinalidade 1.
+    await expect(linhas.first(), 'A consulta do contrato deve retornar registros').toBeVisible();
+    expect(await conferirColuna(tabela, /^Contrato(?:\s|$)/i, valor => valor === numero),
+        'A coluna Contrato deve estar visível e respeitar a consulta').toBe(true);
+    const colunaLicenca = tabela.getByRole('columnheader', { name: /^Licença(?:\s|$)/i });
+    await expect(colunaLicenca).toHaveCount(1);
+    const indice = await colunaLicenca.getAttribute('aria-colindex');
+    expect(indice).toMatch(/^\d+$/);
+    const alvo = page.locator('[role="gridcell"][aria-colindex="' + indice + '"]').and(page.getByRole('gridcell', { name: id, exact: true }));
+    await expect(linhas.filter({ has: alvo }), 'O contrato consultado deve conter a licença configurada').toHaveCount(1);
+    registrarNoCenario('Consulta por contrato retornou a licença esperada');
 });
 
-When('busco pelo número sintético de uma licença ausente', async ({ page }) => {
+When('busco pelo número sintético de um contrato ausente', async ({ page }) => {
     const numero = String(randomInt(900_000, 1_000_000));
     registrarNoCenario(`Número sintético para busca sem resultado | ${numero}`);
-    await buscarPorLicenca(page, numero);
+    await buscarPorContrato(page, numero);
 });
 
 Then('o monitor apresenta a grade sem licenças para o número sintético', async ({ page }) => {
@@ -246,4 +256,5 @@ Then('os resultados do monitor respeitam o período de {string}', async ({ page 
         `Filtro de ${tipo} aplicado, mas a grade não disponibiliza a coluna para validação por registro.`);
     registrarNoCenario(`Busca de ${tipo} validada no período de ${inicio} a ${fim}`);
 });
+
 
