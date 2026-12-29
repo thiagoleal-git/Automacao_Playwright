@@ -1,6 +1,7 @@
 const { expect } = require('@playwright/test');
 const { preencherCamposEmOrdemVariada } = require('../preencher-campos');
 const { formularioLicenca, fecharFormularioLicenca } = require('../formulario-licenca');
+const { tabelaDoMonitor, formularioDoMonitor, buscar } = require('../monitor-de-contratos');
 
 const seletores = {
     tipo: '#lic_at_tipo_licenca',
@@ -248,16 +249,6 @@ async function criarLicenca(page, massa, dados) {
     return id;
 }
 
-function gradeMonitor(page) {
-    return page.locator('#contract_monitor_table');
-}
-
-function formularioConsulta(page) {
-    return page.locator('form').filter({
-        has: page.getByRole('button', { name: 'Buscar', exact: true }),
-    });
-}
-
 async function consultarLicenca(page, dados, situacao) {
     const id = String(dados.id ?? '');
     const numero = String(dados.numero ?? '');
@@ -265,7 +256,7 @@ async function consultarLicenca(page, dados, situacao) {
     expect(numero, 'A consulta deve usar o número de contrato do ciclo').toMatch(/^\d+$/);
     expect(situacao, 'A consulta do ciclo deve verificar a situação explicitamente')
         .toMatch(/^(Pendente|Ativo)$/);
-    const grade = gradeMonitor(page);
+    const grade = tabelaDoMonitor(page);
     if (!await grade.isVisible()) {
         const nome = 'Monitor de Contratos';
         const menu = page.getByRole('button', { name: nome, exact: true })
@@ -274,13 +265,14 @@ async function consultarLicenca(page, dados, situacao) {
     }
     await expect(grade, 'A grade do Monitor está aberta').toBeVisible();
 
-    const formulario = formularioConsulta(page);
+    const formulario = formularioDoMonitor(page);
     const busca = formulario.getByRole('textbox', { name: 'Todos', exact: true });
-    const campoSituacao = formulario.getByRole('combobox', { name: /^(Todas|Pendente|Ativo)$/i });
-    await escolher(page, campoSituacao, situacao, 'filtro de situação');
-    await busca.fill(numero);
-    await expect(busca, 'A busca deve aceitar o número completo do contrato').toHaveValue(numero);
-    await formulario.getByRole('button', { name: 'Buscar', exact: true }).click();
+    // O CT18 comprova a pesquisa por ID da licença. O filtro de situação
+    // é multisseleção e não é requisito do ciclo: a situação é conferida na linha.
+    await expect(busca, 'Identificar a pesquisa global do Monitor').toHaveCount(1);
+    await busca.fill(id);
+    await expect(busca, 'A busca deve aceitar o identificador completo da licença').toHaveValue(id);
+    await buscar(page);
 
     const colunaId = await seletorColuna(grade, /^Licença(?:\s|$)/i, 'Licença');
     const colunaSituacao = await seletorColuna(grade, /^Situação(?:\s|$)/i, 'Situação');
@@ -289,12 +281,17 @@ async function consultarLicenca(page, dados, situacao) {
         .and(page.locator('[role="gridcell"]:not(' + colunaId + ')'));
     const linha = grade.getByRole('row').filter({ has: licenca }).filter({ has: contrato });
     await expect(linha, 'Identificar uma linha com o ID e o número do contrato criados no ciclo').toHaveCount(1);
-    await expect(linha.locator(colunaSituacao), 'Situação exibida na linha da própria licença')
-        .toHaveText(situacao, { ignoreCase: true });
+    const celulaSituacao = linha.locator(colunaSituacao);
+    await expect(celulaSituacao, 'A linha deve expor sua própria situação').toHaveCount(1);
+    await expect.poll(() => celulaSituacao.evaluate(e =>
+        e.innerText.trim() || e.getAttribute('aria-label') ||
+        e.querySelector('[aria-label]')?.getAttribute('aria-label') ||
+        e.querySelector('[title]')?.getAttribute('title') || ''),
+        { message: 'Situação exibida na linha da própria licença' }).toMatch(new RegExp('^' + situacao + '$', 'i'));
     return linha;
 }
 
-async function abrirEdicao(page, dados) {
+async function abrirEdicao(page, dados, massa = massasPorCaso.get(dados)) {
     const linha = await consultarLicenca(page, dados, 'Pendente');
     const editar = linha.getByRole('menuitem', { name: 'Editar', exact: true })
         .or(linha.getByLabel('Editar', { exact: true }));
@@ -306,7 +303,6 @@ async function abrirEdicao(page, dados) {
     await expect(formulario.locator(seletores.serie), 'Série do contrato da licença criada')
         .toHaveValue(String(dados.serie));
 
-    const massa = massasPorCaso.get(dados);
     expect(massa, 'A edição deve usar o mesmo objeto de dados da criação').toBeDefined();
     await conferirEscolha(formulario.locator(seletores.empresa), massa.empresa, 'empresa persistida');
     await conferirEscolha(formulario.locator(seletores.cliente), massa.clientePrincipal, 'cliente persistido');
@@ -315,8 +311,8 @@ async function abrirEdicao(page, dados) {
     return formulario;
 }
 
-async function editarLicenca(page, dados) {
-    const formulario = await abrirEdicao(page, dados);
+async function editarLicenca(page, dados, massa = massasPorCaso.get(dados)) {
+    const formulario = await abrirEdicao(page, dados, massa);
     const usuarios = formulario.locator(seletores.usuarios);
     const anterior = String(dados.usuarios);
     const novo = String(dados.usuariosEditados);
@@ -326,7 +322,7 @@ async function editarLicenca(page, dados) {
     await formulario.getByRole('button', { name: 'Salvar', exact: true }).click();
     await expect(formulario).toBeHidden();
 
-    const reaberto = await abrirEdicao(page, dados);
+    const reaberto = await abrirEdicao(page, dados, massa);
     await expect(reaberto.locator(seletores.usuarios), 'Conferir a alteração após reabrir a licença')
         .toHaveValue(novo);
     await fecharFormularioLicenca(page).click();
@@ -350,4 +346,5 @@ async function publicarLicenca(page, dados) {
 }
 
 module.exports = { criarLicenca, consultarLicenca, editarLicenca, publicarLicenca, preencherVinculos };
+
 

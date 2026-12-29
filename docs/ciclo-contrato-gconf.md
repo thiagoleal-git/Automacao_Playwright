@@ -98,3 +98,18 @@ Na primeira execução em homologação, confirme a identificação das linhas, 
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
 
+
+
+## Retomada após criação confirmada
+
+Em 29/12/2026 a execução de homologação confirmou a criação da licença. A consulta seguinte falhou no nome acessível do filtro de situação. A consulta do ciclo passa a usar a busca global pelo ID, compartilhada com os testes de consulta, e confere o número de contrato e situação na própria linha. A edição também confere série e vínculo da massa antes de gravar. Os casos dedicados de filtros de situação permanecem na regressão.
+
+Se a execução falhar **antes da primeira edição**, é possível retomar a licença já criada sem cadastrá-la novamente. Use os três identificadores do log da execução e preserve a massa original. A retomada exige situação Pendente e quantidade original de usuários; não serve para repetir etapas já gravadas. A execução isolada não conta como aprovação integral do CT19 e não acrescenta cenário à regressão.
+
+```cmd
+set "GCONF_CONTRATOS_E2E=1"
+set "GCONF_CT19_RETOMADA=ID:NUMERO:SERIE"
+npx playwright test --config playwright.retomada-ct19.config.js --headed
+```
+
+Se houver nova falha após editar, reajustar ou publicar, não repita a retomada automaticamente. Confira as evidências para definir o próximo ponto seguro.
