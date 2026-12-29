@@ -49,6 +49,7 @@ function opcoesDe(page, valor) {
 
 async function abrirLista(controle, busca) {
     if (busca && await controle.isEditable()) {
+        await controle.click();
         await controle.fill(busca);
     } else {
         await controle.click();
@@ -220,7 +221,7 @@ async function colunaDefinida(page, grade, chave, configurado, rotuloPadrao) {
 }
 
 async function colunaPercentual(page, grade, linha, ui) {
-    const confirmada = await colunaDefinida(page, grade, 'percentual', ui.percentual, /%|percentual|porcentagem/i);
+    const confirmada = await colunaDefinida(page, grade, 'percentual', ui.percentual, /^% Comissão(?:\s|$)/i);
     if (confirmada) return confirmada;
     const porcentagem = linha.getByRole('gridcell', { name: /%/ });
     await expect(porcentagem, 'Identificar a célula de % mostrada na gravação').toHaveCount(1);
@@ -228,7 +229,7 @@ async function colunaPercentual(page, grade, linha, ui) {
 }
 
 async function colunaParcelas(page, grade, linha, ui, percentual) {
-    const confirmada = await colunaDefinida(page, grade, 'parcelas', ui.parcelas, /parcela/i);
+    const confirmada = await colunaDefinida(page, grade, 'parcelas', ui.parcelas, /^Q\. Parcelas(?:\s|$)/i);
     if (confirmada) return confirmada;
 
     // Na gravação há uma célula R$ além do percentual. Excluí-la só é
@@ -249,7 +250,7 @@ async function colunaParcelas(page, grade, linha, ui, percentual) {
 }
 
 async function colunaBeneficiario(page, grade, linha, ui) {
-    const confirmada = await colunaDefinida(page, grade, 'beneficiário', ui.beneficiario, /comissionado|benefici|indicador/i);
+    const confirmada = await colunaDefinida(page, grade, 'beneficiário', ui.beneficiario, /^Comissionado(?:\s|$)/i);
     if (confirmada) return confirmada;
     const celula = linha.getByRole('gridcell').filter({ has: page.getByPlaceholder('Selecione', { exact: true }) });
     await expect(celula, 'Identificar a célula que exibe Selecione após Save').toHaveCount(1);
@@ -304,7 +305,9 @@ async function comissionarContrato(page, massa, dados) {
         const linhas = linhasDaGrade(page, grade);
         await conferirRascunho(linhas);
 
-        const tipoControle = await localizarSeletor(page, ui, 'tipo', tipo);
+        // A opção PARCEIRO pertence ao editor Comissionado da própria linha, não ao indicador externo.
+        const tipoControle = linhas.locator('[role="gridcell"][data-field="cd_comissionado"]').getByRole('combobox');
+        await expect(tipoControle, 'Editor Comissionado da linha nova').toHaveCount(1);
         await selecionarOpcao(page, tipoControle, tipo);
         await conferirSeletor(tipoControle, tipo);
         const participanteControle = await localizarSeletor(page, ui, 'participante', participante);

@@ -203,7 +203,7 @@ async function executar() {
                 dados.reajusteAmostra = await linhas.evaluateAll(es => es.slice(0, 3).map(e =>
                     Array.from(e.querySelectorAll('[role=gridcell]')).filter(c => /^(id_licenca|nr_contrato|cd_serie|vl_|pr_|dt_)/.test(c.getAttribute('data-field') || '')).map(c => ({ campo: c.getAttribute('data-field'), texto: c.innerText.trim() }))));
                 const linhaAmostra = linhas.first();
-                const caixa = linhaAmostra.getByRole('checkbox', { name: 'Selecionar linha', exact: true });
+                const caixa = linhaAmostra.getByRole('checkbox', { name: /^(Selecionar|Deselecionar) linha$/ });
                 await expect(caixa).toBeEnabled();
                 await caixa.check();
                 await inventariar('Reajuste | Uma linha de referência marcada, sem salvar', p.locator('body'));

@@ -17,7 +17,7 @@
     "percentualAcrescimo": 10,
     "dataInicio": "<data válida em AAAA-MM-DD>",
     "dataFim": "<data válida em AAAA-MM-DD>",
-    "colunaValor": "<cabeçalho exato da coluna monetária>"
+    "colunaValor": "V. Total"
   },
   "comissao": {
     "clienteComissao": "<opção exata exibida em Cliente na Comissão de Contrato>",
@@ -27,3 +27,4 @@
     "parcelas": 2
   }
 }
+

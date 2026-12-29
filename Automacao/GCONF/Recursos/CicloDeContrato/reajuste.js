@@ -2,8 +2,6 @@ const { expect } = require('@playwright/test');
 const { registrarNoCenario } = require('../identificar-cenario');
 const { consultarLicenca } = require('./licenca');
 
-const nomeBotaoData = /^Choose date(?:,|$)/i;
-
 function literalEmRegExp(texto) {
     return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -29,9 +27,9 @@ function percentagemDoCampo(texto) {
     return /^\d+(?:,\d+)?$/.test(valor) ? Number(valor.replace(',', '.')) : null;
 }
 
-function reajustarCentavos(centavos, percentualAcrescimo) {
-    // Calcula em centavos e arredonda ao centavo mais próximo, com meio centavo para cima.
-    return (centavos * (100n + BigInt(percentualAcrescimo)) + 50n) / 100n;
+function calcularAcrescimo(centavos, percentualAcrescimo) {
+    // Hipótese de cálculo sustentada pela amostra de homologação: percentual sobre V. Contrato.
+    return (centavos * BigInt(percentualAcrescimo) + 50n) / 100n;
 }
 
 function partesDeData(data) {
@@ -101,16 +99,6 @@ async function identificarCampoData(campo) {
     return { campo, ehGrupo, nativo: tipo === 'date' };
 }
 
-async function identificarDataPeloCalendario(botao) {
-    const controle = botao.locator('xpath=ancestor::*[.//*[@role="spinbutton"] or .//input[@type="date"]][1]');
-    await expect(controle, 'O botão de calendário deve pertencer a um controle de data identificável').toHaveCount(1);
-    await expect(controle.getByRole('button', { name: nomeBotaoData }),
-        'O controle de data deve conter apenas o próprio calendário').toHaveCount(1);
-
-    const entradaNativa = controle.locator('input[type="date"]').filter({ visible: true });
-    return identificarCampoData(await entradaNativa.count() ? entradaNativa : controle);
-}
-
 async function identificarDatas(page, { campoDataInicio, campoDataFim }) {
     if (campoDataInicio !== undefined) {
         const campoPeloRotulo = rotulo => page.getByLabel(rotulo, { exact: true })
@@ -119,10 +107,9 @@ async function identificarDatas(page, { campoDataInicio, campoDataFim }) {
         return Promise.all([campoDataInicio, campoDataFim].map(rotulo => identificarCampoData(campoPeloRotulo(rotulo))));
     }
 
-    // Na gravação, os dois calendários são usados em ordem: início e fim.
-    const calendarios = page.getByRole('button', { name: nomeBotaoData }).filter({ visible: true });
-    await expect(calendarios, 'O Reajuste deve exibir exatamente os dois calendários da gravação').toHaveCount(2);
-    return Promise.all([calendarios.first(), calendarios.last()].map(identificarDataPeloCalendario));
+    // Os nomes são rótulos externos, não nomes acessíveis do grupo.
+    const campo = rotulo => page.locator('xpath=.//*[@role="group"][ancestor::*[preceding-sibling::*[1][normalize-space(.)=' + JSON.stringify(rotulo) + ']]]').filter({ visible: true });
+    return Promise.all(['D. Inicial', 'D. Final'].map(rotulo => identificarCampoData(campo(rotulo))));
 }
 
 function valorDaData(data, nativo) {
@@ -165,50 +152,40 @@ async function aplicarFiltros(page, numero) {
     await buscar.click();
 }
 
-async function celulaPorColuna(linha, coluna) {
-    const campo = await coluna.getAttribute('data-field');
-    const indice = await coluna.getAttribute('aria-colindex');
-    let celula;
-    if (campo && /^[a-z\d_-]+$/i.test(campo)) {
-        celula = linha.locator(`[role="gridcell"][data-field="${campo}"]`);
-    } else if (indice && /^\d+$/.test(indice)) {
-        celula = linha.locator(`[role="gridcell"][aria-colindex="${indice}"]`);
-    } else {
-        throw new Error('A coluna exibida na grade não identifica a respectiva célula.');
-    }
-    await expect(celula, 'A linha alvo deve expor uma única célula para a coluna conferida').toHaveCount(1);
-    return celula;
+async function localizarLicenca(page, config, dados) {
+    const grade = page.getByRole('grid').filter({
+        has: page.locator('[role="columnheader"][data-field="nr_contrato"]'),
+    });
+    await expect(grade, 'Identificar a grade do Reajuste').toHaveCount(1);
+    const celulaExata = (campo, valor) => page.locator('[role="gridcell"][data-field="' + campo + '"]')
+        .and(page.getByRole('gridcell', { name: valor, exact: true }));
+    const linha = grade.getByRole('row')
+        .filter({ has: celulaExata('id_licenca', dados.id) })
+        .filter({ has: celulaExata('nr_contrato', dados.numero) });
+    await expect(linha, 'ID da licença e número do contrato devem identificar uma única linha do Reajuste')
+        .toHaveCount(1, { timeout: 15000 });
+    await expect(linha.locator('[role="gridcell"][data-field="cd_serie"]')).toHaveText(dados.serie);
+    const colunaValor = grade.getByRole('columnheader', { name: nomeDeColuna(config.colunaValor) });
+    return { grade, linha, colunaValor };
 }
 
-async function localizarLicenca(page, config, dados) {
-    const colunaPeloRotulo = nomeDeColuna(config.colunaValor);
-    const grade = page.getByRole('grid').filter({
-        has: page.getByRole('columnheader', { name: colunaPeloRotulo }),
-    });
-    await expect(grade, 'A grade de Reajuste deve expor unicamente a coluna financeira configurada').toHaveCount(1);
+async function lerCampo(linha, campo) {
+    const celula = linha.locator('[role="gridcell"][data-field="' + campo + '"]');
+    await expect(celula, 'Identificar o campo ' + campo + ' na linha alvo').toHaveCount(1);
+    return (await celula.innerText()).trim();
+}
 
-    const mesmaCelula = valor => page.getByRole('gridcell', { name: valor, exact: true });
-    const linha = grade.getByRole('row')
-        .filter({ has: mesmaCelula(dados.id) })
-        .filter({ has: mesmaCelula(dados.numero) });
-    await expect(linha, 'ID da licença e número do contrato devem identificar uma única linha do Reajuste')
-        .toHaveCount(1);
-
-    // A situação é conferida no Monitor antes de entrar em Reajuste.
-    // A grade atual não possui coluna Situação; valide a identidade por série.
-    const colunaSerie = grade.getByRole('columnheader', { name: nomeDeColuna('Série') });
-    await expect(colunaSerie).toHaveCount(1);
-    await expect(await celulaPorColuna(linha, colunaSerie)).toHaveText(dados.serie);
-
-    const colunaValor = grade.getByRole('columnheader', { name: colunaPeloRotulo });
-    await expect(colunaValor, 'O rótulo configurado deve identificar uma única coluna financeira').toHaveCount(1);
-    return { grade, linha, valor: await celulaPorColuna(linha, colunaValor) };
+async function lerFinanceiro(linha) {
+    const contrato = lerCentavos(await lerCampo(linha, 'vl_contrato'));
+    const datacenter = lerCentavos(await lerCampo(linha, 'vl_datacenter'));
+    const bruto = lerCentavos(await lerCampo(linha, 'vl_bruto'));
+    return { contrato, datacenter, bruto };
 }
 
 async function aplicarUmaVez(page) {
     const confirmacao = /^Reajuste aplicado em\s+1\s+licen[çc]as?\b/i;
     const mensagem = page.getByText(confirmacao);
-    const nomeConfirmar = /^(Aplicar|Confirmar)$/i;
+    const nomeConfirmar = /^(Aplicar|Confirmar|Salvar)$/i;
     const dialogo = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: nomeConfirmar }) });
     const aplicar = page.locator('#bt_salvar');
     await expect(aplicar, 'Deve existir uma única ação inicial de Salvar').toHaveCount(1);
@@ -249,16 +226,20 @@ async function reajustarContrato(page, massa, dados) {
     await consultarLicenca(page, contrato, situacao);
     await page.getByRole('button', { name: 'Reajuste de Contrato', exact: true }).click();
     await aplicarFiltros(page, contrato.numero);
-    const { grade, linha, valor } = await localizarLicenca(page, config, contrato);
-    const antes = lerCentavos(await valor.innerText());
-    const esperado = reajustarCentavos(antes, percentualAcrescimo);
-    expect(esperado > antes, 'O acréscimo deve produzir um valor monetário diferente antes da gravação').toBe(true);
+    const { grade, linha, colunaValor } = await localizarLicenca(page, config, contrato);
+    await expect(colunaValor, 'O teste compara a coluna V. Total').toHaveAttribute('data-field', 'vl_total');
+    const base = await lerFinanceiro(linha);
+    expect(base.bruto, 'Valor bruto deve refletir contrato + Data Center').toBe(base.contrato + base.datacenter);
+    const acrescimoEsperado = calcularAcrescimo(base.contrato, percentualAcrescimo);
+    expect(acrescimoEsperado > 0n, 'O contrato criado deve possuir base positiva; sem isso não é possível comprovar a regra monetária do Reajuste').toBe(true);
+    const esperado = base.bruto + acrescimoEsperado;
 
     const [inicio, fim] = await identificarDatas(page, config);
     const desconto = page.locator('#pr_desconto');
     const acrescimo = page.locator('#pr_acrescimo');
-    const checkboxDaLicenca = linha.getByRole('checkbox', { name: 'Selecionar linha', exact: true });
-    const licencasMarcadas = grade.getByRole('checkbox', { name: 'Selecionar linha', exact: true, checked: true });
+    const nomeSelecao = /^(Selecionar|Deselecionar) linha$/;
+    const checkboxDaLicenca = linha.getByRole('checkbox', { name: nomeSelecao });
+    const licencasMarcadas = grade.getByRole('checkbox', { name: nomeSelecao, checked: true });
     await expect(licencasMarcadas, 'Nenhuma licença deve estar selecionada antes do Reajuste').toHaveCount(0);
     await checkboxDaLicenca.check();
 
@@ -276,17 +257,23 @@ async function reajustarContrato(page, massa, dados) {
         { message: 'O acréscimo exibido deve corresponder ao percentual configurado' }).toBe(percentualAcrescimo);
 
     const conferido = await localizarLicenca(page, config, contrato);
-    expect(lerCentavos(await conferido.valor.innerText()), 'O valor de origem deve permanecer estável antes de aplicar')
-        .toBe(antes);
-    await expect(conferido.linha.getByRole('checkbox', { name: 'Selecionar linha', exact: true })).toBeChecked();
+    expect(await lerFinanceiro(conferido.linha), 'A base monetária não pode mudar antes de salvar').toEqual(base);
+    await expect(conferido.linha.getByRole('checkbox', { name: nomeSelecao })).toBeChecked();
+    await expect(page.getByText('1 marcada(s)', { exact: true })).toBeVisible();
     await expect(licencasMarcadas, 'Somente a licença da execução pode receber o Reajuste').toHaveCount(1);
     await aplicarUmaVez(page);
 
     await aplicarFiltros(page, contrato.numero);
     const recarregada = await localizarLicenca(page, config, contrato);
-    await expect.poll(async () => lerCentavos(await recarregada.valor.innerText()),
-        { message: 'A licença da execução deve manter o valor reajustado ao retornar ao mesmo filtro' }).toBe(esperado);
-    registrarNoCenario(`Reajuste confirmado em 1 licença | acréscimo de ${percentualAcrescimo}% | ${antes} → ${esperado} centavos`);
+    await expect.poll(async () => lerCentavos(await lerCampo(recarregada.linha, 'vl_total')),
+        { message: 'V. Total deve corresponder à base bruta mais o acréscimo' }).toBe(esperado);
+    await expect.poll(async () => lerCentavos(await lerCampo(recarregada.linha, 'vl_acrescimo'))).toBe(acrescimoEsperado);
+    await expect.poll(async () => percentagemDoCampo(await lerCampo(recarregada.linha, 'pr_acrescimo'))).toBe(percentualAcrescimo);
+    await expect.poll(async () => percentagemDoCampo(await lerCampo(recarregada.linha, 'pr_desconto'))).toBe(0);
+    for (const [campo, iso] of [['dt_inicial', dataInicio], ['dt_final', dataFim]]) {
+        await expect.poll(() => lerCampo(recarregada.linha, campo)).toBe(valorDaData(iso, false));
+    }
+    registrarNoCenario(`Reajuste confirmado em 1 licença | acréscimo de ${percentualAcrescimo}% | base ${base.contrato} | acréscimo ${acrescimoEsperado} | total ${esperado} centavos`);
 }
 
 module.exports = { reajustarContrato };

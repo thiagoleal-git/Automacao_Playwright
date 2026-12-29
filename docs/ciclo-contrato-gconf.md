@@ -61,11 +61,24 @@ Use um contrato de referência de homologação que já exista. A sondagem não 
 - Não foi localizada nenhuma linha do contrato de referência na consulta de Reajuste. Os cabeçalhos financeiros foram identificados, mas a base do percentual, o valor persistido e a regra de elegibilidade continuam pendentes.
 - Para inspecionar uma série de quatro caracteres, emissão, linha de referência de Reajuste, e opções de Comissão sem salvar, acrescente `--pontual` ao diagnóstico complementar.
 
+## Regras e hipóteses levantadas na sondagem pontual
+
+| Regra/comportamento | Evidência e consequência |
+| --- | --- |
+| Série | 12345 foi rejeitado; 2864 e 1234 permaneceram após perder o foco. Usar quatro dígitos no perfil novo, sem afirmar que todas as séries históricas são numéricas (há séries CON e LOC na grade). |
+| Data de emissão | Preenchimento segmentado de 29/12/2026 conservou dia, mês e ano. A regra de período permitido ainda depende do salvamento. |
+| Seleção de reajuste | Marcada, a caixa muda de nome para Deselecionar linha. O contador global mostrou 1 marcada(s) e Salvar ficou habilitado. O timeout de desmarcação foi corrigido; não houve gravação. |
+| Valores | Uma linha apresentou V. Contrato 2.395,00, V. Data Center 200,00, V. Bruto 2.595,00, desconto 100,00, acréscimo 13,89 e V. Total 2.508,89. A soma fecha; 0,58% de 2.395,00 arredonda para 13,89. A base do novo acréscimo percentual sobre V. Contrato é uma hipótese a validar por salvamento, não uma regra universal já provada. Outras linhas com base zero e valores fixos demonstram que não se pode aplicar uma fórmula única a todos os modos. |
+| Comissão | O editor dentro da coluna Comissionado oferece PARCEIRO; o indicador externo #partnerIndicator oferece VMARKET. A grade tem campos distintos para percentual, valor monetário e parcelas. A gravação anterior não comprova persistência no contrato recém-criado. |
+
+A nova execução compara separadamente valor de contrato, Data Center, bruto, acréscimo, total, percentual e datas. Se a base da licença recém-criada for zero, bloqueia a gravação do reajuste e registra a falha: não é prova de cálculo percentual. Não se deve inventar preço em campos desabilitados, nem alterar outro contrato para mascarar a falha do ciclo.
+
 ## Executar
 
-No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência.
+No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência. Para a massa de referência já configurada, o utilitário abaixo preenche somente pendências confirmadas e datas de teste (dia atual e período de 30 dias), cria backup e valida o JSON antes da execução. Outras massas precisam ser configuradas conforme as opções do ambiente.
 
 ```cmd
+node Automacao/GCONF/Recursos/CicloDeContrato/preparar-massa.js
 set "GCONF_CONTRATOS_E2E=1"
 npm run test:gconf:regressao -- --grep "MONITOR-CONTRATOS-CT19\b" --headed
 set "GCONF_CONTRATOS_E2E="
