@@ -38,6 +38,20 @@ O diagnóstico utiliza a mesma função de vínculo do CT19, inventaria os contr
 
 Para executar sem abrir a janela do navegador, acrescente `--headless`.
 
+## Resultados do inventário e descoberta complementar
+
+No inventário de 29/12/2026, os quatro tipos de licença aceitaram as duas hospedagens e Prime marcado/desmarcado no rascunho. As opções de classificação, status, mês e dia foram iguais nas 16 combinações. Os seis campos monetários estavam desabilitados e em 0,00 nos estados capturados; isso não comprova sua condição após gravação nem autoriza forçar seu preenchimento. Há três calendários no formulário atual, portanto a identificação semântica da data deve ser confirmada antes do CT19. A ausência de `required` no DOM não comprova que um campo seja opcional.
+
+O botão Fechar está no cabeçalho, fora do corpo do formulário. A identificação de mês usa o ID `lic_cd_mes_reajuste`. A Comissão apresenta `#client` e `#contract`, com o contrato inicialmente desabilitado. O Reajuste possui `#nr_contrato`, `#bt_buscar`, `#pr_desconto`, `#pr_acrescimo` e, no estado inicial, `#bt_salvar`; a grade virtualiza colunas e precisa ser inspecionada após consultar o contrato.
+
+Para levantar rótulos dos calendários, máscaras de rascunho, cabeçalhos não visíveis pela virtualização e o vínculo de um número de contrato conhecido nas duas telas, execute:
+
+```cmd
+node Automacao/GCONF/Recursos/CicloDeContrato/diagnostico-detalhes.js --contrato=NUMERO_CONHECIDO
+```
+
+Use um contrato de referência de homologação que já exista. A sondagem não grava o novo rascunho, não salva reajustes e não altera comissões; quando o contrato aparece inequivocamente, apenas consulta/carrega seus dados. O JSON local fica em `test-results/`.
+
 ## Executar
 
 No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência.

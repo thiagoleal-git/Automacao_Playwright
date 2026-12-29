@@ -5,7 +5,7 @@ const { createBdd } = require('playwright-bdd');
 const { abrirMonitorDeContratos } = require('../../../Recursos/monitor-de-contratos');
 const { preencherCamposEmOrdemVariada } = require('../../../Recursos/preencher-campos');
 const { registrarNoCenario } = require('../../../Recursos/identificar-cenario');
-const { formularioLicenca } = require('../../../Recursos/formulario-licenca');
+const { formularioLicenca, fecharFormularioLicenca } = require('../../../Recursos/formulario-licenca');
 
 const { Given, When, Then } = createBdd();
 const estadoPorPagina = new WeakMap();
@@ -233,7 +233,7 @@ When('preencho a quantidade de usuários do rascunho de licença e tento fechá-
     const estado = estadoPorPagina.get(page);
     estado.usuarios = String(randomInt(20, 121));
     await campoLicenca(page, 'usuarios').fill(estado.usuarios);
-    await formularioLicenca(page).getByRole('button', { name: 'Fechar', exact: true }).click();
+    await fecharFormularioLicenca(page).click();
 });
 
 When('volto da confirmação de fechamento da licença', async ({ page }) => {
@@ -247,7 +247,7 @@ Then('a quantidade informada deve continuar no rascunho de licença', async ({ p
 });
 
 When('descarto o rascunho de licença', async ({ page }) => {
-    await formularioLicenca(page).getByRole('button', { name: 'Fechar', exact: true }).click();
+    await fecharFormularioLicenca(page).click();
     await page.getByRole('button', { name: 'Descartar', exact: true }).click();
     await expect(formularioLicenca(page)).toBeHidden();
 });

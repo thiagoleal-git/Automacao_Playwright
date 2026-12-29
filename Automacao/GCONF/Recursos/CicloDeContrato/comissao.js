@@ -72,6 +72,13 @@ async function selecionarOpcao(page, controle, valor, busca) {
 }
 
 async function localizarSeletor(page, ui, chave, valor, nomeSugerido) {
+    // IDs confirmados no inventário da tela atual, sem tentativa nos demais filtros.
+    const idConfirmado = { cliente: '#client', contrato: '#contract' }[chave];
+    if (!ui[chave] && idConfirmado) {
+        const controle = page.locator(idConfirmado).filter({ visible: true });
+        await expect(controle, 'Identificar o seletor de ' + chave + ' por ID').toHaveCount(1);
+        return controle;
+    }
     const nome = ui[chave] || nomeSugerido;
     if (nome) {
         const conhecido = page.getByRole('combobox', { name: nome, exact: true }).filter({ visible: true });

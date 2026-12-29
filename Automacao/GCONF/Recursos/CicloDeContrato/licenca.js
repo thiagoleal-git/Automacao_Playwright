@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 const { preencherCamposEmOrdemVariada } = require('../preencher-campos');
-const { formularioLicenca } = require('../formulario-licenca');
+const { formularioLicenca, fecharFormularioLicenca } = require('../formulario-licenca');
 
 const seletores = {
     tipo: '#lic_at_tipo_licenca',
@@ -12,6 +12,7 @@ const seletores = {
     usuarios: '#lic_nr_usuarios',
     numero: '#lic_nr_contrato',
     serie: '#lic_cd_serie',
+    mesReajuste: '#lic_cd_mes_reajuste',
     diaFaturamento: '#lic_dd_faturamento',
 };
 const mensagemCriacao = /Licença\s+n[º°]\s*(\d+)\s+criada com sucesso/i;
@@ -71,7 +72,7 @@ async function escolher(page, controle, nome, campo, conferirLista) {
 async function grupoDaDataGravada(formulario) {
     // O calendário usado na gravação é o segundo dentre os dois do formulário.
     const calendarios = formulario.getByRole('button', { name: /^Choose date\b/i }).filter({ visible: true });
-    await expect(calendarios, 'Identificar os dois calendários do formulário gravado').toHaveCount(2);
+    await expect(calendarios, 'A gravação antiga tinha dois calendários; se a tela mudou, configure licenca.campoData pelo rótulo confirmado').toHaveCount(2);
     return calendarios.nth(1).locator('xpath=ancestor::*[.//*[@role="spinbutton"]][1]');
 }
 
@@ -102,21 +103,10 @@ async function preencherData(formulario, rotulo, iso) {
 }
 
 async function campoMesGravado(formulario) {
-    const rotuloMes = formulario.getByRole('combobox', { name: /^M[eê]s(?:\s|\*|$)/i }).filter({ visible: true });
-    if (await rotuloMes.count()) {
-        await expect(rotuloMes, 'Identificar o mês de faturamento sem ambiguidade').toHaveCount(1);
-        return rotuloMes;
-    }
-
-    // A gravação seleciona o mês no controle que precede o dia de faturamento.
-    const dia = formulario.locator(seletores.diaFaturamento);
-    await expect(dia).toBeVisible();
-    const grupo = dia.locator('xpath=ancestor::*[count(.//*[@role="combobox"]) > 1][1]');
-    const campos = grupo.getByRole('combobox').filter({ visible: true });
-    const ids = await campos.evaluateAll(elementos => elementos.map(elemento => elemento.id));
-    const posicaoDia = ids.indexOf(seletores.diaFaturamento.slice(1));
-    expect(posicaoDia, 'Identificar o controle que antecede o dia de faturamento').toBeGreaterThan(0);
-    return campos.nth(posicaoDia - 1);
+    const campo = formulario.locator(seletores.mesReajuste);
+    await expect(campo, 'Identificar o mês de reajuste pelo ID confirmado').toHaveCount(1);
+    await expect(campo).toBeVisible();
+    return campo;
 }
 
 async function conferirOpcoesDeMes(lista) {
@@ -125,7 +115,7 @@ async function conferirOpcoesDeMes(lista) {
     await expect.poll(async () => {
         const opcoes = await lista.getByRole('option').allTextContents();
         return new Set(opcoes.map(texto => texto.trim().toLowerCase()).filter(texto => meses.test(texto))).size;
-    }, { message: 'O controle localizado deve oferecer meses de faturamento' }).toBeGreaterThan(1);
+    }, { message: 'O controle localizado deve oferecer meses de reajuste' }).toBeGreaterThan(1);
 }
 
 function correspondenciaCnpj(cnpj) {
@@ -337,7 +327,7 @@ async function editarLicenca(page, dados) {
     const reaberto = await abrirEdicao(page, dados);
     await expect(reaberto.locator(seletores.usuarios), 'Conferir a alteração após reabrir a licença')
         .toHaveValue(novo);
-    await reaberto.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await fecharFormularioLicenca(page).click();
     await expect(reaberto).toBeHidden();
 }
 
