@@ -1,6 +1,6 @@
 const { expect } = require('@playwright/test');
 const { registrarNoCenario } = require('../identificar-cenario');
-const { consultarLicenca } = require('./licenca');
+const { consultarLicenca, escolher, conferirEscolha } = require('./licenca');
 
 function literalEmRegExp(texto) {
     return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -143,13 +143,19 @@ async function conferirData(controle, data) {
     }
 }
 
-async function aplicarFiltros(page, numero) {
-    const consulta = page.locator('#nr_contrato');
-    const buscar = page.locator('#bt_buscar');
+async function aplicarFiltros(page, numero, nomeEmpresa) {
+    const empresa = page.getByText(/^Empresa\s*\*$/).filter({ visible: true })
+        .locator('xpath=ancestor::*[.//*[@role="combobox"]][1]').getByRole('combobox');
+    await escolher(page, empresa, nomeEmpresa, 'empresa do reajuste');
+    const consulta = page.locator('#nr_contrato').filter({ visible: true });
+    const buscar = page.locator('#bt_buscar').filter({ visible: true });
     await expect(consulta).toBeVisible();
     await consulta.fill(numero);
+    await consulta.press('Tab');
     await expect(consulta).toHaveValue(numero);
     await buscar.click();
+    await conferirEscolha(empresa, nomeEmpresa, 'empresa do reajuste');
+    await expect(consulta).toHaveValue(numero);
 }
 
 async function localizarLicenca(page, config, dados) {
@@ -183,11 +189,11 @@ async function lerFinanceiro(linha) {
 }
 
 async function aplicarUmaVez(page) {
-    const confirmacao = /^Reajuste aplicado em\s+1\s+licen[çc]as?\b/i;
+    const confirmacao = /^Reajuste (?:aplicado|salvo) em\s+1\s+licen[çc]a(?:s|\(s\))?\.?$/i;
     const mensagem = page.getByText(confirmacao);
     const nomeConfirmar = /^(Aplicar|Confirmar|Salvar)$/i;
     const dialogo = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: nomeConfirmar }) });
-    const aplicar = page.locator('#bt_salvar');
+    const aplicar = page.locator('#bt_salvar').filter({ visible: true });
     await expect(aplicar, 'Deve existir uma única ação inicial de Salvar').toHaveCount(1);
     await expect(mensagem, 'A confirmação deve pertencer à aplicação atual').toBeHidden();
     await aplicar.click();
@@ -223,20 +229,22 @@ async function reajustarContrato(page, massa, dados) {
     validarMassa(config, contrato);
 
     const { situacao, percentualAcrescimo, dataInicio, dataFim } = config;
-    await consultarLicenca(page, contrato, situacao);
+    await consultarLicenca(page, contrato, situacao, massa);
     await page.getByRole('button', { name: 'Reajuste de Contrato', exact: true }).click();
-    await aplicarFiltros(page, contrato.numero);
+    await expect(page.locator('#pr_acrescimo:visible')).toBeVisible();
+    await aplicarFiltros(page, contrato.numero, massa.empresa);
     const { grade, linha, colunaValor } = await localizarLicenca(page, config, contrato);
     await expect(colunaValor, 'O teste compara a coluna V. Total').toHaveAttribute('data-field', 'vl_total');
     const base = await lerFinanceiro(linha);
+    if (dados.precoDocumento) expect(base.contrato).toBe(lerCentavos(dados.precoDocumento));
     expect(base.bruto, 'Valor bruto deve refletir contrato + Data Center').toBe(base.contrato + base.datacenter);
     const acrescimoEsperado = calcularAcrescimo(base.contrato, percentualAcrescimo);
     expect(acrescimoEsperado > 0n, 'O contrato criado deve possuir base positiva; sem isso não é possível comprovar a regra monetária do Reajuste').toBe(true);
     const esperado = base.bruto + acrescimoEsperado;
 
     const [inicio, fim] = await identificarDatas(page, config);
-    const desconto = page.locator('#pr_desconto');
-    const acrescimo = page.locator('#pr_acrescimo');
+    const desconto = page.locator('#pr_desconto').filter({ visible: true });
+    const acrescimo = page.locator('#pr_acrescimo').filter({ visible: true });
     const nomeSelecao = /^(Selecionar|Deselecionar) linha$/;
     const checkboxDaLicenca = linha.getByRole('checkbox', { name: nomeSelecao });
     const licencasMarcadas = grade.getByRole('checkbox', { name: nomeSelecao, checked: true });
@@ -247,7 +255,7 @@ async function reajustarContrato(page, massa, dados) {
     await acrescimo.fill(String(percentualAcrescimo));
     await preencherData(inicio, dataInicio);
     await preencherData(fim, dataFim);
-    await page.locator('#bt_salvar').focus();
+    await page.locator('#bt_salvar').filter({ visible: true }).focus();
     await conferirData(inicio, dataInicio);
     await conferirData(fim, dataFim);
 
@@ -263,7 +271,7 @@ async function reajustarContrato(page, massa, dados) {
     await expect(licencasMarcadas, 'Somente a licença da execução pode receber o Reajuste').toHaveCount(1);
     await aplicarUmaVez(page);
 
-    await aplicarFiltros(page, contrato.numero);
+    await aplicarFiltros(page, contrato.numero, massa.empresa);
     const recarregada = await localizarLicenca(page, config, contrato);
     await expect.poll(async () => lerCentavos(await lerCampo(recarregada.linha, 'vl_total')),
         { message: 'V. Total deve corresponder à base bruta mais o acréscimo' }).toBe(esperado);

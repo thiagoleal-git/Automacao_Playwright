@@ -39,6 +39,7 @@ A suíte web do GCONF usa Playwright, Chromium e Gherkin. O Everloja tem a estru
 | --- | --- |
 | `npm run test:gconf` | Gera os cenários BDD e roda a suíte do GCONF no Chromium |
 | `npm run test:gconf:regressao` | Executa um caso por vez, sem retentativas, e continua a rodada após uma falha |
+| `npm run test:gconf:completa -- --gravar` | Habilita os 58 casos em Chromium headless, incluindo as gravações do ciclo CT19 em homologação |
 | `npm run test:gconf:regressao -- --headed` | Mostra o navegador durante a regressão |
 | `npm run test:gconf -- --list` | Gera e lista os cenários sem abrir o GCONF |
 | `npm run test:gconf:regressao -- --grep "LOGIN-CT01\b"` | Executa apenas o login válido |
@@ -58,7 +59,7 @@ Para rodar as consultas da API, configure `QA_API_URL`, `QA_API_USUARIO` e `QA_A
 
 ## Conferir os novos fluxos
 
-A suíte tem 52 cenários. As últimas ampliações incluem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos, Licenças e o ciclo completo de contrato.
+A suíte tem 58 cenários. Seis verificam a abertura e a estrutura das grades de outros módulos com a tag `@menus`. As últimas ampliações incluem Dashboard, Tipos de Serviço, Serviços, Consulta de Contratos, Licenças e o ciclo completo de contrato.
 
 Use `npm run test:gconf:regressao -- --list` para confirmar que o Playwright encontra os casos. Depois selecione a área pelo filtro da tabela e execute os casos em homologação. Os comandos de listagem verificam a descoberta dos cenários e a ligação com os passos. A confirmação dos resultados de negócio vem da execução na aplicação.
 
@@ -70,7 +71,9 @@ Os cenários de Serviços dependem do tipo `GIR-INVENTÁRIO ROTATIVO` disponíve
 
 ### Massa de teste do Dashboard
 
-Para `DASHBOARD-CT03`, configure `GCONF_DASHBOARD_BUSCA_LICENCA` com um termo de busca e `GCONF_DASHBOARD_NOME_LICENCA` com o nome exibido para uma licença sintética existente em homologação. O termo e o nome devem apontar para a mesma licença. Quando essas variáveis faltarem, esse caso fica ignorado. Os casos de abertura do Dashboard e pesquisa sem resultado continuam selecionáveis.
+O comando `test:gconf:completa` usa a empresa e o cliente de `dados_ciclo_contrato.local.json`. Antes dos testes, o comando seleciona a empresa e o cliente pelo nome e CNPJ, consulta o Monitor e escolhe o maior ID numérico entre as licenças visíveis do tipo configurado com contrato numérico. O Dashboard e o Monitor usam esse par somente para leitura. A opção `--gravar` habilita a criação de outra licença pelo CT19 e as etapas de reajuste, publicação e comissão. Consulte o [guia do ciclo](docs/ciclo-contrato-gconf.md) antes de executar. As variáveis ficam restritas ao processo da regressão.
+
+Para executar `DASHBOARD-CT03` separadamente, configure `GCONF_DASHBOARD_BUSCA_LICENCA` e `GCONF_DASHBOARD_NOME_LICENCA` com o termo de busca e o nome exibido de uma licença sintética. Se o cliente tiver várias licenças, defina também `GCONF_DASHBOARD_ID_LICENCA` para identificar a opção e conferir o ID no painel. Sem termo ou nome, o cenário fica ignorado.
 
 ### Massa de teste do Monitor de Contratos
 

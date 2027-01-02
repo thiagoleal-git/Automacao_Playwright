@@ -18,7 +18,14 @@ test('Retomada CT19 após criação confirmada (não valida nova criação)', as
     expect(numero, 'Informe o número do contrato da mesma criação').toMatch(/^\d+$/);
     expect(serie, 'Informe a série da mesma criação').toMatch(/^\d{4}$/);
     expect(massa.licenca.usuarios, 'A massa original deve conter a quantidade de usuários usada na criação').toBeDefined();
-    const dados = { id, numero, serie, usuarios: String(massa.licenca.usuarios), usuariosEditados: String(massa.licenca.usuarios + 1) };
+    const usuarios = massa.licenca.usuarios;
+    const usuariosEditados = etapa === 'apos-edicao'
+        ? process.env.GCONF_CT19_USUARIOS_EDITADOS
+        : String(usuarios + 1);
+    expect(usuariosEditados, 'Informe GCONF_CT19_USUARIOS_EDITADOS registrado na edição').toMatch(/^\d+$/);
+    expect(Number(usuariosEditados) - usuarios).toBeGreaterThanOrEqual(1);
+    expect(Number(usuariosEditados) - usuarios).toBeLessThanOrEqual(10);
+    const dados = { id, numero, serie, usuarios: String(usuarios), usuariosEditados };
     console.log('RETOMADA_CT19 | ID=' + id + ' | CONTRATO=' + numero + ' | SERIE=' + serie);
     await test.info().attach('Identificação da retomada', { body: JSON.stringify({ ...dados, etapa }), contentType: 'application/json' });
     await abrirMonitorDeContratos(page);

@@ -264,7 +264,7 @@ async function consultarLicenca(page, dados, situacao, massa = massasPorCaso.get
     if (!await grade.isVisible()) {
         const nome = 'Monitor de Contratos';
         const menu = page.getByRole('button', { name: nome, exact: true })
-            .or(page.getByLabel(nome, { exact: true })).filter({ visible: true });
+            .and(page.locator('[aria-label="Monitor de Contratos"]'));
         await menu.click();
     }
     await expect(grade, 'A grade do Monitor está aberta').toBeVisible();
@@ -305,22 +305,13 @@ async function consultarLicenca(page, dados, situacao, massa = massasPorCaso.get
     // O mesmo contrato já foi localizado em homologação, mas houve consultas vazias
     // intermitentes. Repetir apenas a leitura, uma vez, nunca a edição ou gravação.
     const mensagem = 'Identificar uma linha pelo ID, número e série do contrato criados no ciclo';
-    const colunas = { id: colunaId, contrato: colunaContrato, serie: colunaSerie, situacao: colunaSituacao };
     async function registrarDiagnostico(tentativa) {
-        const resultados = await grade.getByRole('row').evaluateAll((rows, campos) => rows
-            .filter(row => row.querySelector('[role="gridcell"]')).slice(0, 10)
-            .map(row => Object.fromEntries(Object.entries(campos).map(([nome, seletor]) => {
-                const celula = row.querySelector(seletor);
-                return [nome, celula ? celula.innerText.trim() || celula.getAttribute('aria-label')
-                    || celula.querySelector('[aria-label]')?.getAttribute('aria-label')
-                    || celula.querySelector('[title]')?.getAttribute('title') || '' : null];
-            }))), colunas);
         console.log('CONSULTA_LICENCA | ' + JSON.stringify({
-            tentativa, empresa: massa.empresa, numeroFiltro: await busca.inputValue(),
-            id, numero, serie, situacaoEsperada: situacao,
+            tentativa, filtroCorreto: await busca.inputValue() === numero,
+            situacaoEsperada: situacao,
             totalLinhasRenderizadas: await grade.getByRole('row').filter({ has: page.getByRole('gridcell') }).count(),
             gradeVazia: await grade.getByText('Nenhuma linha', { exact: true }).isVisible(),
-            correspondencias: await linha.count(), resultados,
+            correspondencias: await linha.count(),
         }));
     }
 
@@ -399,7 +390,7 @@ async function publicarLicenca(page, dados) {
     const acao = page.getByRole('menuitem', { name: 'Publicar', exact: true }).filter({ visible: true });
     const texto = page.getByRole('menu').getByText('Publicar', { exact: true }).filter({ visible: true });
     await expect(acao.or(texto).first(), 'O menu da licença deve oferecer a ação Publicar').toBeVisible();
-    const confirmacao = page.getByText('Licença publicada com sucesso', { exact: true });
+    const confirmacao = page.getByText(/^Licença publicada com sucesso(?:\. \d+ executáveis incluídos)?$/);
     await expect(confirmacao, 'Nenhum aviso de publicação anterior deve estar visível').toBeHidden();
     await (await acao.count() ? acao : texto).click();
     await expect(confirmacao, 'O GCONF confirma a publicação da licença').toBeVisible();
@@ -407,7 +398,7 @@ async function publicarLicenca(page, dados) {
     return { antes: 'Pendente', depois: 'Ativo' };
 }
 
-module.exports = { criarLicenca, consultarLicenca, editarLicenca, conferirEdicaoLicenca, publicarLicenca, preencherVinculos };
+module.exports = { criarLicenca, consultarLicenca, editarLicenca, conferirEdicaoLicenca, publicarLicenca, preencherVinculos, escolher, conferirEscolha, abrirEdicao };
 
 
 

@@ -30,6 +30,7 @@ async function preencherLogin(page, url, usuario, senha) {
 async function loginGCONF(page) {
     const { url, usuario, senha } = dadosGCONF();
     await preencherLogin(page, url, usuario, senha);
+    await page.locator(elementos_Login.LOGIN.campo_senha).waitFor({ state: 'hidden', timeout: 20000 });
 }
 
 async function loginInvalido(page, usuario, senha) {

@@ -209,17 +209,12 @@ When('abro a inclusão de empresa e pesquiso por um nome sintético', async ({ p
     await expect(campoBusca).toBeVisible();
     const nome = `QA${randomBytes(8).toString('hex').toUpperCase()}`;
     registrarNoCenario(`Busca sintética de empresa | ${nome}`);
-    const [resposta] = await Promise.all([
-        // Confere a consulta com os dados desta execução antes de aceitar a
-        // grade vazia, pois ela já pode começar com a mensagem "Nenhuma linha".
-        page.waitForResponse(resposta => {
-            const requisicao = resposta.request();
-            return ['GET', 'POST'].includes(requisicao.method())
-                && `${requisicao.url()} ${requisicao.postData() ?? ''}`.toUpperCase().includes(nome);
-        }, { timeout: 5000 }),
-        campoBusca.fill(nome),
-    ]);
-    expect(resposta.ok(), 'A consulta do nome sintético deve retornar com sucesso').toBe(true);
+    // A grade come?a vazia. A mensagem surge somente ap?s concluir a pesquisa.
+    const vazio = page.getByText('Nenhum cliente encontrado', { exact: true });
+    await expect(vazio).toBeHidden();
+    await campoBusca.fill(nome);
+    await expect(campoBusca).toHaveValue(nome);
+    await expect(vazio).toBeVisible({ timeout: 10000 });
 });
 
 Then('a busca de empresa da licença deve ficar sem resultados', async ({ page }) => {

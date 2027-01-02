@@ -19,6 +19,9 @@ When('tento entrar no GCONF com um usuário inválido', async ({ page }) => {
 });
 
 Then('devo permanecer na tela de login', async ({ page }) => {
+    await expect(page.getByText(/sessão expirada|usuário inválido|senha incorreta|credenciais inválidas/i))
+        .toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Acessar', exact: true })).toBeEnabled();
     await expect(page).toHaveURL(/\/login\/?(?:[?#]|$)/);
     await expect(page.locator(elementos_Login.LOGIN.campo_senha)).toBeVisible();
 });

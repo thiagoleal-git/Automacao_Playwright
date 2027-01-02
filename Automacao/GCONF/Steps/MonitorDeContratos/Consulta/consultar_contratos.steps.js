@@ -11,13 +11,10 @@ const semLinhasTexto = 'Nenhuma linha';
 const situacoes = /^(?:bloquead[oa]|cancelad[oa]|pendente|ativ[oa])$/i;
 const padroesColunasDeData = {
     Liberação: /libera[çc][ãa]o/i,
-    Vencimento: /vencimento/i,
+    Vencimento: /vencimento|Venc\. Contrato/i,
     Emissão: /emiss[ãa]o/i,
 };
 
-function campoSituacao(formulario) {
-    return formulario.getByRole('combobox', { name: 'Todas', exact: true });
-}
 
 async function escolherOpcao(page, campo, nome) {
     // O autocomplete publica as opções em um listbox fora do formulário.
@@ -33,7 +30,7 @@ async function escolherEmpresaDeTeste(page, formulario) {
         return;
     }
 
-    const seletor = formulario.getByRole('combobox', { name: 'Todos', exact: true });
+    const seletor = formulario.locator('#cd_empresa');
     await escolherOpcao(page, seletor, empresa);
     await conferirSelecao(seletor, empresa);
     registrarNoCenario('Filtro de empresa de teste aplicado');
@@ -156,6 +153,7 @@ async function buscarPorContrato(page, numero) {
     const campo = formulario.getByRole('textbox', { name: 'Todos', exact: true });
     await expect(formulario.getByText('Nº Contrato', { exact: true })).toBeVisible();
     await campo.fill(numero);
+    await campo.press('Tab');
     await expect.poll(async () => (await campo.inputValue()) === numero,
         { message: 'O campo deve aceitar o número completo da consulta' }).toBe(true);
     await buscar(page);
@@ -177,7 +175,11 @@ Then('o monitor apresenta o contrato e a licença de teste consultados', async (
     const id = process.env.GCONF_MONITOR_LICENCA_TESTE.trim();
     const linhas = linhasDeDados(tabela);
     // O mesmo contrato pode ter mais de uma licença: não suponha cardinalidade 1.
-    await expect(linhas.first(), 'A consulta do contrato deve retornar registros').toBeVisible();
+    // A grade inicial pode continuar visível enquanto a consulta filtrada é processada.
+    const contrato = page.locator('[data-field="nr_contrato"]').and(
+        page.getByRole('gridcell', { name: numero, exact: true }));
+    await expect(linhas.filter({ has: contrato }).first(), 'Aguardar o contrato solicitado')
+        .toBeVisible({ timeout: 15000 });
     expect(await conferirColuna(tabela, /^Contrato(?:\s|$)/i, valor => valor === numero),
         'A coluna Contrato deve estar visível e respeitar a consulta').toBe(true);
     const colunaLicenca = tabela.getByRole('columnheader', { name: /^Licença(?:\s|$)/i });
@@ -203,20 +205,23 @@ Then('o monitor apresenta a grade sem licenças para o número sintético', asyn
 });
 
 When('busco contratos na situação {string}', async ({ page }, situacao) => {
-    const formulario = formularioDoMonitor(page);
-    await escolherOpcao(page, campoSituacao(formulario), situacao);
-    await conferirSelecao(campoSituacao(formulario), situacao);
     await buscar(page);
+    const coluna = tabelaDoMonitor(page).getByRole('columnheader', { name: /^Situação\b/i });
+    await coluna.getByRole('button', { name: 'Filtrar', exact: true }).click();
+    await page.getByRole('checkbox', { name: '(Selecionar tudo)', exact: true }).uncheck();
+    await page.getByRole('checkbox', { name: situacao, exact: true }).check();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
+    await expect(page.getByRole('checkbox', { name: situacao, exact: true })).toBeHidden();
+    consultas.set(page, { situacao });
 });
 
 Then('os resultados do monitor respeitam a situação {string}', async ({ page }, situacao) => {
-    await conferirSelecao(campoSituacao(formularioDoMonitor(page)), situacao);
+    expect(consultas.get(page).situacao).toBe(situacao);
     const tabela = tabelaDoMonitor(page);
-    if (await conferirVazioOuLinhas(tabela)) {
-        const colunaExposta = await conferirColuna(tabela, /^Situação(?:\s|$)/i, valor =>
-            situacoes.test(valor) && normalizarSituacao(valor) === normalizarSituacao(situacao));
-        expect(colunaExposta, 'A situação das linhas retornadas deve estar disponível na grade').toBe(true);
-    }
+    await expect(linhasDeDados(tabela).first()).toBeVisible();
+    const colunaExposta = await conferirColuna(tabela, /^Situação(?:\s|$)/i, valor =>
+        situacoes.test(valor) && normalizarSituacao(valor) === normalizarSituacao(situacao));
+    expect(colunaExposta, 'A situação das linhas retornadas deve estar disponível na grade').toBe(true);
     registrarNoCenario(`Busca concluída com a situação ${situacao}`);
 });
 
@@ -229,16 +234,16 @@ When('busco contratos por data de {string} entre {string} e {string}', async ({ 
     await preencherData(grupos.nth(0), inicio);
     await preencherData(grupos.nth(1), fim);
 
-    const campo = formulario.getByRole('combobox', { name: 'Select...', exact: true });
+    const campo = formulario.locator('#tp_data');
     await escolherOpcao(page, campo, tipo);
-    await expect(formulario.getByLabel(tipo, { exact: true }), 'O tipo de data selecionado deve estar no formulário').toBeVisible();
+    await conferirSelecao(campo, tipo);
     await buscar(page);
     consultas.set(page, { inicio, fim });
 });
 
 Then('os resultados do monitor respeitam o período de {string}', async ({ page }, tipo) => {
     const { inicio, fim } = consultas.get(page);
-    await expect(formularioDoMonitor(page).getByLabel(tipo, { exact: true })).toBeVisible();
+    await conferirSelecao(formularioDoMonitor(page).locator('#tp_data'), tipo);
     const grupos = gruposDeData(page);
     await expect(grupos).toHaveCount(2);
     await conferirData(grupos.nth(0), inicio);

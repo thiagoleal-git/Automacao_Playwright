@@ -28,35 +28,15 @@ function linhaAplicativo(page, descricao) {
 }
 
 async function buscarAplicativoNaGrade(page, descricao) {
-    const linha = linhaAplicativo(page, descricao);
-    // Uma busca anterior pode já ter posicionado a grade no aplicativo.
-    if (await linha.count()) {
-        return linha;
-    }
-    const grade = page.getByRole('grid');
-    const area = grade.locator('.MuiDataGrid-virtualScroller');
-    await expect(area, 'A área de rolagem da grade de Aplicativos deve estar visível').toBeVisible();
-
-    // A grade monta apenas as linhas próximas à área visível. Percorre a lista
-    // com sobreposição para conferir também os registros fora da primeira tela.
-    let posicao = await rolarGrade(area, true);
-    while (!await linha.count()) {
-        const proxima = await rolarGrade(area, false);
-        if (proxima === posicao) {
-            break;
-        }
-        posicao = proxima;
-    }
-    return linha;
-}
-
-async function rolarGrade(area, voltarAoInicio) {
-    return area.evaluate(async (elemento, inicio) => {
-        const incremento = Math.max(1, Math.floor(elemento.clientHeight * 0.75));
-        elemento.scrollTop = inicio ? 0 : elemento.scrollTop + incremento;
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        return elemento.scrollTop;
-    }, voltarAoInicio);
+    // O identificador permanece o mesmo ao editar. O filtro tamb?m deve
+    // encontrar eventual duplicata com a descri??o antiga.
+    const identificador = descricao.split(' ').at(-1);
+    expect(identificador).toMatch(/^[A-F0-9]{12}$/);
+    const busca = page.getByRole('textbox', { name: 'Buscar', exact: true });
+    await busca.fill(identificador);
+    await busca.press('Enter');
+    await expect(busca).toHaveValue(identificador);
+    return linhaAplicativo(page, descricao);
 }
 
 function dadosGerais(page) {
@@ -153,10 +133,10 @@ async function definirOpcoes(page, marcadas) {
     await test.step('Conferir as opções antes de salvar', () => conferirOpcoes(page, marcadas));
 }
 
-async function conferirOpcoes(page, marcadas) {
+async function conferirOpcoes(page, marcadas, verificar = expect) {
     for (const nome of opcoes) {
         const marcada = marcadas.includes(nome);
-        await expect(page.getByRole('checkbox', { name: nome, exact: true }),
+        await verificar(page.getByRole('checkbox', { name: nome, exact: true }),
             `A opção "${nome}" deve estar ${marcada ? 'marcada' : 'desmarcada'}`).toBeChecked({
             checked: marcada,
         });
@@ -165,9 +145,9 @@ async function conferirOpcoes(page, marcadas) {
 
 async function encontrarAplicativoSalvo(page, descricao) {
     return test.step(`Localizar "${descricao}" na grade de Aplicativos`, async () => {
-        await expect.poll(async () => (await buscarAplicativoNaGrade(page, descricao)).count(), {
-            message: `A busca na grade deve localizar uma linha com a descrição exata "${descricao}"`,
-        }).toBe(1);
+        const linha = await buscarAplicativoNaGrade(page, descricao);
+        await expect(linha, 'A grade deve mostrar uma ?nica linha com a descri??o exata')
+            .toHaveCount(1, { timeout: 10000 });
         return linhaAplicativo(page, descricao);
     });
 }
@@ -253,10 +233,14 @@ async function registrar(fase, dados) {
 
 Given('que estou logado no GCONF e abro o cadastro de aplicativos', async ({ page }) => {
     await loginGCONF(page);
+    await abrirCadastroAplicativos(page);
+});
+
+async function abrirCadastroAplicativos(page) {
     await page.locator(elementos_cadastro_aplicacoes.menu.menu_cadastro).click();
     await page.getByRole('button', { name: 'Aplicativos', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Novo aplicativo', exact: true })).toBeVisible();
-});
+}
 
 async function prepararCadastro(page, tipo, situacao, publicacao, perfil) {
     const [indice, indicesMarcados] = perfis[perfil];
@@ -341,11 +325,13 @@ When('altero as opções do aplicativo mantendo apenas Listar marcada', async ({
     const dados = aplicativos.get(page);
     await abrirAplicativo(page, dados.descricao);
     await test.step('Conferir as opções do cadastro reaberto antes da edição',
-        () => conferirOpcoes(page, dados.marcadas));
+        () => conferirOpcoes(page, dados.marcadas, expect.soft));
     await registrar('Opções antes da edição', dados);
     const marcadas = ['Listar'];
     await definirOpcoes(page, marcadas);
     await salvar(page, dados.descricao);
+    await page.reload();
+    await abrirCadastroAplicativos(page);
     aplicativos.set(page, { ...dados, marcadas });
 });
 
@@ -362,6 +348,9 @@ When('salvo os textos de apresentação na EVEREST Store', async ({ page }) => {
     await registrar('Apresentação conferida antes de salvar a edição', edicao);
     // O botão Salvar também está no diálogo com a aba EVEREST Store ativa.
     await salvar(page, edicao.descricao);
+    // A grade em memória ainda pode conter os textos anteriores da Store.
+    await page.reload();
+    await abrirCadastroAplicativos(page);
     aplicativos.set(page, edicao);
 });
 
@@ -406,7 +395,8 @@ Then('o aplicativo deve manter os dados gerais e os preços informados', async (
     await conferirApresentacao(page, dados);
     await page.getByRole('button', { name: 'Fechar', exact: true }).click();
     if (dados.descricaoAnterior) {
-        const linhaAntiga = await buscarAplicativoNaGrade(page, dados.descricaoAnterior);
+        await encontrarAplicativoSalvo(page, dados.descricao);
+        const linhaAntiga = linhaAplicativo(page, dados.descricaoAnterior);
         await expect(linhaAntiga, `A descrição anterior "${dados.descricaoAnterior}" deve estar ausente da grade`)
             .toHaveCount(0);
     }

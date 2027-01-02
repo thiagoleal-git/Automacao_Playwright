@@ -162,10 +162,16 @@ async function cadastrarTipo(page, situacao, comIntegracao = false) {
 
 Given('que estou logado no GCONF e abro o cadastro de tipos de serviço', async ({ page }) => {
     await loginGCONF(page);
-    await page.locator(elementos_cadastro_aplicacoes.menu.menu_cadastro).click();
-    await page.getByRole('button', { name: 'Tipos de Serviço', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Novo tipo de serviço', exact: true })).toBeVisible();
+    await abrirCadastroTipos(page);
 });
+
+async function abrirCadastroTipos(page) {
+    await page.locator(elementos_cadastro_aplicacoes.menu.menu_cadastro).click();
+    const item = page.getByRole('button', { name: 'Tipos de Serviço', exact: true });
+    await item.press('Enter');
+    await expect(page.getByRole('button', { name: 'Novo tipo de serviço', exact: true }))
+        .toBeVisible({ timeout: 15000 });
+}
 
 When('cadastro um tipo de serviço com situação {string}', async ({ page }, situacao) => {
     await cadastrarTipo(page, situacao);
@@ -216,7 +222,8 @@ Then('o tipo de serviço reaberto deve manter a configuração da integração',
     await expect(integracaoInventti(tela), 'Integração Inventti salva').toBeChecked();
     await expect(tela.locator('#nm_usuario_acesso'), 'Usuário sintético salvo').toHaveValue(integracao.usuario);
     await expect(tela.locator('#nm_endpoint_acesso'), 'Endpoint sintético salvo').toHaveValue(integracao.endpoint);
-    await expect(tela.getByText(integracao.nomeModulo), 'Módulo ADC salvo no tipo de serviço').toBeVisible();
+    await expect(tela.getByRole('combobox', { name: 'Select...', exact: true }),
+        'Módulo ADC salvo no tipo de serviço').toHaveValue(integracao.nomeModulo);
 });
 
 When('desativo a integração Inventti mantendo a validação de licença', async ({ page }) => {
@@ -225,7 +232,10 @@ When('desativo a integração Inventti mantendo a validação de licença', asyn
     await expect(integracaoInventti(tela), 'Inventti deve estar ativa antes da edição').toBeChecked();
     await integracaoInventti(tela).uncheck();
     await validacaoLicenca(tela).check();
+    await expect(integracaoInventti(tela)).not.toBeChecked();
     await salvar(tela, dados.descricao);
+    await page.reload();
+    await abrirCadastroTipos(page);
 });
 
 Then('o tipo de serviço reaberto deve manter desativada a integração Inventti e ativa a validação de licença', async ({ page }) => {
@@ -242,7 +252,10 @@ When('salvo o agendamento do tipo de serviço com a configuração padrão', asy
     const dados = dadosPorPagina.get(page);
     const tela = await abrirAba(page, 'Agendamento');
     await usarConfiguracaoPadrao(tela).check();
+    await expect(usarConfiguracaoPadrao(tela)).toBeChecked();
     await salvar(tela, dados.descricao);
+    await page.reload();
+    await abrirCadastroTipos(page);
 });
 
 Then('o tipo de serviço reaberto deve usar a configuração padrão de agendamento', async ({ page }) => {
@@ -291,7 +304,10 @@ When('substituo a configuração padrão por dias, intervalo e horários de exec
     const campoFim = tela.locator('#hr_fim_execucao');
     await campoFim.fill(fim);
     await campoFim.press('Tab');
+    await expect(usarConfiguracaoPadrao(tela)).not.toBeChecked();
     await salvar(tela, dados.descricao);
+    await page.reload();
+    await abrirCadastroTipos(page);
 });
 
 Then('o tipo de serviço reaberto deve mostrar o agendamento manual informado', async ({ page }) => {

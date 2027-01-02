@@ -23,8 +23,11 @@ const { pesquisa, cadastro } = elementos_cadastro_aplicacoes;
 When('cadastro três documentos seguidos com nomes e preços dinâmicos', async ({ page }) => {
     // A grade completa permite conferir se o nome sorteado já existe.
     const total = page.getByText(/^\d+ Registros?$/i);
-    await expect(total).toBeVisible();
+    await expect(total).toHaveText(/^[1-9]\d* Registros?$/i);
     const quantidade = Number.parseInt(await total.innerText(), 10);
+    // A grade virtualizada só monta linhas próximas à área visível.
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ ...viewport, height: Math.max(viewport.height, 400 + 56 * (quantidade + 3)) });
     const linhas = linhasDosDocumentos(page);
     await expect(linhas, 'A listagem precisa mostrar todos os registros para verificar se o nome já existe').toHaveCount(quantidade);
 
@@ -141,4 +144,10 @@ Then('somente o terceiro documento criado deve permanecer na listagem', async ({
     await expect(linhaMantida.getByRole('gridcell', { name: mantido.preco, exact: true }),
         `Preço de ${mantido.descricao} na listagem final`).toBeVisible();
     registrarNoCenario(`Excluídos: ${primeiro.descricao}, ${segundo.descricao} | Mantido: ${mantido.descricao}`);
+    if (process.env.GCONF_DOCUMENTO_RODADA) {
+        const codigo = await linhaMantida.locator('[data-field="id_documentofiscal"]').innerText();
+        expect(codigo).toMatch(/^\d+$/);
+        require('node:fs').writeFileSync(process.env.GCONF_DOCUMENTO_RODADA,
+            JSON.stringify({ ...mantido, codigo }), { flag: 'wx' });
+    }
 });

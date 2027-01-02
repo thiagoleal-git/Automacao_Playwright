@@ -75,23 +75,22 @@ A nova execução compara separadamente valor de contrato, Data Center, bruto, a
 
 ## Executar
 
-No CMD do Windows, a partir da raiz do projeto, habilite o caso para essa execução. O teste deixa o registro sintético disponível para conferência. Para a massa de referência já configurada, o utilitário abaixo preenche somente pendências confirmadas e datas de teste (dia atual e período de 30 dias), cria backup e valida o JSON antes da execução. Outras massas precisam ser configuradas conforme as opções do ambiente.
+Na raiz do projeto, use a massa local de demonstração validada para homologação e execute em PowerShell.
 
-```cmd
-node Automacao/GCONF/Recursos/CicloDeContrato/preparar-massa.js
-set "GCONF_CONTRATOS_E2E=1"
-npm run test:gconf:regressao -- --grep "MONITOR-CONTRATOS-CT19\b" --headed
-set "GCONF_CONTRATOS_E2E="
+```powershell
+npm.cmd run test:gconf:completa -- --gravar
 ```
 
-Com a variável desativada, o Playwright registra o caso como ignorado. Para executar na regressão geral, mantenha a variável ativa somente naquela sessão de homologação.
+O comando habilita o ciclo no processo filho. A rodada precisa de uma licença consultável para a empresa e o cliente configurados. A consulta prévia é somente de leitura. O CT19 gera sua própria licença e recebe código, descrição e preço do documento fiscal mantido pelo CADASTRO-CT01 em arquivo temporário exclusivo da rodada. O processo remove o arquivo ao terminar.
+
+Para essa massa, a criação isolada com valor zero não basta. O vínculo deve ocorrer após a criação, quando a empresa já aparece na grade do plugin. A automação confirma o CNPJ, o código, a sigla e o preço antes de gravar, reabre a licença e confere o valor e a descrição. O preço do documento entra como adicional. A publicação da demonstração precede o reajuste, mesmo quando o exemplo antigo indica Pendente. A mudança de ordem vale apenas em memória para esse fluxo.
 
 ## O que conferir
 
 1. A licença deve ser criada com o cadastro e o regime da massa de teste. A consulta confirma o ID recebido e o número do contrato na mesma linha **Pendente**.
 2. A edição altera a quantidade de usuários. Ao reabrir, o teste confere a quantidade gravada e a identidade do registro.
 3. Com situação elegível **Pendente**, o reajuste vem antes da publicação. Com **Ativo**, vem depois. A publicação confere que a licença criada aparece como **Ativo**. O reajuste compara o valor da mesma linha antes e depois do acréscimo, com arredondamento ao centavo.
-4. A Comissão carrega o contrato ativo da mesma execução, grava percentual e parcelas para o beneficiário de teste e recarrega para conferir a linha persistida.
+4. A Comissão grava o tipo na coluna Comissionado e o participante no Indicador. Ao recarregar, o teste exige uma única linha salva com tipo, percentual e parcelas corretos e o mesmo indicador. Se houver um editor para a próxima linha, ele deve estar vazio.
 5. A verificação final retorna ao Monitor e localiza a licença ativa criada no caso.
 
 Na primeira execução em homologação, confirme a identificação das linhas, a coluna monetária e o contrato carregado na Comissão. Se ocorrer uma falha depois de gravar, use o relatório e o ID registrado para consultar o estado da licença.
@@ -113,7 +112,4 @@ set "GCONF_CT19_RETOMADA_ETAPA=apos-criacao"
 npx playwright test --config playwright.retomada-ct19.config.js
 ```
 
-Para uma edição já confirmada, troque a etapa por `apos-edicao` antes de executar. Se houver nova falha, especialmente após reajustar ou publicar, não repita a retomada automaticamente. Confira as evidências para definir o próximo ponto seguro.
-
-
-A execução seguinte voltou a retornar zero correspondências antes de editar ou reajustar. O filtro obrigatório Empresa agora é selecionado conforme a massa original, e o número é confirmado após sair do campo e após Buscar. Se a linha não for encontrada, a consulta é repetida uma única vez, sem gravação, com diagnóstico dos identificadores e da situação das linhas renderizadas. A identificação exata permanece obrigatória. A causa da intermitência ainda precisa ser confirmada em homologação.
+Para uma edição já confirmada, troque a etapa por `apos-edicao` e defina `GCONF_CT19_USUARIOS_EDITADOS` com a quantidade registrada em “Edição confirmada”. O cenário sorteia um acréscimo de 1 a 10 usuários. A retomada confere o valor persistido antes de prosseguir. Se houver nova falha, especialmente após reajustar ou publicar, confira as evidências antes de escolher o próximo ponto seguro.

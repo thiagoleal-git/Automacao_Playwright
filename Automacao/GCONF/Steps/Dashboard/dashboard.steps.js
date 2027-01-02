@@ -17,6 +17,7 @@ function licencaSintetica() {
     return {
         busca: process.env.GCONF_DASHBOARD_BUSCA_LICENCA?.trim(),
         nome: process.env.GCONF_DASHBOARD_NOME_LICENCA?.trim(),
+        id: process.env.GCONF_DASHBOARD_ID_LICENCA?.trim(),
     };
 }
 
@@ -53,11 +54,15 @@ Then('a pesquisa deve informar que não há opções de licença', async ({ page
 });
 
 When('pesquiso e seleciono a licença sintética', async ({ page }) => {
-    const { busca, nome } = licencaSintetica();
+    const { busca, nome, id } = licencaSintetica();
     await pesquisaLicenca(page).fill(busca);
     // A sugestão pode trazer o tipo e o identificador antes do nome da entidade.
     const nomeEscapado = nome.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&');
-    const opcao = page.getByRole('option', { name: new RegExp('(?:^|·\\s*)' + nomeEscapado + '$') });
+    const porNome = page.getByRole('option', {
+        name: new RegExp('(?:^|·\\s*)' + nomeEscapado + '(?: - CNPJ [\\d./-]+)?$'),
+    });
+    if (id) expect(id).toMatch(/^\d+$/);
+    const opcao = id ? porNome.filter({ hasText: new RegExp('Licença ' + id + '\\b') }) : porNome;
     await expect(opcao, 'A pesquisa deve localizar uma opção para a licença sintética').toHaveCount(1);
     await opcao.click();
     await expect(opcao, 'A lista de sugestões deve fechar ao selecionar a licença').toBeHidden();
@@ -65,9 +70,18 @@ When('pesquiso e seleciono a licença sintética', async ({ page }) => {
 
 Then('o Dashboard deve mostrar os dados da licença selecionada', async ({ page }) => {
     const painel = areaDashboard(page);
-    await expect(painel.getByText(licencaSintetica().nome, { exact: true }),
-        'O Dashboard deve identificar a licença selecionada').toBeVisible();
-    for (const secao of ['Status da licença', 'Empresas da licença', 'Plugins ativos']) {
+    const { id, nome } = licencaSintetica();
+    if (id) await expect(painel.getByText(new RegExp('^Licença ' + id + ' · '))).toBeVisible();
+    const empresas = painel.getByRole('grid').filter({
+        has: page.getByRole('columnheader', { name: /^Razão Social/ }),
+    });
+    await expect(empresas).toHaveCount(1);
+    // Cada plugin pode repetir a razão social da mesma empresa.
+    const linhas = empresas.getByRole('row').filter({
+        has: page.getByRole('gridcell', { name: nome, exact: true }),
+    });
+    await expect(linhas.first(), 'A grade deve identificar a empresa da licença selecionada').toBeVisible();
+    for (const secao of ['Status da licença', 'Empresas e plugins']) {
         await expect(painel.getByText(secao, { exact: true }), `O Dashboard deve exibir "${secao}"`).toBeVisible();
     }
 });

@@ -15,7 +15,14 @@ Given('que o ciclo de contrato está habilitado com dados de homologação', asy
         'Configure a massa de homologação e habilite GCONF_CONTRATOS_E2E=1 para executar o ciclo com gravações.');
     test.setTimeout(180_000);
     const massa = carregarMassaDoCiclo();
-    ciclos.set(page, { massa, dados: gerarDadosDoCiclo(massa) });
+    const arquivo = process.env.GCONF_DOCUMENTO_RODADA;
+    const documento = arquivo ? JSON.parse(require('node:fs').readFileSync(arquivo, 'utf8')) : undefined;
+    if (documento) {
+        expect(massa.licenca.tipo).toBe('Demonstração');
+        // A demonstração com adicional só entra na grade do Reajuste após publicar.
+        massa.reajuste.situacao = 'Ativo';
+    }
+    ciclos.set(page, { massa, dados: gerarDadosDoCiclo(massa), documento });
 });
 
 Given('que acesso o Monitor de Contratos para executar o ciclo completo', async ({ page }) => {
@@ -44,10 +51,17 @@ Then('encontro a licença pendente pelo identificador criado', async ({ page }) 
 When('altero a quantidade de usuários da mesma licença', async ({ page }) => {
     const { dados } = ciclos.get(page);
     await editarLicenca(page, dados);
+    registrarNoCenario(`Edição confirmada | usuários ${dados.usuariosEditados}`);
 });
 
 When('reajusto e publico a licença na ordem permitida pela situação do contrato', async ({ page }) => {
-    const { massa, dados } = ciclos.get(page);
+    const { massa, dados, documento } = ciclos.get(page);
+    if (documento) {
+        const { vincularDocumento } = require('../../../Recursos/CicloDeContrato/plugin');
+        await test.step('Vincular e reabrir o documento fiscal sintético da rodada',
+            () => vincularDocumento(page, massa, dados, documento));
+        dados.precoDocumento = documento.preco;
+    }
     const reajustar = () => test.step('Aplicar e conferir o reajuste no contrato criado',
         () => reajustarContrato(page, massa, dados));
     const publicar = () => test.step('Publicar e conferir a situação da licença criada',

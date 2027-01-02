@@ -185,7 +185,7 @@ async function carregarContrato(page, comissao) {
 function lerCelula(celula) {
     return celula.evaluate(elemento => {
         const campo = elemento.querySelector('input:not([type="hidden"]), textarea');
-        return (campo?.value || elemento.innerText).trim();
+        return (campo?.value || elemento.innerText).replace(/\u200b/g, '').trim();
     });
 }
 
@@ -249,14 +249,6 @@ async function colunaParcelas(page, grade, linha, ui, percentual) {
     return seletorDaColuna(restantes, 'parcelas');
 }
 
-async function colunaBeneficiario(page, grade, linha, ui) {
-    const confirmada = await colunaDefinida(page, grade, 'beneficiário', ui.beneficiario, /^Comissionado(?:\s|$)/i);
-    if (confirmada) return confirmada;
-    const celula = linha.getByRole('gridcell').filter({ has: page.getByPlaceholder('Selecione', { exact: true }) });
-    await expect(celula, 'Identificar a célula que exibe Selecione após Save').toHaveCount(1);
-    return seletorDaColuna(celula, 'beneficiário');
-}
-
 async function conferirRascunho(linhas) {
     const quantidade = await linhas.count();
     expect(quantidade, 'Um contrato recém criado não deve ter várias linhas de Comissão').toBeLessThanOrEqual(1);
@@ -290,9 +282,17 @@ async function conferirValores(linha, colunas, comissao) {
     }
 }
 
-async function conferirBeneficiario(celula, participante) {
-    await expect.poll(() => lerCelula(celula),
-        { message: 'Conferir o beneficiário exato na linha da Comissão' }).toBe(participante);
+async function conferirComissao(page, grade, colunas, comissao) {
+    // O GCONF mant?m um editor vazio para a pr?xima linha.
+    const linhas = linhasDaGrade(page, grade);
+    const editor = page.locator('[data-field="cd_comissionado"] [role="combobox"]');
+    const salvas = linhas.filter({ hasNot: editor });
+    await expect(salvas).toHaveCount(1);
+    await conferirRascunho(linhas.filter({ has: editor }));
+    await expect(salvas.locator('[data-field="cd_comissionado"]')).toHaveText(comissao.tipo);
+    await conferirValores(salvas, colunas, comissao);
+    const indicador = await localizarSeletor(page, comissao.ui, 'participante', comissao.participante);
+    await conferirSeletor(indicador, comissao.participante);
 }
 
 async function comissionarContrato(page, massa, dados) {
@@ -336,16 +336,7 @@ async function comissionarContrato(page, massa, dados) {
         await conferirSeletor(participanteControle, participante);
         await page.getByRole('menuitem', { name: 'Save', exact: true }).click();
 
-        colunas.beneficiario = await colunaBeneficiario(page, grade, linhas, ui);
-        expect(new Set(Object.values(colunas)).size).toBe(3);
-        const celulaBeneficiario = celulaNaColuna(linhas, colunas.beneficiario);
-        if (await lerCelula(celulaBeneficiario) !== participante) {
-            const escolha = celulaBeneficiario.getByRole('combobox')
-                .or(celulaBeneficiario.getByPlaceholder('Selecione', { exact: true }));
-            await selecionarOpcao(page, escolha, participante);
-        }
-        await conferirBeneficiario(celulaBeneficiario, participante);
-        await conferirValores(linhas, colunas, comissao);
+        await conferirComissao(page, grade, colunas, comissao);
         await conferirContrato(page, comissao, tela);
 
         await page.getByRole('button', { name: 'Salvar', exact: true }).click();
@@ -355,13 +346,10 @@ async function comissionarContrato(page, massa, dados) {
 
     await test.step('Recarregar o contrato e conferir a Comissão persistida', async () => {
         await page.reload();
-        const { grade } = await carregarContrato(page, comissao);
-        const linhas = linhasDaGrade(page, grade);
-        await expect(linhas, 'O contrato deve ter somente a linha de Comissão salva pelo cenário').toHaveCount(1);
-        await conferirValores(linhas, colunas, comissao);
-        await conferirBeneficiario(celulaNaColuna(linhas, colunas.beneficiario), participante);
+        const tela = await carregarContrato(page, comissao);
+        await conferirContrato(page, comissao, tela);
+        await conferirComissao(page, tela.grade, colunas, comissao);
     });
 }
 
 module.exports = { comissionarContrato };
-

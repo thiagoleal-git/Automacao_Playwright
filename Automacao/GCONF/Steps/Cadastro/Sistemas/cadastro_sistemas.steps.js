@@ -37,7 +37,7 @@ async function abrirExecutavel(page, descricao) {
 }
 
 async function fecharSistema(page) {
-    await page.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Adicionar executável', exact: true })).toBeHidden();
 }
 
@@ -56,6 +56,8 @@ Given('que estou logado no GCONF e abro o cadastro de sistemas', async ({ page }
     await page.locator(elementos_cadastro_aplicacoes.menu.menu_cadastro).click();
     await page.getByRole('button', { name: 'Sistemas', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Novo sistema', exact: true })).toBeVisible();
+    await expect(page.getByRole('grid').getByRole('gridcell').first(),
+        'A grade de sistemas de homologação deve estar carregada antes de abrir o diálogo').toBeVisible();
 });
 
 When('cadastro um sistema com dados dinâmicos', async ({ page }) => {

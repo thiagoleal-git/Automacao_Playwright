@@ -81,7 +81,7 @@ async function preencherCampo(formulario, seletor, valor) {
 async function selecionarTipoServico(page, formulario) {
     const tipos = formulario.getByRole('combobox', { name: 'Select...', exact: true });
     await tipos.fill('GIR');
-    await page.getByLabel(tipoServico).or(page.getByRole('option', { name: tipoServico })).click();
+    await page.getByRole('option', { name: tipoServico }).click();
 }
 
 async function preencherDadosGerais(formulario, dados) {

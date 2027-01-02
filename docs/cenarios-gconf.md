@@ -61,10 +61,10 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 | --- | --- |
 | [MONITOR-CONTRATOS-CT01](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct01_consultar_sem_restricoes.feature) | Executa a consulta sem restrições de empresa, licença ou situação e verifica o estado retornado pela grade. |
 | [MONITOR-CONTRATOS-CT02](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct02_buscar_por_licenca.feature) | Com número de contrato e ID configurados, consulta o contrato e exige a licença correspondente na grade. O caso fica ignorado quando faltar a massa. |
-| [MONITOR-CONTRATOS-CT03](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct03_filtrar_situacao_bloqueado.feature) | Aplica Bloqueado e confere a situação das linhas retornadas, quando há resultados. |
-| [MONITOR-CONTRATOS-CT04](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct04_filtrar_situacao_cancelado.feature) | Aplica Cancelado e confere a situação das linhas retornadas, quando há resultados. |
-| [MONITOR-CONTRATOS-CT05](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct05_filtrar_situacao_pendente.feature) | Aplica Pendente e confere a situação das linhas retornadas, quando há resultados. |
-| [MONITOR-CONTRATOS-CT06](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct06_filtrar_situacao_ativo.feature) | Aplica Ativo e confere a situação das linhas retornadas, quando há resultados. |
+| [MONITOR-CONTRATOS-CT03](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct03_filtrar_situacao_bloqueado.feature) | Aplica Bloqueado pelo cabeçalho e exige linhas com a situação selecionada. |
+| [MONITOR-CONTRATOS-CT04](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct04_filtrar_situacao_cancelado.feature) | Aplica Cancelado pelo cabeçalho e exige linhas com a situação selecionada. |
+| [MONITOR-CONTRATOS-CT05](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct05_filtrar_situacao_pendente.feature) | Aplica Pendente pelo cabeçalho e exige linhas com a situação selecionada. |
+| [MONITOR-CONTRATOS-CT06](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct06_filtrar_situacao_ativo.feature) | Aplica Ativo pelo cabeçalho e exige linhas com a situação selecionada. |
 | [MONITOR-CONTRATOS-CT07](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct07_filtrar_data_liberacao.feature) | Aplica o período de liberação e compara as datas das linhas quando a grade expõe a coluna. |
 | [MONITOR-CONTRATOS-CT08](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct08_filtrar_data_vencimento.feature) | Aplica o período de vencimento e compara as datas das linhas quando a grade expõe a coluna. |
 | [MONITOR-CONTRATOS-CT09](../Automacao/GCONF/Feature/MonitorDeContratos/Consulta/ct09_filtrar_data_emissao.feature) | Aplica o período de emissão e compara as datas das linhas quando a grade expõe a coluna. |
@@ -87,7 +87,11 @@ Cada link na coluna **Caso** abre o arquivo Gherkin daquele teste. Para os casos
 
 | Caso | O que verifica |
 | --- | --- |
-| [MONITOR-CONTRATOS-CT19](../Automacao/GCONF/Feature/MonitorDeContratos/CicloDeContrato/ct19_criar_editar_publicar_reajustar_e_comissionar.feature) | Cria uma licença com contrato sintético, consulta pelo ID gerado, edita e confere os usuários, aplica e confere o reajuste, publica e confirma a situação Ativo, salva a comissão e a verifica após recarregar. Exige a [massa configurada para homologação](ciclo-contrato-gconf.md). |
+| [MONITOR-CONTRATOS-CT19](../Automacao/GCONF/Feature/MonitorDeContratos/CicloDeContrato/ct19_criar_editar_publicar_reajustar_e_comissionar.feature) | Cria uma licença com contrato sintético, consulta pelo número do contrato e confere o ID gerado, edita e confere os usuários, vincula o documento da rodada, publica, confirma a situação Ativo e verifica o reajuste, salva a comissão e a verifica após recarregar. Exige a [massa configurada para homologação](ciclo-contrato-gconf.md). |
+
+## Menus e consultas de estrutura
+
+A suíte reúne 58 casos. O [esquema de navegação](../Automacao/GCONF/Feature/Menus/consultar_menus.feature) adiciona seis verificações de leitura aos 52 casos anteriores. A auditoria das áreas e suas limitações está no [relatório da regressão](regressao-gconf.md).
 
 ## Condições dos testes
 
@@ -103,7 +107,7 @@ Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas 
 | --- | --- | --- |
 | Dashboard (3 casos) | Disponibilidade da busca, retorno vazio para termo ausente e identificação da licença sintética selecionada. | A consulta positiva depende da massa de homologação configurada. |
 | Tipos de Serviço (9 casos) | Dados informados e opções antes de gravar, dados persistidos ao reabrir e estados de busca e de campo obrigatório. | A tela de integração não comprova comunicação com a API externa. |
-| Serviços (7 casos) | Registro sintético antes e depois da gravação ou edição, inclusão e remoção da linha pelo filtro e ausência do rascunho descartado. | Banco e agenda são verificados no formulário. Persistência, ativação e teste de conexão de um banco exigem massa sintética explícita e validação em homologação. |
+| Serviços (6 casos) | Registro sintético antes e depois da gravação ou edição, inclusão e remoção da linha pelo filtro e ausência do rascunho descartado. | Banco e agenda são verificados no formulário. Persistência, ativação e teste de conexão de um banco exigem massa sintética explícita e validação em homologação. |
 | Consulta de contratos (10 casos) | Filtros escolhidos, retorno vazio ou linhas exibidas, e valores da coluna quando disponível. | Resultados vazios e colunas de data ocultas limitam a comparação por linha. Impressão e filtros avançados ainda precisam de evidência. |
 | Licenças (8 casos) | Campos e seleções do rascunho, busca sintética de empresa, bloqueio de gravação incompleta e diferença entre Voltar e Descartar. | Emissão, edição persistente, ativação, vínculo com clientes, tributação e faturamento exigem massa sintética explícita e validação em homologação. |
 
@@ -111,7 +115,7 @@ Antes desta ampliação, a suíte tinha 15 casos de Login, Documentos, Sistemas 
 
 Na rodada anterior à reorganização, as falhas reportadas nos códigos antigos **CT09**, **CT11** e **CT12** correspondem agora a **CADASTRO-CT07**, **CADASTRO-CT09** e **CADASTRO-CT10**. Esse resultado pertence à versão executada naquela rodada. A troca de nomes preserva o significado e as verificações de cada caso. Uma nova execução em homologação é necessária para afirmar o estado da rodada atual.
 
-Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte consolidada a 52 cenários e ainda precisa da primeira execução em homologação.
+Em interfaces simuladas no Chromium, passaram os três casos do Dashboard, os oito casos de rascunho de licença e as consultas do Monitor sem filtros, com licença de teste e com número ausente. Esses casos fazem parte da ampliação de 15 para 52. O CT19 eleva a suíte consolidada a 52 cenários e foi executado em homologação. Consulte o [relatório da regressão](regressao-gconf.md) para verificar o resultado por etapa.
 
 <sub>Documentação mantida por Thiago Abe Leal da Costa.</sub>
 
@@ -121,5 +125,5 @@ Foram revisadas as 53 especificações Gherkin do GCONF. O antigo `CADASTRO-CT28
 
 Após a consolidação, são **52 cenários**: 28 de Cadastro, 19 de Monitor de Contratos, 3 de Dashboard e 2 de Login. O prefixo identifica a sequência própria de cada fluxo. Casos com a mesma preparação foram mantidos quando verificam resultados distintos. Os testes de rascunho não comprovam persistência. A auditoria estática não equivale à execução integral em homologação.
 
-Os filtros de data do Monitor (CT07, CT08 e CT09) foram reforçados para não registrar aprovação sem linhas e coluna de data comparáveis: quando não há evidência suficiente, o Playwright sinaliza o teste como ignorado, não aprovado. O mesmo cuidado é necessário ao interpretar filtros de situação sem registros.
+Os filtros de data do Monitor (CT07, CT08 e CT09) foram reforçados para não registrar aprovação sem linhas e coluna de data comparáveis: quando não há evidência suficiente, o Playwright sinaliza o teste como ignorado, não aprovado. Os quatro filtros de situação usam o cabeçalho da grade e exigem pelo menos uma linha comparável.
 
